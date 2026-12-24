@@ -52,7 +52,7 @@ export const dashed = (r, z, c = '#18202b', n = 40) => { const g = new T.Group()
 /** turn a part built along X so that it stands along Y (its +X end points up) */
 export const up = o => { o.rotation.z = PI / 2; const g = new T.Group(); g.add(o); return g; };
 export const at = (o, x = 0, y = 0, z = 0) => { o.position.set(x, y, z); return o; };
-export const grp = (...o) => { const g = new T.Group(); g.add(...o); return g; };
+export const grp = (...o) => { const g = new T.Group(); if (o.length) g.add(...o); return g; };
 /** prism whose section (drawn in the ZY plane) runs along X */
 export const alongX = (shape, L, m, o) => { const p = plate(shape, L, m, o); p.rotation.y = PI / 2; return grp(p); };
 export const rectS = (w, h, r = 0) => { const s = new T.Shape(), x = w / 2, y = h / 2; if (!r) { s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y); s.lineTo(-x, y); s.closePath(); return s; } s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y); s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y); return s; };
