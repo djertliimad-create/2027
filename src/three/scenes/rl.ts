@@ -9,7 +9,7 @@ const build: Build = (k) => {
   const e = k.flow(w, 30, 0.085), Bv = k.arrow(C.purple, '\\vec B', 0.055), I = k.arrow(C.red, 'i', 0.05)
   const tL = k.tag('live'), tE = k.tag()
   return (p, t, L) => {
-    const s = rl(p.R, p.L / 1e3, p.E, t / 1e3, !p.mode), tau = s.tau, u = s.i / s.I0, tt = t / 1e3
+    const s = rl(p.R, p.L / 1e3, p.E, t / 1e3, !p.mode, p.r), tau = s.tau, u = s.i / s.I0, tt = t / 1e3
     const q = p.mode ? 1 - Math.exp(-tt / tau) : tt / tau - (1 - Math.exp(-tt / tau))
     bat.visible = !p.mode; co.field(u, L.field); lp(u * u); e.set(-q * 0.5, L.elec)
     Bv.set(1.0 * u, 1.1, 0, -2.1 * u, 0, 0, L.field) /* قاعدة اليد اليمنى: التيار يعبر الوشيعة من اليمين إلى اليسار */; I.set(1.7, 3.62, 0, u * 0.9, 0, 0, u > 0.04)

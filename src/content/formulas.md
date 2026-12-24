@@ -1,52 +1,113 @@
 @unit 1
-السرعة الحجمية للتفاعل | v_{vol}=\dfrac1V\dfrac{dx}{dt} | $\mathrm{mol\cdot L^{-1}\cdot s^{-1}}$
-زمن نصف التفاعل | x(t_{1/2})=\dfrac{x_f}2 | تعريف
-كمية المادة في محلول | n=C\cdot V=\dfrac mM | $V$ باللتر
-الناقلية النوعية | \sigma=\sum\lambda_i[X_i] | $[X_i]$ بـ $\mathrm{mol/m^3}$
-الغاز المثالي | PV=nRT | $R=8,31\,\mathrm{SI}$
+1-1 | زمن نصف التفاعل | x(t_{1/2})=\dfrac{x_{max}}2 | بـ $\mathrm s$، ونعوض $x_f$ إذا كان التفاعل غير تام
+half-read | قراءة زمن نصف التفاعل من منحنى مقدار ما | y(t_{1/2})=\dfrac{y_0+y_f}2 | $y$ أي مقدار: $n$ ، $m$ ، $[X]$ ، $V_E$ ، $\sigma$ ، $G$
+v-mean | السرعة المتوسطة للتفاعل | v_m=\dfrac{\Delta x}{\Delta t} | $\mathrm{mol/s}$، ميل القاطع
+v-inst | سرعة التفاعل | v=\dfrac{dx}{dt} | $\mathrm{mol/s}$، ميل المماس
+1-0 | السرعة الحجمية للتفاعل | v_{vol}=\dfrac1V\dfrac{dx}{dt} | $\mathrm{mol\cdot L^{-1}\cdot s^{-1}}$
+v-coef | العلاقة بين السرعات | v=\dfrac{v_A}\alpha=\dfrac{v_B}\beta=\dfrac{v_C}\gamma=\dfrac{v_D}\delta | نقسم كل سرعة على معاملها الستوكيومتري
+stoich | المزيج الستوكيومتري | \dfrac{n_1}a=\dfrac{n_2}b | المتفاعلان يختفيان معا
+1-2 | كمية المادة في محلول | n=C\cdot V=\dfrac mM | $V$ باللتر
+n-gas | كمية مادة غاز من حجمه | n=\dfrac{V_g}{V_M} | $V_M=22,4\,\mathrm{L/mol}$ في الشروط النظامية
+1-4 | كمية مادة غاز من ضغطه | n=\dfrac{P\,V_g}{R\,T} | $\mathrm{Pa}$ ، $\mathrm{m^3}$ ، $\mathrm K$ ، $R=8,314\,\mathrm{SI}$
+commercial | تركيز محلول تجاري | C=\dfrac{10\,P\,d}M | $P$ درجة النقاوة، $d$ الكثافة
+purity | درجة النقاوة | P\%=\dfrac m{m_0}\times100 | $m$ النقي، $m_0$ الخام
+density | الكثافة | d=\dfrac\rho{1000}\ \text{(سائل)}\qquad d=\dfrac M{29}\ \text{(غاز)} | $\rho$ بـ $\mathrm{g/L}$
+dilution | التمديد | C_1V_1=C_2V_2 | معامل التمديد $F=\dfrac{C_1}{C_2}=\dfrac{V_2}{V_1}$
+conductance | الناقلية | G=K\,\sigma=\dfrac1R=\dfrac IU | $K=\dfrac SL$ ، $G$ بـ $\mathrm S$
+1-3 | الناقلية النوعية | \sigma=\sum\lambda_i[X_i] | $[X_i]$ بـ $\mathrm{mol/m^3}$
+equiv-gen | التكافؤ، الحالة العامة | \dfrac{C_AV_A}\alpha=\dfrac{C_BV_B}\beta | $\alpha$ و $\beta$ معاملا تفاعل المعايرة
 @unit 2
-قانون التناقص الإشعاعي | N(t)=N_0e^{-\lambda t} | $\lambda$ بـ $\mathrm{s^{-1}}$
-نصف العمر | t_{1/2}=\dfrac{\ln2}\lambda | $\tau=1/\lambda$
-النشاط | A=\lambda N=A_0e^{-\lambda t} | بيكرل $\mathrm{Bq}$
-التأريخ | t=\dfrac{t_{1/2}}{\ln2}\ln\dfrac{A_0}A | نفس وحدة $t_{1/2}$
-النقص الكتلي | \Delta m=Zm_p+(A-Z)m_n-m_X | $\mathrm u$
-طاقة الربط | E_l=\Delta m\,c^2 | $1\,\mathrm u\to931,5\,\mathrm{MeV}$
-الطاقة المحررة | E_{lib}=(m_i-m_f)\,c^2 | $m_i$ قبل، $m_f$ بعد
+5-0 | القانون الثاني لنيوتن | \sum\vec F_{ext}=m\,\vec a | في مرجع غاليلي
+newton3 | القانون الثالث لنيوتن | \vec F_{A/B}=-\vec F_{B/A} | نفس الحامل ونفس الشدة
+kin-v | السرعة، حركة متغيرة بانتظام | v=a\,t+v_0 | $a$ ثابت
+kin-x | الموضع، حركة متغيرة بانتظام | x=\tfrac12a\,t^2+v_0t+x_0 | $a$ ثابت
+kin-ind | المعادلة المستقلة عن الزمن | v^2-v_0^2=2\,a\,(x-x_0) | $a$ ثابت
+5-1 | الجذب العام | F=G\dfrac{m_A\,m_B}{d^2} | $G=6,67\times10^{-11}\,\mathrm{SI}$ ، للقمر $d=R_T+h$
+circ-a | التسارع الناظمي | a_N=\dfrac{v^2}r | نحو المركز
+circ-t | الدور في حركة دائرية منتظمة | T=\dfrac{2\pi r}v | ثانية
+5-2 | سرعة قمر اصطناعي | v=\sqrt{\dfrac{G\,M_T}r} | $r=R_T+h$
+sat-t | دور قمر اصطناعي | T=2\pi\sqrt{\dfrac{r^3}{G\,M_T}} | لا يتعلق بكتلة القمر
+5-3 | قانون كبلر الثالث | \dfrac{T^2}{r^3}=\dfrac{4\pi^2}{G\,M}=K | $\mathrm{s^2\cdot m^{-3}}$ ، $M$ كتلة الجسم المركزي
+free-z | السقوط الحر | z=\tfrac12g\,t^2+v_0t+z_0 | $(Oz)$ نحو الأسفل، $a=g$
+archi | دافعة أرخميدس | \Pi=\rho_f\,V_S\,g | ثقل المائع المزاح
+fall-ode | معادلة السقوط الحقيقي، $f=kv$ | \dfrac{dv}{dt}+\dfrac km\,v=g\left(1-\dfrac{\rho_f}{\rho_s}\right) | $k$ بـ $\mathrm{kg/s}$
+fall-a0 | التسارع الابتدائي في مائع | a_0=g\left(1-\dfrac{\rho_f}{\rho_s}\right) | عند $t=0$ يكون $f=0$
+5-4 | السرعة الحدية، $f=kv$ | v_{lim}=\dfrac{m\,g}k\left(1-\dfrac{\rho_f}{\rho_s}\right) | $\dfrac{dv}{dt}=0$
+vlim2 | السرعة الحدية، $f=k'v^2$ | v_{lim}=\sqrt{\dfrac{m\,g}{k'}\left(1-\dfrac{\rho_f}{\rho_s}\right)} | $k'$ بـ $\mathrm{kg/m}$
+fall-tau | الزمن المميز للسقوط | \tau=\dfrac mk | 63% من $v_{lim}$
+5-5 | معادلة مسار قذيفة | z=-\dfrac{g}{2v_0^2\cos^2\alpha}\,x^2+(\tan\alpha)\,x | القذف من المبدأ، $(Oz)$ نحو الأعلى
+apex-t | زمن بلوغ الذروة | t_S=\dfrac{v_0\sin\alpha}g | $v_z=0$
+apex | ارتفاع الذروة | z_S=\dfrac{v_0^2\sin^2\alpha}{2g} | $x_S=\dfrac{v_0^2\sin2\alpha}{2g}$
+5-6 | المدى | x_P=\dfrac{v_0^2\sin2\alpha}g | $z=0$
+proj-v | سرعة القذيفة على ارتفاع $h$ | v=\sqrt{v_0^2-2\,g\,h} | $h$ من مستوي القذف
+plane-h | التسارع على مستوي أفقي | a=\dfrac{F\cos\beta-f}m | $\beta$ زاوية $\vec F$ مع الأفق
+5-7 | التسارع على مستوي مائل | a=g\sin\alpha-\dfrac fm | $R=m\,g\cos\alpha$
+work | عمل قوة ثابتة | W(\vec F)=F\cdot AB\cdot\cos(\vec F,\overrightarrow{AB}) | $W(\vec P)=\pm m\,g\,h$ ، $W(\vec f)=-f\cdot AB$
+energy-m | الطاقة الميكانيكية | E_m=\tfrac12m\,v^2+m\,g\,h | $E_m=E_c+E_{pp}$
+@unit 2 extra
+5-8 | مستويات الهيدروجين | E_n=-\dfrac{13,6}{n^2} | $\mathrm{eV}$
+5-9 | طاقة الفوتون | \Delta E=h\nu=\dfrac{hc}\lambda | جول
 @unit 3
-شحنة المكثفة | q=C\,u_C | كولوم $\mathrm C$
-التيار والمكثفة | i=\dfrac{dq}{dt}=C\dfrac{du_C}{dt} | أمبير
-شحن RC | u_C=E(1-e^{-t/\tau}) | $\tau=RC$
-تفريغ RC | u_C=E\,e^{-t/\tau} | $\tau=RC$
-طاقة المكثفة | E_C=\frac12Cu_C^2 | جول
-توتر الوشيعة | u_b=L\dfrac{di}{dt}+ri | فولط
-نشوء التيار RL | i=\dfrac{E}{R+r}(1-e^{-t/\tau}) | $\tau=\dfrac L{R+r}$
-طاقة الوشيعة | E_L=\frac12Li^2 | جول
+3-0 | شحنة المكثفة | q=C\,u_C | كولوم $\mathrm C$
+3-1 | التيار والمكثفة | i=\dfrac{dq}{dt}=C\dfrac{du_C}{dt} | أمبير
+c-series | مكثفتان على التسلسل | \dfrac1{C_{eq}}=\dfrac1{C_1}+\dfrac1{C_2} | على التفرع $C_{eq}=C_1+C_2$
+rc-tau | ثابت الزمن لدارة RC | \tau=R\,C | 63% من الشحن، زمن الشحن العملي $5\tau$
+rc-ode | المعادلة التفاضلية لشحن RC | \dfrac{du_C}{dt}+\dfrac1{RC}\,u_C=\dfrac E{RC} | في التفريغ الطرف الثاني معدوم
+3-2 | التوتر أثناء شحن RC | u_C=E\left(1-e^{-t/\tau}\right) | $q=C\,u_C$
+3-3 | التوتر أثناء تفريغ RC | u_C=E\,e^{-t/\tau} | $\tau=RC$
+rc-i | التيار أثناء شحن RC | i=\dfrac ER\,e^{-t/\tau} | في التفريغ $i=-\dfrac ER\,e^{-t/\tau}$
+3-4 | طاقة المكثفة | E_C=\tfrac12C\,u_C^2 | جول
+ec-t | طاقة المكثفة بدلالة الزمن | E_C=E_{Cmax}\left(1-e^{-t/\tau}\right)^2 | في التفريغ $E_C=E_{C0}\,e^{-2t/\tau}$
+ec-half | زمن تناقص الطاقة إلى النصف | t_{1/2}=\dfrac\tau2\ln2 | تفريغ مكثفة أو فتح قاطعة RL
+3-5 | توتر الوشيعة | u_b=L\dfrac{di}{dt}+r\,i | صرفة: $r=0$
+rl-tau | ثابت الزمن لدارة RL | \tau=\dfrac L{R+r} | ثانية
+rl-ode | المعادلة التفاضلية لنشوء التيار | \dfrac{di}{dt}+\dfrac{R+r}L\,i=\dfrac EL | عند الفتح الطرف الثاني معدوم
+3-6 | نشوء التيار في RL | i=\dfrac E{R+r}\left(1-e^{-t/\tau}\right) | $I_0=\dfrac E{R+r}$
+rl-off | انقطاع التيار في RL | i=I_0\,e^{-t/\tau} | $u_b=-R\,I_0\,e^{-t/\tau}$
+rl-ub | توتر الوشيعة عند الغلق | u_b=(E-r\,I_0)\,e^{-t/\tau}+r\,I_0 | من $E$ إلى $r\,I_0$
+3-7 | طاقة الوشيعة | E_L=\tfrac12L\,i^2 | جول
 @unit 4
-تعريف الـ pH | pH=-\log[\mathrm{H_3O^+}] | بدون وحدة
-الجداء الشاردي للماء | K_e=[\mathrm{H_3O^+}][\mathrm{HO^-}] | $10^{-14}$ عند $25^\circ\mathrm C$
-نسبة التقدم النهائي | \tau_f=\dfrac{x_f}{x_{max}}=\dfrac{10^{-pH}}C | $0\le\tau_f\le1$
-ثابت الحموضة | K_a=\dfrac{[\mathrm{A^-}][\mathrm{H_3O^+}]}{[\mathrm{HA}]} | $pK_a=-\log K_a$
-علاقة الـ pH بـ pKa | pH=pK_a+\log\dfrac{[\mathrm{A^-}]}{[\mathrm{HA}]} | نصف التكافؤ: $pH=pK_a$
-التكافؤ | C_aV_a=C_bV_{bE} | تفاعل 1:1
+4-0 | تعريف الـ pH | pH=-\log[\mathrm{H_3O^+}] | $[\mathrm{H_3O^+}]=10^{-pH}$
+4-1 | الجداء الشاردي للماء | K_e=[\mathrm{H_3O^+}]\cdot[\mathrm{OH^-}] | $10^{-14}$ عند $25^\circ\mathrm C$
+4-2 | نسبة التقدم النهائي لحمض | \tau_f=\dfrac{x_f}{x_{max}}=\dfrac{10^{-pH}}{C_a} | $0\le\tau_f\le1$
+tauf-base | نسبة التقدم النهائي لأساس | \tau_f=\dfrac{10^{pH-14}}{C_b} | $[\mathrm{OH^-}]=10^{pH-14}$
+4-3 | ثابت الحموضة | K_a=\dfrac{[\mathrm{H_3O^+}]_f[\mathrm{A^-}]_f}{[\mathrm{AH}]_f} | $pK_a=-\log K_a$
+ka-ph | ثابت الحموضة بدلالة الـ pH | K_a=\dfrac{10^{-2pH}}{C_a-10^{-pH}} | محلول حمض ضعيف وحده
+ka-tau | ثابت الحموضة بدلالة $\tau_f$ | K_a=\dfrac{\tau_f^2\,C_a}{1-\tau_f} | للأساس $K=\dfrac{\tau_f^2\,C_b}{1-\tau_f}$
+k-base | ثابت توازن أساس مع الماء | K=\dfrac{[\mathrm{OH^-}]_f[\mathrm{BH^+}]_f}{[\mathrm B]_f}=\dfrac{K_e}{K_a} | $K_a$ للثنائية $(\mathrm{BH^+/B})$
+4-4 | علاقة الـ pH بـ $pK_a$ | pH=pK_a+\log\dfrac{[\mathrm{A^-}]}{[\mathrm{AH}]} | نصف التكافؤ: $pH=pK_a$
+ph-tau | علاقة الـ pH بـ $\tau_f$ | pH=pK_a+\log\dfrac{\tau_f}{1-\tau_f} | محلول حمض ضعيف
+h-sigma | تركيز $\mathrm{H_3O^+}$ من الناقلية | [\mathrm{H_3O^+}]=\dfrac\sigma{\lambda_{H_3O^+}+\lambda_{A^-}} | بـ $\mathrm{mol/m^3}$
+4-5 | التكافؤ حمض–أساس | C_aV_a=C_bV_{bE} | تفاعل 1:1
 @unit 5
-القانون الثاني لنيوتن | \sum\vec F_{ext}=m\,\vec a_G | مرجع عطالي
-الجذب العام | F=G\dfrac{Mm}{r^2} | $r=R+h$
-سرعة قمر اصطناعي | v=\sqrt{\dfrac{GM}r} | مدار دائري
-كبلر الثالث | \dfrac{T^2}{r^3}=\dfrac{4\pi^2}{GM} | $\mathrm{s^2\cdot m^{-3}}$
-السرعة الحدية | v_{lim}=\dfrac{mg-\Pi}k | $f=kv$
-معادلة المسار | y=-\dfrac{g\,x^2}{2v_0^2\cos^2\alpha}+x\tan\alpha+h | قطع مكافئ
-المدى | P=\dfrac{v_0^2\sin2\alpha}g | $h=0$
-التسارع على مستوي مائل | a=g\sin\alpha-\dfrac fm | $R_N=mg\cos\alpha$
-مستويات الهيدروجين | E_n=-\dfrac{13,6}{n^2} | $\mathrm{eV}$
-طاقة الفوتون | \Delta E=h\nu=\dfrac{hc}\lambda | جول
+soddy | قانونا الانحفاظ (صودي) | A=A_1+A_2\qquad Z=Z_1+Z_2 | العدد الكتلي والعدد الشحني
+2-0 | قانون التناقص الإشعاعي | N=N_0\,e^{-\lambda t} | $\lambda$ بـ $\mathrm{s^{-1}}$ ، صالح لـ $A$ و $m$ و $n$
+2-1 | زمن نصف العمر | t_{1/2}=\dfrac{\ln2}\lambda | $\tau=\dfrac1\lambda$
+nd | الأنوية المتفككة | N_d=N_0\left(1-e^{-\lambda t}\right) | 63% عند $\tau$
+2-2 | النشاط الإشعاعي | A=\lambda\,N=A_0\,e^{-\lambda t} | بيكرل $\mathrm{Bq}$
+n-mass | عدد الأنوية في كتلة | N=\dfrac mM\,N_A | $N_A=6,02\times10^{23}\,\mathrm{mol^{-1}}$
+halves | بعد $n$ أنصاف أعمار | N=\dfrac{N_0}{2^n} | $t=n\,t_{1/2}$
+2-3 | التأريخ | t=\dfrac{t_{1/2}}{\ln2}\ln\dfrac{A_0}A | نفس وحدة $t_{1/2}$
+einstein | علاقة أينشتاين | E=m\,c^2 | $1\,\mathrm u\to931,5\,\mathrm{MeV}$
+2-4 | النقص الكتلي | \Delta m=Z\,m_p+(A-Z)\,m_n-m(X) | $\mathrm u$
+2-5 | طاقة الربط | E_l=\Delta m\cdot c^2 | الاستقرار: نقارن $\dfrac{E_l}A$
+2-6 | الطاقة المحررة بالكتل | E_{lib}=\left(\sum m_{\text{قبل}}-\sum m_{\text{بعد}}\right)c^2 | $\mathrm{MeV}$ أو $\mathrm J$
+elib-l | الطاقة المحررة بطاقات الربط | E_{lib}=\sum E_l(\text{بعد})-\sum E_l(\text{قبل}) | النواتج أكثر استقرارا
+reactor | مردود مفاعل نووي | \rho=\dfrac{E_e}{E'_{lib}}\times100 | $E'_{lib}=N\cdot E_{lib}$ ، $P=\dfrac E{\Delta t}$
 @unit 6
-كمية الكهرباء | Q=I\,\Delta t=n(e^-)F | $F=96500\,\mathrm{C/mol}$
-التقدم في العمود | x=\dfrac{I\,\Delta t}{z\,F} | $z$ عدد الإلكترونات
-مردود الأسترة | r=\dfrac{x_f}{x_{max}}\times100 | 67% ، 60% ، 5%
-ثابت توازن الأسترة | K=\dfrac{[\text{ester}][\text{eau}]}{[\text{acide}][\text{alcool}]} | 4 لكحول أولي
+m-ester | الكتلة المولية لحمض كربوكسيلي أو أستر | M=14n+32 | $\mathrm{C_nH_{2n}O_2}$
+m-alcohol | الكتلة المولية لكحول | M=14n+18 | $\mathrm{C_nH_{2n+2}O}$
+6-2 | مردود الأسترة | r=\dfrac{x_f}{x_{max}}\times100 | 67% أولي، 60% ثانوي، 5–10% ثالثي
+6-3 | ثابت توازن الأسترة | K=\dfrac{n_f(\text{أستر})\cdot n_f(\text{ماء})}{n_f(\text{حمض})\cdot n_f(\text{كحول})} | 4 لكحول أولي، 2,25 لثانوي
+hydro | الإماهة والأسترة | K'=\dfrac1K\qquad r+r'=100\% | مزيج متساوي المولات
+qr-pile | كسر التفاعل لعمود | Q_{ri}=\dfrac{[M_1^{n_1+}]_i^{\,n_2}}{[M_2^{n_2+}]_i^{\,n_1}} | $Q_r<K$: يشتغل ، $Q_r=K$: يتوقف
+6-0 | كمية الكهرباء | Q=I\cdot\Delta t=z\cdot x\cdot F | $F=96500\,\mathrm{C/mol}$
+6-1 | التقدم في العمود | x=\dfrac{I\,\Delta t}{z\,F} | $z$ عدد الإلكترونات المتبادلة
+faraday | الفاراداي | F=N_A\cdot e | شحنة مول من الإلكترونات
+emf | القوة المحركة لعمود | E=E^+-E^- | عمود دانيال: $1,10\,\mathrm V$
 @unit 7
-دور النواس المرن | T_0=2\pi\sqrt{\dfrac mk} | ثانية
-دور النواس البسيط | T_0=2\pi\sqrt{\dfrac\ell g} | زوايا صغيرة
-الدور الذاتي LC | T_0=2\pi\sqrt{LC} | ثانية
-طاقة النواس المرن | E=\frac12mv^2+\frac12kx^2 | جول
-طاقة دارة LC | E=\frac12Cu_C^2+\frac12Li^2 | جول
+7-0 | دور النواس المرن | T_0=2\pi\sqrt{\dfrac mk} | ثانية
+7-1 | دور النواس البسيط | T_0=2\pi\sqrt{\dfrac\ell g} | زوايا صغيرة
+7-2 | الدور الذاتي LC | T_0=2\pi\sqrt{LC} | ثانية
+7-3 | طاقة النواس المرن | E=\frac12mv^2+\frac12kx^2 | جول
+7-4 | طاقة دارة LC | E=\frac12Cu_C^2+\frac12Li^2 | جول

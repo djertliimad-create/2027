@@ -1,4 +1,4 @@
-import type { Stream } from '../content/units'
+import { unit as unitOf, type Stream } from '../content/units'
 import u1 from '../content/u1.md?raw'
 import u2 from '../content/u2.md?raw'
 import u3 from '../content/u3.md?raw'
@@ -16,10 +16,10 @@ export type Block =
   | { t: 'table'; head: string[]; rows: string[][] }
   | { t: 'demo'; s: string; blocks: Block[] }
 export interface Question { q: string; right: string; wrong: string[]; why: string }
-export interface Lesson { id: string; unit: number; title: string; fr: string; minutes: number; sim: string; streams: Stream[]; blocks: Block[]; quiz: Question[] }
+export interface Lesson { id: string; unit: number; title: string; fr: string; minutes: number; sim: string; streams: Stream[]; extra: boolean; blocks: Block[]; quiz: Question[] }
 export interface Step { pts: number; q: string; a: Block[] }
-export interface Exercise { id: string; title: string; unit: number; streams: Stream[]; level: number; sim: string; intro: Block[]; steps: Step[]; pts: number }
-export interface Formula { id: string; unit: number; name: string; tex: string; note: string }
+export interface Exercise { id: string; title: string; unit: number; streams: Stream[]; level: number; sim: string; extra: boolean; intro: Block[]; steps: Step[]; pts: number }
+export interface Formula { id: string; unit: number; extra: boolean; name: string; tex: string; note: string }
 export interface Term { ar: string; fr: string; en: string; def: string; unit: number }
 
 const num = (s: string) => parseFloat(s.replace(',', '.'))
@@ -65,9 +65,9 @@ const split = (raw: string, tag: string) => raw.split(new RegExp(`^${tag} `, 'm'
 function parseLessons(raw: string, unit: number): Lesson[] {
   return split(raw, '@lesson').map((chunk) => {
     const [head, ...rest] = chunk.split('\n')
-    const [id, title, fr, minutes, sim, st] = head.split('|').map((s) => s.trim())
+    const [id, title, fr, minutes, sim, st, ex] = head.split('|').map((s) => s.trim())
     const q = rest.findIndex((l) => l.trim() === '@quiz')
-    return { id, unit, title, fr, minutes: +minutes, sim, streams: streams(st), blocks: parseBlocks(rest.slice(0, q)), quiz: parseQuiz(rest.slice(q + 1)) }
+    return { id, unit, title, fr, minutes: +minutes, sim, streams: streams(st), extra: ex === 'extra' || !!unitOf(unit).extra, blocks: parseBlocks(rest.slice(0, q)), quiz: parseQuiz(rest.slice(q + 1)) }
   })
 }
 export const LESSONS: Lesson[] = [u1, u2, u3, u4, u5, u6, u7].flatMap((r, i) => parseLessons(r, i + 1))
@@ -79,12 +79,14 @@ export const EXERCISES: Exercise[] = split(exRaw, '@ex').map((chunk) => {
     const [h, ...a] = c.split('\n'), k = h.indexOf('|')
     return { pts: num(h.slice(0, k)), q: h.slice(k + 1).trim(), a: parseBlocks(a) }
   })
-  return { id, title, unit: +u, streams: streams(st), level: +level, sim, intro: parseBlocks(intro), steps, pts: steps.reduce((s, x) => s + x.pts, 0) }
+  return { id, title, unit: +u, streams: streams(st), level: +level, sim, extra: !!unitOf(+u).extra, intro: parseBlocks(intro), steps, pts: steps.reduce((s, x) => s + x.pts, 0) }
 })
 export const FORMULAS: Formula[] = split(fRaw, '@unit').flatMap((c) => {
-  const [n, ...ls] = c.trim().split('\n')
-  return ls.map((l, i) => { const [name, t, note] = l.split('|').map((s) => s.trim()); return { id: `${n}-${i}`, unit: +n, name, tex: t, note } })
+  const [head, ...ls] = c.trim().split('\n'), [n, ex] = head.split(' ')
+  return ls.map((l) => { const [id, name, t, note] = l.split('|').map((s) => s.trim()); return { id, unit: +n, extra: ex === 'extra' || !!unitOf(+n).extra, name, tex: t, note } })
 })
 export const TERMS: Term[] = gRaw.trim().split('\n').map((l) => { const [ar, fr, en, def, u] = l.split('|').map((s) => s.trim()); return { ar, fr, en, def, unit: +u } })
+/** ما ورد في الملخص المرجعي: عليه يُحسب التقدم والمراجعة والموضوع التجريبي */
+export const core = <T extends { extra: boolean }>(xs: T[]) => xs.filter((x) => !x.extra)
 export const lesson = (id: string) => LESSONS.find((l) => l.id === id)
 export const forStream = <T extends { streams: Stream[] }>(xs: T[], s: Stream) => xs.filter((x) => x.streams.includes(s))

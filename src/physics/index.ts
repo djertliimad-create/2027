@@ -1,7 +1,7 @@
 /** نماذج فيزيائية خالصة: كل دالة تعطي حالة الجملة عند أي لحظة t، بوحدات الجملة الدولية ما لم يُذكر غير ذلك. */
 
 export const PHYS = {
-  g: 9.8, G: 6.674e-11, F: 96500, NA: 6.022e23, h: 6.626e-34, c: 2.998e8, eV: 1.602e-19,
+  g: 9.8, G: 6.67e-11, F: 96500, NA: 6.022e23, h: 6.626e-34, c: 2.998e8, eV: 1.602e-19,
   mp: 1.007276, mn: 1.008665, me: 0.00054858, u2MeV: 931.5, Kw: 1e-14,
 }
 
@@ -41,9 +41,9 @@ export const NUCLIDES: Nuclide[] = [
   { sym: 'O', Z: 8, A: 16, atomic: 15.994915 },
   { sym: 'Fe', Z: 26, A: 56, atomic: 55.934936 },
   { sym: 'Ni', Z: 28, A: 62, atomic: 61.928345 },
-  { sym: 'Sr', Z: 38, A: 94, atomic: 93.915361 },
+  { sym: 'Kr', Z: 36, A: 93, atomic: 92.931274 },
   { sym: 'I', Z: 53, A: 131, atomic: 130.906126 },
-  { sym: 'Xe', Z: 54, A: 140, atomic: 139.92165 },
+  { sym: 'Ba', Z: 56, A: 140, atomic: 139.910606 },
   { sym: 'Po', Z: 84, A: 210, atomic: 209.982874 },
   { sym: 'U', Z: 92, A: 235, atomic: 235.04393 },
   { sym: 'U', Z: 92, A: 238, atomic: 238.050788 },
@@ -62,11 +62,12 @@ export function rc(R: number, C: number, E: number, t: number, charge: boolean) 
   const i = charge ? (E / R) * e : (-E / R) * e
   return { tau, uC, uR: R * i, i, q: C * uC, W: 0.5 * C * uC * uC }
 }
-export function rl(R: number, L: number, E: number, t: number, on: boolean) {
-  const tau = L / R, e = Math.exp(-t / tau), I0 = E / R
+/** ناقل أومي R على التسلسل مع وشيعة (L, r). uL = L·di/dt و ub = uL + r·i */
+export function rl(R: number, L: number, E: number, t: number, on: boolean, r = 0) {
+  const tau = L / (R + r), e = Math.exp(-t / tau), I0 = E / (R + r)
   const i = on ? I0 * (1 - e) : I0 * e
   const uL = on ? E * e : -E * e
-  return { tau, i, uL, uR: R * i, W: 0.5 * L * i * i, I0 }
+  return { tau, i, uL, ub: uL + r * i, uR: R * i, W: 0.5 * L * i * i, I0 }
 }
 /** مهتز متخامد حر: x(0)=1، v(0)=0، بالمعادلة x'' + 2δx' + ω₀²x = 0 */
 export function damped(w0: number, delta: number, t: number) {
@@ -103,22 +104,32 @@ export function pH(s: Titrant, vb: number) {
   return (lo + hi) / 2
 }
 
+/** الناقليات النوعية الشاردية عند 25°C، بـ mS·m²/mol */
+export const LAMBDA = { H3O: 35.0, OH: 19.9, Na: 5.01, Cl: 7.63, NH4: 7.35 }
+/** الناقلية النوعية (S/m) مصححة من التمديد: σ·(Va+Vb)/Va، فتصبح قطعا مستقيمة. lam: ناقلية الشاردة A⁻ أو BH⁺. */
+export function sigma(s: Titrant, vb: number, lam: number) {
+  const V = s.va + vb, h = Math.pow(10, -pH(s, vb)), Ka = Math.pow(10, -s.pKa), C = (s.ca * s.va) / V, added = (s.cb * vb) / V
+  const ion = s.kind === 'acid' ? (C * Ka) / (Ka + h) : (C * h) / (Ka + h)
+  return (LAMBDA.H3O * h + (LAMBDA.OH * PHYS.Kw) / h + lam * ion + (s.kind === 'acid' ? LAMBDA.Na : LAMBDA.Cl) * added) * (V / s.va)
+}
+
 /* ---------- ميكانيك ---------- */
 export function fall(m: number, k: number, ratio: number, t: number) {
   const gEff = PHYS.g * (1 - ratio), vl = (m * gEff) / k, tau = m / k, e = Math.exp(-t / tau)
   const v = vl * (1 - e)
   return { v, a: gEff * e, z: vl * (t - tau * (1 - e)), vl, tau, P: m * PHYS.g, Pi: m * PHYS.g * ratio, f: k * v }
 }
+/** المحور (Oz) شاقولي نحو الأعلى، والقذف من الارتفاع h */
 export function projectile(v0: number, alphaDeg: number, h: number, g: number) {
-  const a = (alphaDeg * Math.PI) / 180, vx = v0 * Math.cos(a), vy0 = v0 * Math.sin(a)
-  const tf = (vy0 + Math.sqrt(vy0 * vy0 + 2 * g * h)) / g
+  const a = (alphaDeg * Math.PI) / 180, vx = v0 * Math.cos(a), vz0 = v0 * Math.sin(a)
+  const tf = (vz0 + Math.sqrt(vz0 * vz0 + 2 * g * h)) / g
   return {
-    vx, vy0, tf, range: vx * tf, tTop: vy0 / g, top: h + (vy0 * vy0) / (2 * g),
-    at: (t: number) => ({ x: vx * t, y: h + vy0 * t - 0.5 * g * t * t, vy: vy0 - g * t }),
+    vx, vz0, tf, range: vx * tf, tTop: vz0 / g, top: h + (vz0 * vz0) / (2 * g),
+    at: (t: number) => ({ x: vx * t, z: h + vz0 * t - 0.5 * g * t * t, vz: vz0 - g * t }),
   }
 }
 export const PLANETS = [
-  { name: 'الأرض', M: 5.972e24, R: 6.371e6, day: 86164 },
+  { name: 'الأرض', M: 5.97e24, R: 6.38e6, day: 86160 },
   { name: 'القمر', M: 7.342e22, R: 1.737e6, day: 2360591 },
   { name: 'المريخ', M: 6.417e23, R: 3.39e6, day: 88643 },
   { name: 'المشتري', M: 1.898e27, R: 6.9911e7, day: 35730 },
@@ -130,10 +141,11 @@ export function orbit(M: number, a: number, e: number, t: number) {
   const x = a * (Math.cos(E) - e), y = a * Math.sqrt(1 - e * e) * Math.sin(E), r = a * (1 - e * Math.cos(E))
   return { T, x, y, r, v: Math.sqrt(mu * (2 / r - 1 / a)), g: mu / (r * r) }
 }
-export function incline(m: number, alphaDeg: number, f: number, g = PHYS.g) {
-  const a = (alphaDeg * Math.PI) / 180, P = m * g, along = P * Math.sin(a)
-  const moving = along > f
-  return { P, N: P * Math.cos(a), along, f: moving ? f : along, a: moving ? (along - f) / m : 0, moving }
+/** مستوي مائل بـ α (أو أفقي عند α = 0). F قوة جر في جهة النزول تصنع الزاوية β مع المستوي. */
+export function incline(m: number, alphaDeg: number, f: number, F = 0, betaDeg = 0) {
+  const a = (alphaDeg * Math.PI) / 180, b = (betaDeg * Math.PI) / 180, P = m * PHYS.g, px = P * Math.sin(a), along = px + F * Math.cos(b)
+  const moving = along > f, N = P * Math.cos(a) - F * Math.sin(b)
+  return { P, N: Math.max(0, N), lift: N < 0, px, Fx: F * Math.cos(b), along, f: moving ? f : along, a: moving ? (along - f) / m : 0, moving }
 }
 /** حل عددي لمعادلة النواس البسيط θ'' = −(g/L) sin θ */
 export function pendulumTable(L: number, theta0: number, g: number, T: number, n = 1200) {

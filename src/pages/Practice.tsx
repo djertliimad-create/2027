@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { STREAMS, UNITS, unit } from '../content/units'
-import { EXERCISES, forStream, type Exercise } from '../lib/content'
+import { EXERCISES, core, forStream, type Exercise } from '../lib/content'
 import { set, useStore, type Exam as E } from '../lib/store'
 import { Blocks, Icon, Rich } from '../ui/bits'
 import { ExRow } from './Units'
@@ -36,7 +36,7 @@ export function ExamPage() {
   useEffect(() => { if (x && !x.end && left <= 0) set({ exam: { ...x, end: Date.now() } }) }, [x, left])
   const st = STREAMS[s.stream]
   if (!x) return <><header className="top"><h1>موضوع تجريبي</h1><p>ثلاثة تمارين تُختار عشوائيا من برنامج {st.name}، مجموعها 20 نقطة. المدة {st.hours === 3.5 ? '3 ساعات و30 دقيقة' : '4 ساعات و30 دقيقة'}، والمعامل {st.coef}.</p></header>
-    <div className="wrap rules"><ol><li>حضّر أوراقك وآلة حاسبة غير قابلة للبرمجة.</li><li>المؤقت يستمر حتى لو أغلقت الصفحة، كما في القاعة.</li><li>لا تظهر الحلول إلا بعد إنهاء الموضوع، ثم تصحح لنفسك سؤالا بسؤال.</li></ol><button className="btn" onClick={() => set({ exam: { ids: pickPaper(forStream(EXERCISES, s.stream)), stream: s.stream, start: Date.now(), marks: {} } })}>ابدأ الموضوع الآن</button></div></>
+    <div className="wrap rules"><ol><li>حضّر أوراقك وآلة حاسبة غير قابلة للبرمجة.</li><li>المؤقت يستمر حتى لو أغلقت الصفحة، كما في القاعة.</li><li>لا تظهر الحلول إلا بعد إنهاء الموضوع، ثم تصحح لنفسك سؤالا بسؤال.</li></ol><button className="btn" onClick={() => set({ exam: { ids: pickPaper(core(forStream(EXERCISES, s.stream))), stream: s.stream, start: Date.now(), marks: {} } })}>ابدأ الموضوع الآن</button></div></>
   const es = x.ids.map((i) => EXERCISES.find((e) => e.id === i)!).filter(Boolean), raw = es.reduce((a, e) => a + e.pts, 0), tot = (20 * Object.values(x.marks).reduce((a, b) => a + b, 0)) / raw, sec = Math.max(0, Math.floor(left / 1000)), p2 = (v: number) => String(v).padStart(2, '0')
   const all = es.reduce((a, e) => a + e.steps.length, 0), up = (q: Partial<E>) => set({ exam: { ...x, ...q } })
   return <div className="exam"><div className="exambar">{x.end ? <><b dir="ltr">{n(tot)} / 20</b><span>{Object.keys(x.marks).length} من {all} سؤالا مصححا</span><button className="btn" onClick={() => set({ exam: undefined })}>موضوع جديد</button></> : <><b dir="ltr" role="timer">{Math.floor(sec / 3600)}:{p2(Math.floor(sec / 60) % 60)}:{p2(sec % 60)}</b><span>الوقت المتبقي</span><button className="btn" onClick={() => up({ end: Date.now() })}>أنهِ وصحّح</button></>}</div>

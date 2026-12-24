@@ -17,6 +17,9 @@ describe('الكهرباء', () => {
     for (const t of [0, 0.01, 0.05]) { const s = f.rl(20, 0.4, 6, t, true); near(s.uL + s.uR, 6) }
     near(f.rl(20, 0.4, 6, 10, true).i, 0.3)
     near(f.rl(20, 0.4, 6, 0, false).uL, -6)
+    // وشيعة (L, r): u_b + u_R = E عند الغلق و 0 عند الفتح، والنظام الدائم u_b = r·I₀
+    for (const t of [0, 0.004, 0.02]) { const a = f.rl(50, 0.3, 6, t, true, 10), b = f.rl(50, 0.3, 6, t, false, 10); near(a.ub + a.uR, 6); expect(Math.abs(b.ub + b.uR)).toBeLessThan(1e-12) }
+    near(f.rl(50, 0.3, 6, 1, true, 10).ub, 1); near(f.rl(50, 0.3, 6, 0, true, 10).tau, 5e-3); near(f.rl(50, 0.3, 6, 0, false, 10).ub, -5)
   })
   it('مهتز: يحقق x″+2δx′+ω₀²x=0 في الأنظمة الثلاثة', () => {
     for (const d of [0, 1, 5, 9]) for (const t of [0.1, 0.4, 1]) {
@@ -54,6 +57,12 @@ describe('الكيمياء', () => {
     const tab = f.esterTable(1, 1, 4, 1, false, 20)
     near(tab[600], 0.667, 0.005); near(f.esterEq(1, 1, 0.00277), 0.05, 0.02); near(f.esterEq(1, 1, 2.25), 0.6)
   })
+  it('الناقلية المصححة: قطعتان مستقيمتان ميلهما يتغير عند التكافؤ', () => {
+    const hcl = { kind: 'acid' as const, pKa: -7, ca: 0.1, va: 10, cb: 0.1 }, g = (v: number) => f.sigma(hcl, v, f.LAMBDA.Cl)
+    near(g(4) - g(2), g(8) - g(6), 1e-3); near(g(14) - g(12), g(18) - g(16), 1e-3)
+    expect(g(4)).toBeLessThan(g(2)); expect(g(14)).toBeGreaterThan(g(12)); near(g(0), 4.26)
+    const nh3 = { kind: 'base' as const, pKa: 9.2, ca: 0.1, va: 10, cb: 0.1 }; expect(f.sigma(nh3, 10, f.LAMBDA.NH4)).toBeGreaterThan(f.sigma(nh3, 2, f.LAMBDA.NH4))
+  })
   it('السرعة تزداد بالحرارة', () => expect(f.rateConstant(40, 0.2, false)).toBeGreaterThan(f.rateConstant(20, 0.2, false)))
 })
 describe('الميكانيك', () => {
@@ -64,10 +73,10 @@ describe('الميكانيك', () => {
   it('القذيفة: المدى الأعظم عند 45°', () => {
     near(f.projectile(20, 45, 0, 9.8).range, 40.8)
     expect(f.projectile(20, 44, 0, 9.8).range).toBeLessThan(f.projectile(20, 45, 0, 9.8).range)
-    const p = f.projectile(10, 60, 2, 9.8); expect(Math.abs(p.at(p.tf).y)).toBeLessThan(1e-9)
+    const p = f.projectile(10, 60, 2, 9.8); expect(Math.abs(p.at(p.tf).z)).toBeLessThan(1e-9)
   })
   it('القمر الجيومستقر على ارتفاع 35 800 km', () => {
-    const E = f.PLANETS[0]; near(f.orbit(E.M, E.R + 3.58e7, 0, 0).T, 86164, 0.005); near(f.orbit(E.M, E.R + 3.58e7, 0, 0).v, 3075)
+    const E = f.PLANETS[0]; near(f.orbit(E.M, E.R + 3.58e7, 0, 0).T, 86160, 0.005); near(f.orbit(E.M, E.R + 3.58e7, 0, 0).v, 3075)
   })
   it('كبلر الثاني: الحفاظ على السرعة المساحية', () => {
     const E = f.PLANETS[0], a = 2e7, L = (t: number) => { const h = 0.5, p = f.orbit(E.M, a, 0.5, t), q = f.orbit(E.M, a, 0.5, t + h); return p.x * q.y - p.y * q.x }
@@ -75,6 +84,9 @@ describe('الميكانيك', () => {
   })
   it('المستوي المائل: ساكن إذا كان الاحتكاك كافيا', () => {
     expect(f.incline(1, 10, 5).a).toBe(0); near(f.incline(2, 30, 2).a, 3.9)
+  })
+  it('المستوي الأفقي مع قوة جر: a = (F·cosβ − f)/m و R = mg − F·sinβ', () => {
+    const s = f.incline(10, 0, 20, 40, 30); near(s.a, 1.464); near(s.N, 78)
   })
   it('النواس: الدور الدقيق يوافق الحل العددي', () => {
     const T = f.pendulumPeriod(1, 1, 9.8), tab = f.pendulumTable(1, 1, 9.8, T)

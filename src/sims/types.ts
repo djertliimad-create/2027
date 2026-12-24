@@ -9,7 +9,7 @@ export interface Chart {
   series: Series[]; marks?: Mark[]; /** موضع المؤشر إن لم يكن محور الفواصل هو الزمن */ at?: number; points?: { x: number; y: number; label?: string; on?: boolean }[]
 }
 export interface SimDef {
-  id: string; unit: number; title: string; fr: string; blurb: string
+  id: string; unit: number; /** خارج الملخص المرجعي */ extra?: true; title: string; fr: string; blurb: string
   params: Param[]; layers: Layer[]; presets?: { label: string; p: P }[]
   /** محور التقدم: الزمن أو الحجم المضاف. null = مشهد ساكن */
   timeline: null | { sym: string; unit: string; max: (p: P) => number; seconds: number; loop?: boolean; verb?: string }

@@ -4,7 +4,7 @@ import { LESSONS } from '../lib/content'
 import { set } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
 import type { SimDef } from '../sims/types'
-import { Icon, Txt } from '../ui/bits'
+import { Extra, Icon, Txt } from '../ui/bits'
 import { Charts, Field, Readouts, Stage, Toolbar, useSim } from '../ui/Lab'
 
 const TABS = [['props', 'المقادير', 'sliders'], ['chart', 'المنحنى', 'chart'], ['tasks', 'جرّب', 'bulb'], ['layers', 'الطبقات', 'eye']] as const
@@ -14,7 +14,7 @@ function Editor({ d }: { d: SimDef }) {
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.code === 'Space' && d.timeline && !(e.target as HTMLElement).closest('button,input,select,summary,a')) { e.preventDefault(); s.toggle() } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) })
   return <div className={`editor t-${tab}`}>
     <aside className="side">
-      <section className="p-layers"><h2>الطبقات</h2><ul className="layers"><li className="root"><Icon n="cube" s={16} />{d.title}</li>{d.layers.map((l) => <li key={l.key}><button aria-pressed={s.L[l.key]} onClick={() => s.setL((o) => ({ ...o, [l.key]: !o[l.key] }))}><span>{l.label}</span><Icon n={s.L[l.key] ? 'eye' : 'eyeoff'} s={18} /></button></li>)}</ul></section>
+      <section className="p-layers"><h2>الطبقات</h2><ul className="layers"><li className="root"><Icon n="cube" s={16} />{d.title}</li>{d.layers.map((l) => <li key={l.key}><button aria-pressed={s.L[l.key]} onClick={() => s.setL((o) => ({ ...o, [l.key]: !o[l.key] }))}><span><Txt s={l.label} /></span><Icon n={s.L[l.key] ? 'eye' : 'eyeoff'} s={18} /></button></li>)}</ul></section>
       <section className="p-tasks"><p className="blurb"><Txt s={d.blurb} /></p><h2>جرّب بنفسك</h2><ol className="tasks">{d.tasks.map((x) => <li key={x.do}><details><summary><Txt s={x.do} /></summary><p><Txt s={x.see} /></p></details></li>)}</ol>
         {ls.length > 0 && <p className="links">{ls.map((l) => <a key={l.id} href={`#lesson-${l.id}`}><Icon n="book" s={16} />{l.title}</a>)}</p>}</section>
     </aside>
@@ -30,5 +30,5 @@ function Editor({ d }: { d: SimDef }) {
 export default function LabPage({ id }: { id: string }) {
   const d = sim(id); if (!d) return <p className="aside">هذا المخبر غير موجود. <a href="#lab">كل المخابر</a></p>
   const i = SIMS.indexOf(d), nx = SIMS[(i + 1) % SIMS.length], u = unit(d.unit)
-  return <div className="labpage"><header><a className="tool" href="#lab" aria-label="كل المخابر" title="كل المخابر"><Icon n="prev" /></a><h1>{d.title}</h1><i className="dot" style={{ background: u.color }} /><a className="crumb" href={`#unit-${u.n}`}>{u.short}</a><a className="nxt" href={`#lab-${nx.id}`}>{nx.title} <Icon n="next" s={18} /></a></header><Editor key={id} d={d} /></div>
+  return <div className="labpage"><header><a className="tool" href="#lab" aria-label="كل المخابر" title="كل المخابر"><Icon n="prev" /></a><h1>{d.title}</h1><i className="dot" style={{ background: u.color }} /><a className="crumb" href={`#unit-${u.n}`}>{u.short}</a>{d.extra && <Extra />}<a className="nxt" href={`#lab-${nx.id}`}>{nx.title} <Icon n="next" s={18} /></a></header><Editor key={id} d={d} /></div>
 }

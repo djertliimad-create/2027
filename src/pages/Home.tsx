@@ -1,5 +1,5 @@
 import { UNITS, STREAMS, type Stream } from '../content/units'
-import { LESSONS, EXERCISES, FORMULAS, forStream } from '../lib/content'
+import { LESSONS, EXERCISES, FORMULAS, core, forStream } from '../lib/content'
 import { day, daysTo, set, useStore } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
 import { Art, Frame, Icon, Meter } from '../ui/bits'
@@ -10,19 +10,19 @@ export function StreamPick() {
   const s = useStore()
   return <div className="seg streams" role="radiogroup" aria-label="الشعبة">{(Object.keys(STREAMS) as Stream[]).map((k) => <button key={k} role="radio" aria-checked={s.stream === k} className={s.stream === k ? 'on' : ''} onClick={() => set({ stream: k })}>{STREAMS[k].name}</button>)}</div>
 }
-export const useNext = () => { const s = useStore(), ls = forStream(LESSONS, s.stream); return ls.find((l) => !s.done[l.id]) }
+export const useNext = () => { const s = useStore(), ls = core(forStream(LESSONS, s.stream)); return ls.find((l) => !s.done[l.id]) }
 export function UnitFrames() {
   const s = useStore(), next = useNext(), us = UNITS.filter((u) => u.streams.includes(s.stream))
   return <div className={`units n${us.length}`}>{us.map((u) => {
-    const ls = forStream(LESSONS, s.stream).filter((l) => l.unit === u.n), d = ls.filter((l) => s.done[l.id]).length, on = next?.unit === u.n
-    return <a key={u.n} href={`#unit-${u.n}`} className={`ulink u${u.n}`}><Frame on={on} name={<>{u.kind} · {u.fr}</>} pill={<>{d} / {ls.length} دروس</>} style={{ '--c': u.color } as React.CSSProperties}>
+    const own = forStream(LESSONS, s.stream).filter((l) => l.unit === u.n), ls = u.extra ? own : core(own), d = ls.filter((l) => s.done[l.id]).length, on = next?.unit === u.n
+    return <a key={u.n} href={`#unit-${u.n}`} className={`ulink u${u.n}`}><Frame on={on} name={<>{u.kind} · {u.fr}</>} pill={u.extra ? <>خارج الملخص · {d} / {ls.length}</> : <>{d} / {ls.length} دروس</>} style={{ '--c': u.color } as React.CSSProperties}>
       <Art n={u.n} /><h3><small>الوحدة {u.n}</small>{u.short}</h3><p>{u.blurb}</p></Frame>
       {on && <span className="cursor" aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M2 2l6 19 4-8 8-3z" fill="#7b3ff2" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg><b>أنت هنا</b></span>}</a>
   })}</div>
 }
 export default function Home() {
-  const s = useStore(), next = useNext(), left = daysTo(s.examDate), ls = forStream(LESSONS, s.stream), done = ls.filter((l) => s.done[l.id]).length
-  const due = FORMULAS.filter((f) => UNITS[f.unit - 1].streams.includes(s.stream) && (!s.cards[f.id] || s.cards[f.id].due <= day())).length
+  const s = useStore(), next = useNext(), left = daysTo(s.examDate), ls = core(forStream(LESSONS, s.stream)), done = ls.filter((l) => s.done[l.id]).length
+  const due = core(FORMULAS).filter((f) => (!s.cards[f.id] || s.cards[f.id].due <= day())).length
   return <>
     <section className="hero">
       <div className="lead">

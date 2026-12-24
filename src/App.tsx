@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { STREAMS, UNITS } from './content/units'
+import { SOURCE, STREAMS, UNITS } from './content/units'
 import { EXERCISES, FORMULAS, LESSONS, TERMS, forStream } from './lib/content'
 import { go, useRoute } from './lib/route'
 import { useStore } from './lib/store'
@@ -9,7 +9,7 @@ import { ExamPage, ExercisePage, Exercises } from './pages/Practice'
 import { Cards, Formulas, Glossary } from './pages/Review'
 import { Labs, LessonPage, UnitPage, Units } from './pages/Units'
 import { SIMS } from './sims/defs'
-import { Icon } from './ui/bits'
+import { Icon, Rich } from './ui/bits'
 
 const NAV = [['home', 'الرئيسية', 'home'], ['units', 'الدروس', 'book'], ['lab', 'المخبر', 'lab'], ['exercises', 'التمارين', 'pen'], ['review', 'المراجعة', 'cards']] as const
 const section = (r: string) => (/^(unit|lesson)/.test(r) ? 'units' : r.startsWith('lab') ? 'lab' : /^ex/.test(r) ? 'exercises' : /^(review|formulas|glossary)/.test(r) ? 'review' : 'home')
@@ -35,7 +35,7 @@ function Finder({ close }: { close: () => void }) {
   const all = [...LESSONS.map((l) => ({ h: `lesson-${l.id}`, t: l.title, k: 'درس', x: l.fr })), ...SIMS.map((d) => ({ h: `lab-${d.id}`, t: d.title, k: 'مخبر', x: d.fr })), ...forStream(EXERCISES, s.stream).map((e) => ({ h: `ex-${e.id}`, t: e.title, k: 'تمرين', x: '' })), ...UNITS.map((u) => ({ h: `unit-${u.n}`, t: u.title, k: 'وحدة', x: u.fr })), ...FORMULAS.map((f) => ({ h: 'formulas', t: f.name, k: 'قانون', x: '' })), ...TERMS.map((t) => ({ h: 'glossary', t: t.ar, k: 'مصطلح', x: `${t.fr} ${t.en}` }))]
   const xs = (q ? all.filter((a) => norm(a.t + ' ' + a.x).includes(norm(q))) : all.slice(0, LESSONS.length)).slice(0, 9), pick = (h: string) => { close(); go(h) }
   return <dialog ref={ref} className="finder" onClose={close} onClick={(e) => e.target === ref.current && close()}><div><label className="srow"><Icon n="search" /><input id="finder" autoFocus placeholder="ابحث في الدروس والمخابر والقوانين" aria-label="بحث" value={q} onChange={(e) => { setQ(e.target.value); setK(0) }} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setK(Math.min(xs.length - 1, k + 1)) } if (e.key === 'ArrowUp') { e.preventDefault(); setK(Math.max(0, k - 1)) } if (e.key === 'Enter' && xs[k]) pick(xs[k].h) }} /></label>
-    {xs.map((a, i) => <button key={a.k + a.t} className={i === k ? 'on' : ''} onClick={() => pick(a.h)} onPointerMove={() => setK(i)}><b>{a.t}</b><small dir="auto">{a.x}</small><em>{a.k}</em></button>)}{!xs.length && <p>لا نتائج لـ «{q}».</p>}</div></dialog>
+    {xs.map((a, i) => <button key={a.k + a.t} className={i === k ? 'on' : ''} onClick={() => pick(a.h)} onPointerMove={() => setK(i)}><b><Rich s={a.t} /></b><small dir="auto">{a.x}</small><em>{a.k}</em></button>)}{!xs.length && <p>لا نتائج لـ «{q}».</p>}</div></dialog>
 }
 export default function App() {
   const r = useRoute(), s = useStore(), on = section(r), [find, setFind] = useState(false), main = useRef<HTMLElement>(null), first = useRef(true)
@@ -45,6 +45,6 @@ export default function App() {
     <nav className="nav" aria-label="الأقسام">{NAV.map(([h, l, i]) => <a key={h} href={`#${h}`} className={on === h ? 'on' : ''} aria-current={on === h ? 'page' : undefined}><Icon n={i} /><span>{l}</span></a>)}</nav>
     <button className="find" onClick={() => setFind(true)} aria-label="بحث"><Icon n="search" s={18} /><span>بحث</span></button><a className="st" href="#home">{STREAMS[s.stream].name}</a></header>
     <main ref={main} tabIndex={-1} className={r.startsWith('lab-') ? 'full' : ''}><Page r={r} /></main>
-    {!r.startsWith('lab-') && <footer className="foot"><p>مجال: محتوى أصلي وفق وحدات برنامج 3 ثانوي. تحقق مع أستاذك من آخر تعديلات التدرج السنوي. يُحفظ تقدمك في هذا الجهاز فقط.</p></footer>}
+    {!r.startsWith('lab-') && <footer className="foot"><p>مجال: محتوى مكتوب للتطبيق، {SOURCE}. تحقق مع أستاذك من آخر تعديلات التدرج السنوي. يُحفظ تقدمك في هذا الجهاز فقط.</p></footer>}
     {find && <Finder close={() => setFind(false)} />}</>
 }

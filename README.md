@@ -9,11 +9,15 @@ The interface borrows from the Figma editor: a canvas, a layers panel, an inspec
 
 | Part | Content |
 |---|---|
-| Lessons | 25 lessons across the 7 units, with derivations, common mistakes and a quiz |
+| Lessons | 30 lessons in 6 units, with derivations, lab protocols, common mistakes and a quiz. 5 extra lessons are kept apart |
 | 3D labs | 17 scenes driven by the real equations: change a value and the scene, the readings and the chart follow |
-| Exercises | 15 original bac-style exercises with a mark for every question |
+| Exercises | 18 original bac-style exercises with a mark for every question |
 | Mock exam | 3 exercises scaled to 20 points, timed for the chosen stream |
 | Review | Formula flashcards with spaced repetition, formula sheet, Arabic/French/English glossary |
+
+Units, topics, notation and constants follow the course summary « ملخصات العلوم الفيزيائية » by Ben Filali Kamel (2022–2023), which covers all three streams.
+The text here is written for this app: the summary itself is not in this repository, and its author has not reviewed the app.
+Topics outside the summary (hydrogen atom, electrolysis, oscillations) are tagged « خارج الملخص » and do not count towards progress, the mock exam or the daily cards.
 
 The stream (علوم تجريبية، رياضيات، تقني رياضي) decides which units, exercises and exam length are shown.
 Progress is stored in the browser only. After the first visit the app also works offline.
@@ -37,13 +41,15 @@ For GitHub Pages: open Settings > Pages, choose **GitHub Actions** as the source
 
 ## Edit the content
 
-- `src/content/u1.md` to `u7.md`: lessons. `exercises.md`, `formulas.md`, `glossary.md`: the rest. Formulas are LaTeX between `$`.
+- `src/content/u1.md` to `u7.md`: lessons, in the order of the summary. `exercises.md`, `formulas.md`, `glossary.md`: the rest. Formulas are LaTeX between `$`.
 - `src/content/units.ts`: units, streams, exam durations and coefficients.
 - `src/physics/index.ts`: the models. `src/sims/defs.ts`: each lab's parameters, readings and charts. `src/three/scenes/`: the 3D scenes.
 - `node scripts/thumbs.mjs` redraws the gallery images (needs Playwright and the dev server on port 5199).
 
 ## Simplifications to know about
 
+- The conductivity curve in the titration lab is corrected for dilution, so its two parts are straight lines.
+- The fission lab draws two of the three neutrons released by each fission.
 - The kinetics lab uses a first-order model with an illustrative rate constant.
 - The esterification lab uses illustrative rate constants. The equilibrium yields follow K = 4 for a primary alcohol.
 - Particle counts and sizes are symbolic, not to scale.
