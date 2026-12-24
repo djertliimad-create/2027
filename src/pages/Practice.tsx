@@ -3,13 +3,13 @@ import { STREAMS, UNITS, unit } from '../content/units'
 import { EXERCISES, core, forStream, type Exercise } from '../lib/content'
 import { set, useStore, type Exam as E } from '../lib/store'
 import { Blocks, Icon, Rich } from '../ui/bits'
-import { ExRow } from './Units'
+import { ExGroups } from './Units'
 
 const n = (v: number) => String(+v.toFixed(2)).replace('.', ',')
 export function Exercises() {
   const s = useStore(), [u, setU] = useState(0), xs = forStream(EXERCISES, s.stream).filter((e) => !u || e.unit === u)
-  return <><header className="top"><h1>تمارين محلولة</h1><p>تمارين أصلية على نمط البكالوريا، كل سؤال بنقطته. حاول أولا، ثم اكشف الحل وصحح لنفسك.</p><a className="btn" href="#exam"><Icon n="clock" /> موضوع تجريبي كامل</a></header>
-    <div className="wrap"><div className="chips">{[{ n: 0, short: 'الكل' }, ...UNITS.filter((x) => x.streams.includes(s.stream))].map((x) => <button key={x.n} className={u === x.n ? 'on' : ''} onClick={() => setU(x.n)}>{x.short}</button>)}</div><div className="rows">{xs.map((e) => <ExRow key={e.id} e={e} />)}</div></div></>
+  return <><header className="top"><h1>تمارين محلولة</h1><p>{EXERCISES.length} تمرينا: مواضيع بكالوريا بصياغة جديدة، ونماذج اختبارات، وتمارين أصلية. كل سؤال بنقطته. حاول أولا، ثم اكشف الحل وصحح لنفسك.</p><p className="credit">المواضيع والنماذج مأخوذة من ملفات الأستاذ بن ثابت مختار وزملائه المذكورين مع كل تمرين. الصياغة والحلول والرسوم من إعداد التطبيق ولم يراجعها أصحابها.</p><a className="btn" href="#exam"><Icon n="clock" /> موضوع تجريبي كامل</a></header>
+    <div className="wrap"><div className="chips">{[{ n: 0, short: 'الكل' }, ...UNITS.filter((x) => x.streams.includes(s.stream))].map((x) => <button key={x.n} className={u === x.n ? 'on' : ''} onClick={() => setU(x.n)}>{x.short}</button>)}</div>{(u ? [u] : [...new Set(xs.map((e) => e.unit))]).map((k) => <section key={k}>{!u && <h2>{unit(k).short}</h2>}<ExGroups xs={xs.filter((e) => e.unit === k)} /></section>)}</div></>
 }
 function Steps({ e, open, marks, mark }: { e: Exercise; open: boolean; marks: Record<string, number>; mark: (k: string, v: number) => void }) {
   const [show, setShow] = useState<Record<number, boolean>>({})
@@ -22,13 +22,14 @@ export function ExercisePage({ id }: { id: string }) {
   useEffect(() => { if (done) set((o) => ({ ex: { ...o.ex, [id]: 1 } })) }, [done, id])
   if (!e) return <p className="aside">هذا التمرين غير موجود. <a href="#exercises">كل التمارين</a></p>
   const u = unit(e.unit), tot = Object.values(marks).reduce((a, b) => a + b, 0)
-  return <article className="prose solo"><header style={{ background: u.color }}><a href="#exercises">التمارين · {u.short}</a><h1>{e.title}</h1><p>{n(e.pts)} نقاط</p></header>
+  return <article className="prose solo"><header style={{ background: u.color }}><a href="#exercises">التمارين · {u.short}</a><h1>{e.title}</h1><p>{n(e.pts)} نقاط{e.source && ` · ${e.source}`}</p></header>
     <Blocks bs={e.intro} />{e.sim && <p><a className="btn ghost sm" href={`#lab-${e.sim}`}><Icon n="cube" s={18} /> شاهد الظاهرة في المخبر</a></p>}<Steps e={e} open={false} marks={marks} mark={(k, v) => setMarks({ ...marks, [k]: v })} />
     <div className="total" role="status"><b dir="ltr">{n(tot)} / {n(e.pts)}</b><span>{done ? 'سُجّل التمرين ضمن المنجز.' : 'قيّم كل سؤال بعد كشف حله ليُحسب مجموعك.'}</span></div></article>
 }
-const pickPaper = (xs: Exercise[]) => { // كيمياء + فيزياء + ثالث من وحدة مختلفة
-  const r = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)], ch = r(xs.filter((e) => unit(e.unit).kind === 'كيمياء')), ph = r(xs.filter((e) => unit(e.unit).kind === 'فيزياء'))
-  return [ch, ph, r(xs.filter((e) => e.unit !== ch.unit && e.unit !== ph.unit))].map((e) => e.id)
+/** كيمياء + فيزياء + ثالث من وحدة مختلفة. نختار الوحدة أولا حتى لا تطغى الوحدة الأكثر تمارين. */
+export const pickPaper = (xs: Exercise[], rnd = Math.random) => {
+  const r = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)], all = [...new Set(xs.map((e) => e.unit))], of = (k: string) => r(all.filter((u) => unit(u).kind === k)), a = of('كيمياء'), b = of('فيزياء')
+  return [a, b, r(all.filter((u) => u !== a && u !== b))].map((u) => r(xs.filter((e) => e.unit === u)).id)
 }
 export function ExamPage() {
   const s = useStore(), x = s.exam, [, tick] = useState(0), dur = (x ? STREAMS[x.stream] : STREAMS[s.stream]).hours * 3600e3, left = x ? x.start + dur - Date.now() : 0

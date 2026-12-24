@@ -13,6 +13,12 @@
 حوجلة عيارية | Fiole jaugée | Volumetric flask | لتحضير حجم دقيق من محلول | 1
 ماصة عيارية | Pipette jaugée | Volumetric pipette | لأخذ حجم دقيق | 1
 سحاحة | Burette | Burette | أنبوب مدرج لإضافة المحلول المعاير | 1
+معايرة لونية | Titrage colorimétrique | Colorimetric titration | تعيين تركيز مجهول بتفاعل سريع وتام نهايته تغير لون | 1
+وساطة متجانسة | Catalyse homogène | Homogeneous catalysis | الوسيط والمتفاعلات في نفس الطور | 1
+متابعة زمنية | Suivi temporel | Kinetic monitoring | قياس كمية مادة أو مقدار مرتبط بها في لحظات متعاقبة | 1
+لاقط الضغط | Capteur de pression | Pressure sensor | يقيس ضغط الغاز في حوجلة مغلقة | 1
+درجة كلورومترية | Degré chlorométrique | Chlorometric degree | حجم الكلور باللتر اللازم لتحضير لتر من ماء جافيل | 1
+مزيج ستوكيومتري | Mélange stœchiométrique | Stoichiometric mixture | مزيج تختفي متفاعلاته في نفس اللحظة | 1
 مرجع غاليلي (عطالي) | Référentiel galiléen | Inertial frame | مرجع يتحقق فيه مبدأ العطالة | 2
 مركز العطالة | Centre d'inertie | Centre of mass | نقطة تلخص حركة الجسم | 2
 قذيفة | Projectile | Projectile | جسم يتحرك تحت تأثير ثقله | 2

@@ -15,6 +15,7 @@ import p6 from '../content/p6.md?raw'
 import p7 from '../content/p7.md?raw'
 import iRaw from '../content/index.md?raw'
 import exRaw from '../content/exercises.md?raw'
+import x1 from '../content/x1.md?raw'
 import fRaw from '../content/formulas.md?raw'
 import gRaw from '../content/glossary.md?raw'
 
@@ -35,7 +36,7 @@ export interface Fig { id: string; cap: string; more: string[] }
 export interface Question { q: string; right: string; wrong: string[]; why: string }
 export interface Lesson { id: string; unit: number; title: string; fr: string; minutes: number; sim: string; streams: Stream[]; extra: boolean; blocks: Block[]; quiz: Question[] }
 export interface Step { pts: number; q: string; a: Block[] }
-export interface Exercise { id: string; title: string; unit: number; streams: Stream[]; level: number; sim: string; extra: boolean; intro: Block[]; steps: Step[]; pts: number }
+export interface Exercise { id: string; title: string; unit: number; streams: Stream[]; level: number; sim: string; group: string; source: string; extra: boolean; intro: Block[]; steps: Step[]; pts: number }
 export interface Formula { id: string; unit: number; extra: boolean; name: string; tex: string; note: string }
 export interface Term { ar: string; fr: string; en: string; def: string; unit: number }
 
@@ -117,15 +118,15 @@ export type Part = (typeof PARTS)[number][0]
 const parts = (raw: string) => Object.fromEntries(raw.split(/^@/m).slice(1).map((c) => { const [h, ...ls] = c.split('\n'); return [h.trim(), parseBlocks(ls)] })) as Record<'summary' | 'data' | 'ideas' | 'apps', Block[]>
 export const PART: Record<number, ReturnType<typeof parts>> = Object.fromEntries([p1, p2, p3, p4, p5, p6, p7].map((r, i) => [i + 1, parts(r)]))
 export const LESSONS: Lesson[] = [u1, u2, u3, u4, u5, u6, u7].flatMap((r, i) => parseLessons(r, i + 1))
-export const EXERCISES: Exercise[] = split(exRaw, '@ex').map((chunk) => {
+export const EXERCISES: Exercise[] = split(exRaw + '\n' + x1, '@ex').map((chunk) => {
   const [first, ...qs] = chunk.split(/^@q /m)
   const [head, ...intro] = first.split('\n')
-  const [id, title, u, st, level, sim] = head.split('|').map((s) => s.trim())
+  const [id, title, u, st, level, sim, group = '', source = ''] = head.split('|').map((s) => s.trim())
   const steps = qs.map((c) => {
     const [h, ...a] = c.split('\n'), k = h.indexOf('|')
     return { pts: num(h.slice(0, k)), q: h.slice(k + 1).trim(), a: parseBlocks(a) }
   })
-  return { id, title, unit: +u, streams: streams(st), level: +level, sim, extra: !!unitOf(+u).extra, intro: parseBlocks(intro), steps, pts: steps.reduce((s, x) => s + x.pts, 0) }
+  return { id, title, unit: +u, streams: streams(st), level: +level, sim, group, source, extra: !!unitOf(+u).extra, intro: parseBlocks(intro), steps, pts: steps.reduce((s, x) => s + x.pts, 0) }
 })
 export const FORMULAS: Formula[] = split(fRaw, '@unit').flatMap((c) => {
   const [head, ...ls] = c.trim().split('\n'), [n, ex] = head.split(' ')

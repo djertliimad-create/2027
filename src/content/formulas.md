@@ -16,6 +16,13 @@ dilution | التمديد | C_1V_1=C_2V_2 | معامل التمديد $F=\dfrac{
 conductance | الناقلية | G=K\,\sigma=\dfrac1R=\dfrac IU | $K=\dfrac SL$ ، $G$ بـ $\mathrm S$
 1-3 | الناقلية النوعية | \sigma=\sum\lambda_i[X_i] | $[X_i]$ بـ $\mathrm{mol/m^3}$
 equiv-gen | التكافؤ، الحالة العامة | \dfrac{C_AV_A}\alpha=\dfrac{C_BV_B}\beta | $\alpha$ و $\beta$ معاملا تفاعل المعايرة
+v-mass | السرعة الحجمية من كتلة متفاعل | v_{vol}=-\dfrac1{V\,M}\dfrac{dm}{dt} | معامل المتفاعل 1، $V$ حجم المزيج
+v-gasvol | السرعة الحجمية من حجم غاز | v_{vol}=\dfrac1{V\,V_M}\dfrac{dV_g}{dt}=\dfrac P{V\,R\,T}\dfrac{dV_g}{dt} | معامل الغاز 1
+v-gasp | السرعة الحجمية من ضغط غاز | v_{vol}=\dfrac{V_g}{V\,R\,T}\dfrac{dP}{dt} | $V_g$ حجم الغاز و $V$ حجم المحلول
+v-sigma | السرعة الحجمية من الناقلية النوعية | v_{vol}=\dfrac1{V\,A}\dfrac{d\sigma}{dt} | $A$ ميل المستقيم $\sigma=\sigma_0+A\,x$
+impure | كتلة مادة صلبة غير نقية | m=\dfrac{100\,C\,V\,M}P | $P$ درجة النقاوة بالمئة
+h2o2-vol | تركيز ماء أكسجيني «$n$ حجوم» | C=\dfrac{2\,n}{V_M} | $10\,\mathrm V$: $n=10\,\mathrm L$ من $\mathrm{O_2}$ لكل لتر
+chl-deg | الدرجة الكلورومترية | {}^\circ\mathrm{Chl}=C\,V_M | $C$ تركيز $\mathrm{ClO^-}$ و $V_M=22,4\,\mathrm{L/mol}$
 @unit 2
 5-0 | القانون الثاني لنيوتن | \sum\vec F_{ext}=m\,\vec a | في مرجع غاليلي
 newton3 | القانون الثالث لنيوتن | \vec F_{A/B}=-\vec F_{B/A} | نفس الحامل ونفس الشدة

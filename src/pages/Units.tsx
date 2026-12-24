@@ -18,7 +18,9 @@ export function Labs() {
     <div className="grid labs">{xs.map((d) => <LabCard key={d.id} d={d} named />)}</div>
     {!unit(7).streams.includes(s.stream) && <p className="aside">مخابر «التطورات المهتزة» تظهر لشعبتي رياضيات وتقني رياضي. غيّر الشعبة من الصفحة الرئيسية لفتحها.</p>}</>
 }
-export const ExRow = ({ e }: { e: (typeof EXERCISES)[number] }) => { const s = useStore(); return <a className="row" href={`#ex-${e.id}`}><i className="dot" style={{ background: unit(e.unit).color }}>{s.ex[e.id] ? <Icon n="check" s={16} /> : null}</i><span><b>{e.title}{e.extra && <> <Extra /></>}</b><small>{unit(e.unit).short} · {['سهل', 'متوسط', 'صعب'][e.level - 1]}</small></span><em>{String(e.pts).replace('.', ',')} ن</em></a> }
+export const ExRow = ({ e }: { e: (typeof EXERCISES)[number] }) => { const s = useStore(); return <a className="row" href={`#ex-${e.id}`}><i className="dot" style={{ background: unit(e.unit).color }}>{s.ex[e.id] ? <Icon n="check" s={16} /> : null}</i><span><b>{e.title}{e.extra && <> <Extra /></>}</b><small>{e.source || unit(e.unit).short} · {['سهل', 'متوسط', 'صعب'][e.level - 1]}</small></span><em>{String(e.pts).replace('.', ',')} ن</em></a> }
+/** التمارين مجموعة حسب مصدرها أو طريقتها، بالترتيب الذي وردت به */
+export const ExGroups = ({ xs, first = 'تمارين أصلية' }: { xs: typeof EXERCISES; first?: string }) => { const gs = [...new Set(xs.map((e) => e.group))]; return <>{gs.map((g) => <section key={g} className="exgroup">{gs.length > 1 && <h3>{g || first}</h3>}<div className="rows">{xs.filter((e) => e.group === g).map((e) => <ExRow key={e.id} e={e} />)}</div></section>)}</> }
 export const UnitTabs = ({ n, on }: { n: number; on: Part }) => <nav className="utabs" aria-label="أقسام الوحدة">{PARTS.map(([k, l, i]) => <a key={k} href={`#unit-${n}${k === 'lesson' ? '' : '/' + k}`} className={on === k ? 'on' : ''} aria-current={on === k ? 'page' : undefined}><Icon n={i} s={18} /><span>{l}</span></a>)}</nav>
 export function UnitPage({ n, part }: { n: number; part: Part }) {
   const s = useStore(), u = unit(n), ls = forStream(LESSONS, s.stream).filter((l) => l.unit === n), all = ls.length ? ls : LESSONS.filter((l) => l.unit === n), main = u.extra ? all : core(all), more = all.filter((l) => !main.includes(l)), i = PARTS.findIndex(([k]) => k === part), top = useRef<HTMLDivElement>(null), first = useRef(true)
@@ -36,7 +38,7 @@ export function UnitPage({ n, part }: { n: number; part: Part }) {
       {part === 'lesson' && <><h2>دروس الوحدة</h2>{main.map(card)}{more.length > 0 && <><h2>للتوسع، خارج الملخص</h2>{more.map(card)}</>}</>}
       {part === 'labs' && <><h2>جرّب بنفسك</h2><p>غيّر المقادير وراقب المشهد والمنحنى معا، ثم قارن مع القانون في الملخص.</p><div className="grid labs">{SIMS.filter((d) => d.unit === n).map((d) => <LabCard key={d.id} d={d} />)}</div></>}
       {part !== 'lesson' && part !== 'labs' && <Blocks bs={PART[n][part]} />}
-      {part === 'apps' && <><h2>تمارين شاملة محلولة بسلم التنقيط</h2><div className="rows">{EXERCISES.filter((e) => e.unit === n).map((e) => <ExRow key={e.id} e={e} />)}</div><h2>اختبار الوحدة</h2><Quiz key={n} id={`unit-${u.quiz}`} qs={main.flatMap((l) => l.quiz)} /></>}
+      {part === 'apps' && <><h2>تمارين شاملة محلولة بسلم التنقيط</h2><ExGroups xs={EXERCISES.filter((e) => e.unit === n)} /><h2>اختبار الوحدة</h2><Quiz key={n} id={`unit-${u.quiz}`} qs={main.flatMap((l) => l.quiz)} /></>}
       <div className="upnext">{link(i - 1, 'prev') || <span />}{link(i + 1, 'next')}</div>
     </div>
   </>

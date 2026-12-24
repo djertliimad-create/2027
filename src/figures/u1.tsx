@@ -1,4 +1,4 @@
-import { A, Beaker, Burette, C, Flask, Glass, L, Magnet, Meter, Num, Stand, Stirrer, T, Tag, VFlask, dn, fig, plot, up, type Col, type Fig } from './kit'
+import { A, Beaker, Burette, C, Dot, Elem, Flask, Glass, L, Magnet, Meter, Num, Stand, Stirrer, T, Tag, VFlask, dn, fig, plot, up, type Col, type Fig } from './kit'
 
 const T05 = Math.LN2, X: [number, number] = [0, 4.8]
 /** زمن نصف التفاعل: ناتج أو متفاعل، من y0 إلى yf */
@@ -45,6 +45,25 @@ export const U1: Record<string, Fig> = {
     {box(290, 112, 56, 'الناقلية', 'b')}{box(228, 112, 58, 'حجم غاز', 'b')}{box(166, 112, 58, 'ضغط غاز', 'b')}{box(104, 112, 44, 'pH', 'b')}{box(42, 112, 72, 'معايرة لونية', 'o')}
     {([[290, 'وسط\nشاردي'], [197, 'النوع المتتبَّع\nغاز'], [104, 'وجود\nH_3O^+'], [42, 'نوع ملون']] as const).map(([x, s]) => <T key={x} x={x} y={162} s={s} z={11.5} c="mut" />)}</> }),
   'fac-temp': factor([2.6, 0.9], ['θ_2', 'θ_1 < θ_2']), 'fac-conc': factor([3, 1.4, 0.65], ['C_3', 'C_2', 'C_1 < C_2 < C_3']), 'fac-cat': factor([2.6, 0.8], ['بوسيط', 'دون وسيط']), 'fac-surf': factor([2.6, 0.85], ['مسحوق S_2', 'قطعة S_1 < S_2']),
+  'circuit-g': fig(196, () => <>
+    <rect x="70" y="30" width="170" height="96" fill="none" stroke={C.ink} strokeWidth="1.8" /><Elem x={118} y={30} e={{ k: 'E' }} /><T x={118} y={12} s="GBF" z={12} /><Elem x={196} y={30} e={{ k: 'A' }} />
+    <rect x="128" y="118" width="54" height="16" fill={C.bg} /><Beaker x={155} y={176} w={84} h={52} lv={0.72} c="w" /><L d="M128 126V140M182 126V140" /><rect x="125" y="138" width="6" height="30" rx="1" fill={C.o} /><rect x="179" y="138" width="6" height="30" rx="1" fill={C.o} />
+    <L d="M128 126H100V80H142M182 126H210V80H168" w={1.4} /><Elem x={155} y={80} e={{ k: 'V' }} /><Dot x={128} y={126} r={2.6} /><Dot x={182} y={126} r={2.6} />
+    <A p={[224, 30, 238, 30]} c="r" n={8} /><T x={231} y={20} s="I" c="r" b /><T x={155} y={60} s="U" c="b" b />
+    <A p={[134, 154, 176, 154]} two c="mut" w={1.2} /><T x={155} y={167} s="L" z={12} /><Tag x={222} y={152} to={[185, 148]} s="لبوس مساحته S" /><T x={155} y={192} s="K = S/L   ،   G = I/U" z={12.5} b />
+  </>),
+  quench: fig(176, () => <>
+    <L d="M160 8V168" c="line" /><T x={80} y={18} s="سقي فيزيائي" b /><T x={240} y={18} s="سقي كيميائي" b />
+    <rect x={30} y={62} width="100" height="70" rx="6" fill={C.w} opacity=".25" /><Glass d="M27 56l3 4v68q0 5 5 5h90q5 0 5 -5v-68l3 -4" />{[[42, 112], [116, 116], [44, 84], [118, 88], [80, 122]].map(([x, y]) => <rect key={x} x={x - 6} y={y - 6} width="12" height="12" rx="2" fill={C.bg} stroke={C.mut} transform={`rotate(${x} ${x} ${y})`} />)}
+    <Glass d="M70 36v66q0 10 10 10t10 -10v-66" /><path d="M71 78h18v24q0 9 -9 9t-9 -9z" fill={C.o} opacity=".6" /><T x={80} y={150} s="الأنبوب في الجليد" z={12} /><T x={80} y={167} s="الحرارة تنخفض فقط" z={12} c="mut" />
+    <Beaker x={240} y={132} w={92} h={68} lv={0.74} c="o" o={0.28} />{[[214, 90], [262, 92], [238, 104]].map(([x, y]) => <rect key={x} x={x - 6} y={y - 6} width="12" height="12" rx="2" fill={C.bg} stroke={C.mut} transform={`rotate(${x} ${x} ${y})`} />)}<A p={[240, 30, 240, 66]} c="b" /><T x={248} y={46} s="ماء بارد" a="s" z={12} c="b" /><T x={240} y={150} s="الماء داخل العينة" z={12} /><T x={240} y={167} s="الحرارة والتركيز معا" z={12} c="mut" />
+  </>),
+  'tangent-tri': plot({ x: 't', y: 'y', X, h: 196, c: [{ f: up }], ln: [[0, up(0.8) - 0.8 * dn(0.8), 2.1, up(0.8) + 1.3 * dn(0.8), 'o']], tri: [[0.25, up(0.8) - 0.55 * dn(0.8), 1.75, up(0.8) + 0.95 * dn(0.8), 'Δt', 'Δy']], dots: [[0.8, up(0.8), 'b'], [0.25, up(0.8) - 0.55 * dn(0.8), 'o'], [1.75, up(0.8) + 0.95 * dn(0.8), 'o']], xm: [[0.8, 't', 'b']], tx: [[2.75, 0.62, 'ميل المماس = Δy/Δt', 's', 'o'], [2.75, 0.46, 'النقطتان من المماس', 's']] }),
+  'sigma-cases': plot({ x: 't', y: 'σ', X: [0, 5], h: 190, c: [{ f: (x) => 1 - 0.72 * up(x * 1.2), c: 'r' }, { f: (x) => 0.3 + 0.35 * up(x * 1.2), c: 'b' }, { f: (x) => 0.9 * up(x * 1.2), c: 'g', d: true }], tx: [[1.7, 0.96, 'المتفاعلات جزيئية: من الصفر', 's', 'g'], [2.4, 0.71, 'النواتج أكثر ناقلية', 's', 'b'], [1.9, 0.15, 'تختفي H_3O^+ أو OH^-', 's', 'r']] }),
+  gauges: fig(176, () => <>
+    {([[84, 'لاقط الضغط الكلي', '1132', 'يبدأ من ضغط الهواء P_0'], [240, 'لاقط الضغط الفرقي', '119', 'يبدأ من الصفر']] as const).map(([x, t, v, d]) => <g key={x}><T x={x} y={16} s={t} b /><Flask x={x - 30} y={112} r={28} top={64} lv={0.42} c="o" /><path d={`M${x - 30} 64V48q0 -8 8 -8h18`} stroke="var(--glass)" strokeWidth="4" fill="none" /><Meter x={x - 4} y={26} s={`${v} hPa`} w={76} h={40} />{[[-38, 118], [-24, 112], [-30, 92]].map(([a, y]) => <circle key={a} cx={x + a} cy={y} r="2.6" fill="none" stroke={C.ink} />)}<T x={x} y={164} s={d} z={12} c="mut" /></g>)}
+    <T x={86} y={92} s="P_T = P_0 + P" z={12} a="s" /><T x={242} y={92} s="P = P_T − P_0" z={12} a="s" /><L d="M162 8V168" c="line" />
+  </>),
   collision: fig(170, () => <>
     <T x={80} y={18} s="اصطدام غير فعال" b /><T x={240} y={18} s="اصطدام فعال" b /><L d="M160 10V160" c="line" />
     {mol(26, 52, 'b', 'A')}{mol(134, 52, 'o', 'B')}<A p={[44, 56, 64, 70]} c="b" /><A p={[116, 56, 96, 70]} c="o" />{mol(67, 86, 'b', 'A')}{mol(93, 86, 'o', 'B')}<A p={[58, 102, 38, 122]} c="b" /><A p={[102, 102, 122, 122]} c="o" /><T x={80} y={152} s="يتباعد الفردان دون تفاعل" z={12} c="mut" />

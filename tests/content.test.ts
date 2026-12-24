@@ -55,10 +55,10 @@ describe('المحتوى', () => {
     })
   })
   it('كل رسم مستعمل موجود، وكل رسم موجود مستعمل، ولكل رسم في درس شرح', () => {
-    const inLessons = LESSONS.flatMap((l) => figIds(l.blocks)), all = [...inLessons, ...parts.flatMap((p) => figIds(p.bs))]
+    const inLessons = LESSONS.flatMap((l) => figIds(l.blocks)), all = [...inLessons, ...parts.flatMap((p) => figIds(p.bs)), ...EXERCISES.flatMap((e) => figIds([...e.intro, ...e.steps.flatMap((s) => s.a)]))]
     expect(all.filter((id) => !FIGS[id])).toEqual([])
     expect(Object.keys(FIGS).filter((id) => !all.includes(id))).toEqual([])
-    for (const bs of [...LESSONS.map((l) => l.blocks), ...parts.map((p) => p.bs)]) flat(bs).forEach((b) => b.t === 'figs' && b.figs.forEach((f) => expect(f.cap, f.id).not.toBe('')))
+    for (const bs of [...LESSONS.map((l) => l.blocks), ...parts.map((p) => p.bs), ...EXERCISES.flatMap((e) => [e.intro, ...e.steps.map((s) => s.a)])]) flat(bs).forEach((b) => b.t === 'figs' && b.figs.forEach((f) => expect(f.cap, f.id).not.toBe('')))
   })
   it('فهرس الملخص يغطي الصفحات 1–59 ويمر على كل درس أساسي', () => {
     expect(INDEX.map((p) => p.n)).toEqual(Array.from({ length: 59 }, (_, i) => i + 1))
