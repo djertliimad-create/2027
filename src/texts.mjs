@@ -1,0 +1,2 @@
+import { LESSONS } from './lessons/index.js'; import fs from 'node:fs'; import { strip } from './units.js';
+fs.mkdirSync('build/audio', { recursive: true }); fs.writeFileSync('build/texts.json', JSON.stringify(LESSONS.map(l => ({ id: l.id, slug: l.slug, unit: l.unit, title: l.title, fr: l.fr, say: l.say || l.title, steps: l.steps.map(s => s.s), min: l.steps.map(s => s.min || 0), q: l.q, a: l.say2 || l.a, points: l.steps.map(s => s.p), plain: strip(l.steps.map(s => s.s).join(' ')) })), null, 1));

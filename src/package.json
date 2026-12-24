@@ -1,0 +1,11 @@
+{
+  "name": "mechanics-3d-videos",
+  "private": true,
+  "type": "module",
+  "description": "Generator for the 30 Arabic 3D mechanical engineering lessons",
+  "dependencies": {
+    "@fontsource/cairo": "^5.2.7",
+    "@fontsource/stix-two-text": "^5.2.7",
+    "three": "0.180.0"
+  }
+}

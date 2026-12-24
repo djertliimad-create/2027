@@ -1,0 +1,29 @@
+<!doctype html><html lang="ar"><meta charset="utf-8"><title>render</title>
+<style>
+@font-face{font-family:Cairo;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-500-normal.woff2);font-weight:500;unicode-range:U+0600-06FF,U+200C-200E}
+@font-face{font-family:Cairo;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-600-normal.woff2);font-weight:600;unicode-range:U+0600-06FF,U+200C-200E}
+@font-face{font-family:Cairo;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-700-normal.woff2);font-weight:700;unicode-range:U+0600-06FF,U+200C-200E}
+@font-face{font-family:Cairo;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-800-normal.woff2);font-weight:800;unicode-range:U+0600-06FF,U+200C-200E}
+@font-face{font-family:Cairo;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-900-normal.woff2);font-weight:900;unicode-range:U+0600-06FF,U+200C-200E}
+@font-face{font-family:Cairo;src:url(node_modules/@fontsource/cairo/files/cairo-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-00FF,U+0152-0153,U+2010-2030}
+@font-face{font-family:Cairo;src:url(node_modules/@fontsource/cairo/files/cairo-latin-600-normal.woff2);font-weight:600;unicode-range:U+0000-00FF,U+0152-0153,U+2010-2030}
+@font-face{font-family:Cairo;src:url(node_modules/@fontsource/cairo/files/cairo-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-00FF,U+0152-0153,U+2010-2030}
+@font-face{font-family:Cairo;src:url(node_modules/@fontsource/cairo/files/cairo-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF,U+0152-0153,U+2010-2030}
+@font-face{font-family:Cairo;src:url(node_modules/@fontsource/cairo/files/cairo-latin-900-normal.woff2);font-weight:900;unicode-range:U+0000-00FF,U+0152-0153,U+2010-2030}
+@font-face{font-family:"STIX Two Text";src:url(node_modules/@fontsource/stix-two-text/files/stix-two-text-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:"STIX Two Text";src:url(node_modules/@fontsource/stix-two-text/files/stix-two-text-latin-700-italic.woff2);font-weight:700;font-style:italic}
+@font-face{font-family:"STIX Two Text";src:url(node_modules/@fontsource/stix-two-text/files/stix-two-text-greek-700-normal.woff2);font-weight:700;unicode-range:U+0370-03FF}
+@font-face{font-family:"STIX Two Text";src:url(node_modules/@fontsource/stix-two-text/files/stix-two-text-greek-700-italic.woff2);font-weight:700;font-style:italic;unicode-range:U+0370-03FF}
+body{margin:0;background:#222}canvas{width:100vw}
+</style><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import { Player } from './player.js'; import { LESSONS } from './lessons/index.js';
+await Promise.all([...document.fonts].map(f => f.load()));
+let P; const c = document.getElementById('c'), post = (u, b) => fetch(u, { method: 'POST', body: b });
+window.load = async (id, tl) => { P = new Player(LESSONS.find(l => l.id === id), tl, c); return tl.total; };
+const jpg = q => new Promise(r => c.toBlob(r, 'image/jpeg', q));
+window.shot = async (t, name) => { P.frame(t); await post('/shot/' + name, await jpg(.9)); };
+window.run = async (a, b, fps, key) => { let pend = Promise.resolve(); for (let i = a; i < b; i++) { P.frame(i / fps); const j = await jpg(.93); await pend; pend = post('/frame/' + key, j); } await pend; };
+window.ready = 1;
+</script></html>
