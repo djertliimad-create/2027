@@ -1,43 +1,6 @@
 // Units 3 and 4: pneumatic systems, preparation of production
 import { T, V, PI, TAU, H, clamp, lerp, ease, rev, tube, shaft, box, ball, plate, sect, mat, spring, stripe, lathe2, arrow, rotArrow, openH, fade, glow, onTop, RED, BLUE, GREEN, INK } from '../kit.js';
-
-// ---------- shared pieces ----------
-/** Pneumatic cylinder along X, half cut. ports = x positions, up = +1 (on top) or -1 (below). */
-function Cyl(P, { x0, x1, y = 0, r = 1.05, rr = .34, rod = 5.2, spr = 0, ports = [], up = 1, cut = H }) {
-  const g = new T.Group(); g.position.y = y; P.add(g); const w = r * .15, R = r + w, hp = r * .2;
-  const bar = tube(x0, x1, r, R, 'blue', { cut }), cl = tube(x0 - .35, x0, 0, R * 1.08, 'dark', { cut }), cr = tube(x1, x1 + .42, rr + .015, R * 1.08, 'dark', { cut }); g.add(bar, cl, cr);
-  const p = new T.Group(); p.add(rev([[-hp, 0], [-hp, r - .015], [hp, r - .015], [hp, 0]], 'red'), tube(-.06, .06, r - .05, r + .004, 'black', { edges: false }), shaft([[rod, rr]], hp), tube(hp + rod - .05, hp + rod + .3, 0, rr * 1.6, 'orange')); g.add(p);
-  const s = spr ? spring(r * .72, r * .065, spr, 'dark') : null; if (s) g.add(s);
-  const aL = tube(0, 1, 0, r - .03, 'air', { op: .45, edges: false }), aR = tube(0, 1, rr + .01, r - .03, 'air', { op: .45, edges: false }); aL.children[0].noShadow = aR.children[0].noShadow = true; g.add(aL, aR);
-  const nz = ports.map(x => { const n = tube(0, .45, .12, .22, 'brass'); n.rotation.z = up * PI / 2; n.position.set(x, up * R * .99, 0); const h = new T.Mesh(new T.PlaneGeometry(.22, w * 1.05), mat('air')); h.position.set(x, up * (r + w / 2), .012); g.add(n, h); return h; });
-  const o = { g, p, R, hp, bar, end: () => p.position.x + hp + rod + .3, cutTo: k => { openH(k, bar, cl, cr); nz.forEach(h => h.visible = k > .9); if (k < .02) [bar, cl, cr].forEach(q => q.setCut(0, 0)); } };
-  o.set = (x, L = 0, Rr = 0) => { p.position.x = x; if (s) s.set(x + hp, x1); const a = x - hp - x0, b = x1 - x - hp; aL.visible = L > .02; aL.position.x = x0; aL.scale.set(Math.max(.01, a), L, L); aR.visible = Rr > .02; aR.position.x = x + hp; aR.scale.set(Math.max(.01, b), 1, 1); }; return o;
-}
-/** Air bubbles running along a polyline. */
-function stream(P, n = 14, r = .085, m = 'air') {
-  const b = Array.from({ length: n }, () => { const q = ball(r, m); q.noShadow = true; P.add(q); return q; });
-  return (pts, dist, k = 1) => { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + pts[i].distanceTo(pts[i - 1])); const tot = L[L.length - 1]; b.forEach((q, i) => { q.visible = k > .02 && tot > .05; if (!q.visible) return; const s = ((i / n * tot + dist) % tot + tot) % tot; let j = 1; while (j < L.length - 1 && L[j] < s) j++; q.position.lerpVectors(pts[j - 1], pts[j], (s - L[j - 1]) / Math.max(1e-6, L[j] - L[j - 1])); q.scale.setScalar(Math.max(.01, k * Math.min(1, s / .25, (tot - s) / .25))); }); };
-}
-/** Pipe drawn twice: blue when it carries compressed air, grey otherwise. */
-function pipe(P, pts, r = .13) {
-  const mk = m => { const g = new T.Group(); pts.forEach((p, i) => { const e = ball(r, m); e.position.copy(p); if (i && i < pts.length - 1) g.add(e); if (i) { const d = p.clone().sub(pts[i - 1]), c = new T.Mesh(new T.CylinderGeometry(r, r, d.length(), 20), mat(m)); c.position.copy(p).add(pts[i - 1]).multiplyScalar(.5); c.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); g.add(c); } }); P.add(g); return g; };
-  const a = mk('air'), b = mk('grey'); return on => { a.visible = on; b.visible = !on; };
-}
-const poly = p => { const s = new T.Shape(); p.forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x, y)); s.closePath(); return s; };
-/** Valve body cut along its axis: hatched polygons + dark bottom of the bore. */
-function valve(P, polys, x0, x1, h, d = 1.2) { const g = new T.Group(); polys.forEach(p => { const s = sect(poly(p), d, 'cast'); s.position.z = -d / 2; g.add(s); }); const b = box(x1 - x0, 2 * h, .2, 'dark'); b.position.set((x0 + x1) / 2, 0, -d - .02); g.add(b); P.add(g); return g; }
-const spool = (list, m = 'orange') => { const g = new T.Group(); list.forEach(([a, b, r, c]) => g.add(tube(a, b, 0, r, c || m))); return g; };
-
-// ---------- 2D normalised symbols ----------
-const card = (c, U, x, y, w, h, k, tt) => { c.globalAlpha = k; c.shadowColor = 'rgba(20,30,50,.25)'; c.shadowBlur = 16; c.fillStyle = '#fff'; U.rr(c, x, y, w, h, 16); c.fill(); c.shadowColor = 'transparent'; if (tt) { c.fillStyle = U.u.c; c.font = `800 25px ${U.F}`; c.direction = 'rtl'; c.textAlign = 'right'; c.fillText(tt, x + w - 20, y + 36); } c.strokeStyle = c.fillStyle = INK; c.lineWidth = 4; c.lineJoin = c.lineCap = 'round'; };
-const ln = (c, ...p) => { c.beginPath(); p.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.stroke(); };
-const arr = (c, x0, y0, x1, y1) => { ln(c, [x0, y0], [x1, y1]); const a = Math.atan2(y1 - y0, x1 - x0); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - 17 * Math.cos(a - .42), y1 - 17 * Math.sin(a - .42)); c.lineTo(x1 - 17 * Math.cos(a + .42), y1 - 17 * Math.sin(a + .42)); c.closePath(); c.fill(); };
-const tee = (c, x, y, s = -1) => { ln(c, [x, y], [x, y + 22 * s]); ln(c, [x - 11, y + 22 * s], [x + 11, y + 22 * s]); };
-const txt = (c, U, s, x, y, z = 24) => { c.font = `700 ${z}px ${U.F}`; c.direction = 'ltr'; c.textAlign = 'center'; c.fillText(s, x, y); };
-const src = (c, x, y) => { ln(c, [x, y], [x, y + 16]); c.beginPath(); c.arc(x, y + 25, 9, 0, 7); c.stroke(); c.beginPath(); c.arc(x, y + 25, 3.5, 0, 7); c.fill(); }; // supply
-const exh = (c, x, y) => { ln(c, [x, y], [x, y + 14]); ln(c, [x - 10, y + 14], [x + 10, y + 14], [x, y + 32], [x - 10, y + 14]); }; // exhaust
-const zig = (c, x0, x1, y, h, n) => { const p = [[x0, y]]; for (let i = 0; i < n; i++) p.push([x0 + (x1 - x0) * (i + .5) / n, y + (i % 2 ? h : -h)]); p.push([x1, y]); ln(c, ...p); };
-const symCyl = (c, x, y, sp) => { c.strokeRect(x, y, 230, 84); ln(c, [x + 44, y], [x + 44, y + 84]); ln(c, [x + 56, y], [x + 56, y + 84]); ln(c, [x + 56, y + 42], [x + 290, y + 42]); if (sp) zig(c, x + 58, x + 228, y + 42, 26, 9); ln(c, [x + 18, y + 84], [x + 18, y + 108]); if (!sp) ln(c, [x + 212, y + 84], [x + 212, y + 108]); };
+import { Cyl, stream, pipe, poly, valve, spool, card, ln, arr, tee, txt, src, exh, zig, symCyl } from './lib.js';
 
 export default [
   {

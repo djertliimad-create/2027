@@ -66,7 +66,7 @@ export default [
     },
   },
   {
-    id: 22, slug: 'torsion', unit: 2, title: 'الالتواء البسيط', fr: 'Torsion simple', floor: -2.1, drift: 3,
+    id: 22, teaser: 2, slug: 'torsion', unit: 2, title: 'الالتواء البسيط', fr: 'Torsion simple', floor: -2.1, drift: 3,
     formula: { step: 4, lines: ['τ_(max) = {M_t|I_0 / ρ}', 'τ_(max) ≤ R_(pg)'], note: 'عمود دائري:  I₀ = π d⁴ / 32' },
     steps: [
       { s: 'نُثَبِّتُ الْعَمُودَ مِنْ جِهَةٍ، وَنُدَوِّرُهُ مِنَ الْجِهَةِ الثَّانِيَةِ. إِنَّهُ يَتَعَرَّضُ لِلِالْتِوَاءِ.', p: 'عزمان متعاكسان ← التواء', c: [24, 16, 19, 0, 0, 0] },

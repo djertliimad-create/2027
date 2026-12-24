@@ -8,7 +8,9 @@ export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const PI = Math.PI, TAU = Math.PI * 2, rad = d => d * PI / 180;
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const lerp = (a, b, k) => a + (b - a) * k;
-export const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
+export const ease = k => { k = clamp(k); return k * k * k * (k * (6 * k - 15) + 10); }; // zero speed and zero acceleration at both ends
+/** Spring entrance 0 -> 1 with a small overshoot; k in seconds. */
+export const pop = (s, w = 13, d = .42) => { if (s <= 0) return 0; const z = w * Math.sqrt(1 - d * d); return 1 - Math.exp(-d * w * s) * (Math.cos(z * s) + d * w / z * Math.sin(z * s)); };
 
 // ---------- materials: hand painted studio "matcap" spheres ----------
 const COL = {
@@ -35,19 +37,29 @@ function matcap(name) {
     d[o] = 255 * clamp(c.r * k + w); d[o + 1] = 255 * clamp(c.g * k + w); d[o + 2] = 255 * clamp(c.b * k + w * 1.05); d[o + 3] = 255;
   }
   g.putImageData(im, 0, 0);
-  const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return texCache[name] = t;
+  const t = new T.CanvasTexture(cv); t.colorSpace = T.NoColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return texCache[name] = t;
 }
+const FRAG = `uniform vec3 diffuse; uniform float opacity; uniform sampler2D matcap; varying vec3 vNormal;
+#include <common>
+#include <uv_pars_fragment>
+#include <map_pars_fragment>
+#include <color_pars_fragment>
+void main() { vec4 diffuseColor = vec4(diffuse, opacity);
+#include <map_fragment>
+#include <color_fragment>
+vec3 n = normalize(vNormal); if (!gl_FrontFacing) n = -n; gl_FragColor = vec4(diffuseColor.rgb * texture2D(matcap, n.xy * .495 + .5).rgb, diffuseColor.a); }`;
+const fast = s => { s.fragmentShader = FRAG; }, fastKey = () => 'fast';
 function hatchTex(dir) {
   const key = 'h' + dir; if (texCache[key]) return texCache[key];
   const N = 128, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.strokeStyle = 'rgba(20,26,36,.62)'; g.lineWidth = 7;
   for (let i = -2; i < 4; i++) { g.beginPath(); if (dir > 0) { g.moveTo(i * 64 - 10, N + 10); g.lineTo(i * 64 + N + 10, -10); } else { g.moveTo(i * 64 - 10, -10); g.lineTo(i * 64 + N + 10, N + 10); } g.stroke(); }
-  const t = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(2.4, 2.4); t.anisotropy = 4; t.generateMipmaps = true; t.colorSpace = T.SRGBColorSpace;
+  const t = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(2.4, 2.4); t.anisotropy = 2; t.generateMipmaps = true; t.colorSpace = T.NoColorSpace;
   return texCache[key] = t;
 }
-export function mat(name, { op = 1, hatch = 0, vc = false } = {}) {
-  const k = [name, op, hatch, vc].join(); if (matCache[k]) return matCache[k];
-  const m = new T.MeshMatcapMaterial({ matcap: matcap(name), side: T.DoubleSide, transparent: op < 1, opacity: op, vertexColors: vc, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+export function mat(name, { op = 1, hatch = 0, vc = false, front = false } = {}) {
+  front = front && op >= 1; const k = [name, op, hatch, vc, front].join(); if (matCache[k]) return matCache[k];
+  const m = new T.MeshMatcapMaterial({ matcap: matcap(name), side: front ? T.FrontSide : T.DoubleSide, forceSinglePass: true, transparent: op < 1, opacity: op, vertexColors: vc, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); m.onBeforeCompile = fast; m.customProgramCacheKey = fastKey;
   if (op < 1) m.depthWrite = false;
   if (hatch) m.map = hatchTex(hatch);
   return matCache[k] = m;
@@ -64,7 +76,7 @@ export function rev(pts, m, { cut = null, seg = 72, hatch = 1, op = 1, edges = t
   const n = P.length, nor = P.map((a, i) => { const b = P[(i + 1) % n], dx = b[0] - a[0], dr = b[1] - a[1], L = Math.hypot(dx, dr) || 1; return [dr / L, -dx / L]; });
   const cs = Math.cos(rad(sharp)), smooth = nor.map((q, i) => { const p = nor[(i + n - 1) % n]; return q[0] * p[0] + q[1] * p[1] > cs; });
   const vn = (i, f) => { if (!smooth[i]) return nor[f]; const a = nor[(i + n - 1) % n], b = nor[i], x = a[0] + b[0], y = a[1] + b[1], L = Math.hypot(x, y) || 1; return [x / L, y / L]; };
-  const body = new T.Mesh(new T.BufferGeometry(), M(m, { op })), capM = M(m, { op, hatch }), lines = new T.LineSegments(new T.BufferGeometry(), lineMat);
+  const body = new T.Mesh(new T.BufferGeometry(), M(m, { op, front: true })), capM = M(m, { op, hatch }), lines = new T.LineSegments(new T.BufferGeometry(), lineMat);
   const shape = new T.Shape(P.map(p => new T.Vector2(p[0], p[1]))), capG = new T.ShapeGeometry(shape);
   const c1 = new T.Mesh(capG, capM), c2 = new T.Mesh(capG, capM); g.add(body, c1, c2); if (edges) g.add(lines);
   g.setCut = (a, b) => {
@@ -103,12 +115,12 @@ export function shaftPts(list, x0) {
 export const shaft = (list, x0, m = 'steel', o = {}) => rev(shaftPts(list, x0), m, o);
 export const tube = (x0, x1, r0, r1, m, o) => rev([[x0, r0], [x1, r0], [x1, r1], [x0, r1]], m, o);
 const withEdges = (geo, m, th = 25) => { const g = new T.Mesh(geo, m); g.add(new T.LineSegments(new T.EdgesGeometry(geo, th), lineMat)); return g; };
-export const box = (w, h, d, m, o) => withEdges(new T.BoxGeometry(w, h, d), M(m, o));
-export const ball = (r, m, o) => new T.Mesh(new T.SphereGeometry(r, 28, 18), M(m, o));
+export const box = (w, h, d, m, o) => withEdges(new T.BoxGeometry(w, h, d), M(m, { front: true, ...o }));
+export const ball = (r, m, o) => new T.Mesh(new T.SphereGeometry(r, 28, 18), M(m, { front: true, ...o }));
 /** 2D outline -> plate of thickness b, centred on z = 0 */
 export function plate(shape, b, m, { bevel = 0, op = 1, seg = 24, th = 25 } = {}) {
   const g = new T.ExtrudeGeometry(shape, { depth: b - 2 * bevel, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelOffset: -bevel, bevelSegments: 1, curveSegments: seg });
-  g.translate(0, 0, -b / 2 + bevel); return withEdges(g, M(m, { op }), th);
+  g.translate(0, 0, -b / 2 + bevel); return withEdges(g, M(m, { op, front: true }), th);
 }
 export const circlePath = (r, x = 0, y = 0) => { const p = new T.Path(); p.absarc(x, y, r, 0, TAU, true); return p; };
 export function boreKey(r, w = 0, h = 0) { // bore with optional keyway at the top
@@ -257,7 +269,7 @@ export function rotArrow(r, sweep = PI * 1.4, color = ORANGE, w = .07, start = -
 export class Contact {
   constructor(R, scene, y, size, dark = 1.5) {
     this.R = R; this.s = scene; const N = 256, opt = { type: T.UnsignedByteType }; this.a = new T.WebGLRenderTarget(N, N, opt); this.b = new T.WebGLRenderTarget(N, N, opt); this.a.texture.generateMipmaps = this.b.texture.generateMipmaps = false;
-    const G = new T.PlaneGeometry(size, size); this.plane = new T.Mesh(G, new T.MeshBasicMaterial({ map: this.a.texture, transparent: true, opacity: .5, depthWrite: false, side: T.DoubleSide })); this.plane.rotation.x = PI / 2; this.plane.position.y = y; this.plane.renderOrder = -1; scene.add(this.plane);
+    const G = new T.PlaneGeometry(size, size); this.plane = new T.Mesh(G, new T.ShaderMaterial({ uniforms: { m: { value: this.a.texture } }, vertexShader: 'varying vec2 u; void main() { u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform sampler2D m; varying vec2 u; void main() { vec4 c = texture2D(m, u); if (c.a < .004) discard; gl_FragColor = vec4(.20, .23, .31, c.a * .5); }', transparent: true, depthWrite: false, side: T.DoubleSide })); this.plane.rotation.x = PI / 2; this.plane.position.y = y; this.plane.renderOrder = -1; scene.add(this.plane);
     this.cam = new T.OrthographicCamera(-size / 2, size / 2, size / 2, -size / 2, 0, 5); this.cam.position.y = y; this.cam.rotation.x = PI / 2; scene.add(this.cam);
     this.dm = new T.MeshDepthMaterial(); this.dm.side = T.DoubleSide; this.dm.depthTest = this.dm.depthWrite = false; this.dm.onBeforeCompile = s => { s.uniforms.dk = { value: dark }; s.fragmentShader = 'uniform float dk;\n' + s.fragmentShader.replace('gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );', 'gl_FragColor = vec4( vec3( 0.05,0.07,0.12 ), ( 1.0 - fragCoordZ ) * dk );'); };
     this.q = new T.Mesh(G); this.qs = new T.Scene(); this.qs.add(this.q); this.qc = new T.OrthographicCamera(-size / 2, size / 2, size / 2, -size / 2, -1, 1);
@@ -273,7 +285,7 @@ export const open = (k, ...o) => o.forEach(q => q.setCut(0, PI / 2 * k)), openH 
 export const fade = (o, k) => { o.visible = k > .01; o.traverse(q => { if (q.material && q.material.isMeshBasicMaterial) q.material.opacity = k; }); };
 export const glow = t => .5 + .5 * Math.sin(t * 5);
 // matcap and line materials are shared between parts: copy them first (arrows own theirs)
-export const onTop = o => { o.traverse(q => { if (q.material) { if (!q.material.isMeshBasicMaterial) q.material = q.material.clone(); q.material.depthTest = false; q.renderOrder = 9; } }); return o; };
+export const onTop = o => { o.traverse(q => { if (q.material) { if (!q.material.isMeshBasicMaterial) { const m = q.material.clone(); if (m.isMeshMatcapMaterial) { m.onBeforeCompile = fast; m.customProgramCacheKey = fastKey; } q.material = m; } q.material.depthTest = false; q.renderOrder = 9; } }); return o; };
 
 // ---------- parts for resistance of materials ----------
 /** Deformable solid: every vertex goes through fn(x, y, z) -> [x, y, z]; col(x, y, z) -> [r, g, b] tints it. */

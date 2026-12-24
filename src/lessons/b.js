@@ -1,11 +1,6 @@
 // Unit 1: transmitting and transforming motion
 import { T, V, PI, TAU, Q, clamp, lerp, ease, rev, tube, shaft, box, ball, plate, gear, ringGear, rack, bevelGear, bearingBC, spring, thread, belt, arrow, rotArrow, stripe, open, fade, glow, onTop, circlePath, linkShape, mat, RED, BLUE, GREEN, ORANGE } from '../kit.js';
-
-/** Curved arrow in the XY plane, for gears seen from the front. dir = +1 anticlockwise */
-const spinArrow = (r, dir, c = ORANGE, w = .08, start = .5, sw = PI * .8) => { const g = new T.Group(), a = rotArrow(r, sw, c, w, start); a.children[0].rotation.y = 0; if (dir < 0) a.children[0].scale.x = -1; g.add(a); return g; };
-const axle = (r, L, m = 'steel') => { const s = new T.Shape(); s.absarc(0, 0, r, 0, TAU, false); return plate(s, L, m, { seg: 40, bevel: .04 }); };
-const dot = (r, a, z, c = 'white', s = .13) => { const b = new T.Mesh(new T.CylinderGeometry(s, s, .04, 24), mat(c)); b.rotation.x = PI / 2; b.position.set(r * Math.cos(a), r * Math.sin(a), z); return b; };
-const dashed = (r, z, c = '#18202b', n = 40) => { const g = new T.Group(); for (let i = 0; i < n; i++) { const t = new T.Mesh(new T.TorusGeometry(r, .022, 6, 8, TAU / n * .6), new T.MeshBasicMaterial({ color: c, transparent: true })); t.rotation.z = i * TAU / n; t.position.z = z; g.add(t); } return onTop(g); };
+import { spinArrow, axle, dot, dashed } from './lib.js';
 
 export default [
   {

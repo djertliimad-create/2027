@@ -24,6 +24,6 @@ let P; const c = document.getElementById('c'), post = (u, b) => fetch(u, { metho
 window.load = async (id, tl) => { P = new Player(LESSONS.find(l => l.id === id), tl, c); return tl.total; };
 const jpg = q => new Promise(r => c.toBlob(r, 'image/jpeg', q));
 window.shot = async (t, name) => { P.frame(t); await post('/shot/' + name, await jpg(.9)); };
-window.run = async (a, b, fps, key) => { let pend = Promise.resolve(); for (let i = a; i < b; i++) { P.frame(i / fps); const j = await jpg(.93); await pend; pend = post('/frame/' + key, j); } await pend; };
+window.run = async (a, b, fps, key) => { let pend = Promise.resolve(); for (let i = a; i < b; i++) { P.frame(i / fps, true); const j = await jpg(.93); await pend; pend = post('/frame/' + key, j); } await pend; };
 window.ready = 1;
 </script></html>
