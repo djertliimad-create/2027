@@ -29,6 +29,8 @@ export interface Gr {
   l?: [string?, string?]
   /** تدريجات تحت محور الفواصل */
   o?: number
+  /** قيمة المبدأ على كل محور إذا لم يبدأ التدريج من الصفر */
+  b?: [number, number]
   c: { f: F; r?: [number, number]; c?: Col; n?: [number, number, string]; end?: boolean; dash?: boolean }[]
   /** لحظات المماسات: [t، رقم المنحنى] */
   tg?: [number, number?][]
@@ -39,23 +41,23 @@ export interface Gr {
 export const slopeAt = (f: F, t: number, u: number) => (t < u ? (f(t + u) - f(t)) / u : (f(t + u) - f(t - u)) / (2 * u))
 const cm = (v: number) => String(+v.toPrecision(4)).replace('.', ',')
 export function graph(g: Gr, sol = false): Fig {
-  const [nx, ny] = g.n, [dx, dy] = g.d, o = g.o ?? 0, long = Math.max(g.l?.[1]?.length ?? cm(dy).length, ...(sol ? (g.pr ?? []).map((p) => (p[3] ?? cm(p[1])).length) : []))
+  const [nx, ny] = g.n, [dx, dy] = g.d, o = g.o ?? 0, [bx, by] = g.b ?? [0, 0], long = Math.max(g.l?.[1]?.length ?? cm(by + dy).length, ...(sol ? (g.pr ?? []).map((p) => (p[3] ?? cm(p[1])).length) : []))
   const LM = Math.max(28, 12 + long * 6.6), s = Math.min((320 - LM - 26) / nx, 216 / ny, 42), W = nx * s, H = ny * s, x0 = LM + (320 - LM - 26 - W) / 2, y0 = 30, H0 = y0 + H + 26
-  const X: F = (v) => x0 + (v / dx) * s, Y: F = (v) => y0 + H - (v / dy + o) * s, oy = Y(0), x1 = nx * dx, yb = -o * dy, yt = (ny - o) * dy
+  const X: F = (v) => x0 + ((v - bx) / dx) * s, Y: F = (v) => y0 + H - ((v - by) / dy + o) * s, oy = Y(by), x1 = bx + nx * dx, yb = by - o * dy, yt = by + (ny - o) * dy
   const lines = (k: number, len: number, v: boolean, sub: number) => Array.from({ length: k * sub + 1 }, (_, i) => (sub > 1 && i % sub === 0 ? '' : v ? `M${x0 + (i * s) / sub} ${y0}v${len}` : `M${x0} ${y0 + (i * s) / sub}h${len}`)).join('')
   /** المماس مقصوص على حدود الورقة */
-  const tangent = (t: number, f: F) => { const k = slopeAt(f, t, dx / 200), b = f(t) - k * t, xs = [0, x1, (yt - b) / k, (yb - b) / k].filter((x) => x >= -1e-9 && x <= x1 + 1e-9 && k * x + b >= yb - dy * 1e-6 && k * x + b <= yt + dy * 1e-6).sort((p, q) => p - q), a = xs[0], z = xs[xs.length - 1]; return `M${X(a)} ${Y(k * a + b)}L${X(z)} ${Y(k * z + b)}` }
+  const tangent = (t: number, f: F) => { const k = slopeAt(f, t, dx / 200), b = f(t) - k * t, xs = [bx, x1, (yt - b) / k, (yb - b) / k].filter((x) => x >= bx - 1e-9 && x <= x1 + 1e-9 && k * x + b >= yb - dy * 1e-6 && k * x + b <= yt + dy * 1e-6).sort((p, q) => p - q), a = xs[0], z = xs[xs.length - 1]; return `M${X(a)} ${Y(k * a + b)}L${X(z)} ${Y(k * z + b)}` }
   const small = s / 5 > 4 ? 5 : 2
   return fig(H0, () => <>
     <path d={lines(nx, H, true, small) + lines(ny, W, false, small)} stroke={C.line} strokeWidth=".6" opacity=".55" fill="none" /><path d={lines(nx, H, true, 1) + lines(ny, W, false, 1)} stroke={C.mut} strokeWidth=".9" opacity=".6" fill="none" />
     <A p={[x0, y0 + H, x0, y0 - 12]} w={1.8} /><A p={[x0, oy, x0 + W + 14, oy]} w={1.8} />
     {g.tg?.map(([t, i = 0]) => <L key={`${t}${i}`} d={tangent(t, g.c[i].f)} c="o" w={1.7} dash="6 4" />)}
-    {g.c.map((c, i) => { const [a, b] = c.r ?? [0, x1]; return <g key={i}><L d={trace(c.f, X, Y, a, b)} c={c.c ?? 'b'} w={2.4} dash={c.dash} />{c.end && <L d={`M${X(b)} ${Y(c.f(b)) - 9}v18`} c={c.c ?? 'b'} w={2.6} />}{c.n && <T x={X(c.n[0])} y={Y(c.n[1])} s={c.n[2]} z={13} b />}</g> })}
+    {g.c.map((c, i) => { const [a, b] = c.r ?? [bx, x1]; return <g key={i}><L d={trace(c.f, X, Y, a, b)} c={c.c ?? 'b'} w={2.4} dash={c.dash} />{c.end && <L d={`M${X(b)} ${Y(c.f(b)) - 9}v18`} c={c.c ?? 'b'} w={2.6} />}{c.n && <T x={X(c.n[0])} y={Y(c.n[1])} s={c.n[2]} z={13} b />}</g> })}
     {g.pt?.map(([a, b]) => <circle key={a} cx={X(a)} cy={Y(b)} r="3.2" fill={C.b} />)}
     {sol && g.pr?.map(([a, b, la, lb]) => <g key={a}><L d={`M${x0} ${Y(b)}H${X(a)}V${oy}`} c="r" w={1.5} dash="3 3" /><circle cx={X(a)} cy={Y(b)} r="3.4" fill={C.r} /><T x={X(a)} y={oy + (o ? -6 : 16)} s={la ?? cm(a)} z={12} c="r" b /><T x={x0 - 6} y={Y(b) + 4} s={lb ?? cm(b)} z={12} a="e" c="r" b /></g>)}
-    <T x={x0 - 6} y={oy + (o ? 4 : 14)} s="0" z={12} a="e" />
-    {!(sol && g.pr?.some((p) => Math.abs(X(p[0]) - X(dx)) < 30)) && <T x={X(dx)} y={oy + (o ? -6 : 16)} s={g.l?.[0] ?? cm(dx)} z={12} />}
-    {!(sol && g.pr?.some((p) => Math.abs(Y(p[1]) - Y(dy)) < 13)) && <T x={x0 - 6} y={Y(o ? -dy : dy) + 4} s={g.l?.[1] ?? cm(o ? -dy : dy)} z={12} a="e" />}
+    <T x={x0 - 6} y={oy + (o ? 4 : g.b ? 0 : 14)} s={cm(by)} z={12} a="e" />{g.b && <T x={x0} y={oy + 16} s={cm(bx)} z={12} />}
+    {!(sol && g.pr?.some((p) => Math.abs(X(p[0]) - X(bx + dx)) < 30)) && <T x={X(bx + dx)} y={oy + (o ? -6 : 16)} s={g.l?.[0] ?? cm(bx + dx)} z={12} />}
+    {!(sol && g.pr?.some((p) => Math.abs(Y(p[1]) - Y(by + dy)) < 13)) && <T x={x0 - 6} y={Y(o ? -dy : by + dy) + 4} s={g.l?.[1] ?? cm(o ? -dy : by + dy)} z={12} a="e" />}
     <T x={x0 + 9} y={y0 - 10} s={g.y} z={13} a="s" b /><T x={x0 + W + 14} y={o ? oy - 8 : oy + 16} s={g.x} z={13} a="e" b />
   </>)
 }

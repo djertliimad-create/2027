@@ -8,7 +8,7 @@ import { ExGroups } from './Units'
 const n = (v: number) => String(+v.toFixed(2)).replace('.', ',')
 export function Exercises() {
   const s = useStore(), [u, setU] = useState(0), xs = forStream(EXERCISES, s.stream).filter((e) => !u || e.unit === u)
-  return <><header className="top"><h1>تمارين محلولة</h1><p>{EXERCISES.length} تمرينا: مواضيع بكالوريا بصياغة جديدة، ونماذج اختبارات، وتمارين أصلية. كل سؤال بنقطته. حاول أولا، ثم اكشف الحل وصحح لنفسك.</p><p className="credit">المواضيع والنماذج مأخوذة من ملفات الأستاذ بن ثابت مختار وزملائه المذكورين مع كل تمرين. الصياغة والحلول والرسوم من إعداد التطبيق ولم يراجعها أصحابها.</p><a className="btn" href="#exam"><Icon n="clock" /> موضوع تجريبي كامل</a></header>
+  return <><header className="top"><h1>تمارين محلولة</h1><p>{EXERCISES.length} تمرينا: مواضيع بكالوريا بصياغة جديدة، ونماذج اختبارات، وتمارين أصلية. كل سؤال بنقطته. حاول أولا، ثم اكشف الحل وصحح لنفسك.</p><p className="credit">المواضيع والنماذج مأخوذة من ملفات الأساتذة بن ثابت مختار وفكراش إلياس ومحفوظ صابر وزملائهم المذكورين مع كل تمرين. الصياغة والحلول والرسوم من إعداد التطبيق ولم يراجعها أصحابها.</p><a className="btn" href="#exam"><Icon n="clock" /> موضوع تجريبي كامل</a></header>
     <div className="wrap"><div className="chips">{[{ n: 0, short: 'الكل' }, ...UNITS.filter((x) => x.streams.includes(s.stream))].map((x) => <button key={x.n} className={u === x.n ? 'on' : ''} onClick={() => setU(x.n)}>{x.short}</button>)}</div>{(u ? [u] : [...new Set(xs.map((e) => e.unit))]).map((k) => <section key={k}>{!u && <h2>{unit(k).short}</h2>}<ExGroups xs={xs.filter((e) => e.unit === k)} /></section>)}</div></>
 }
 function Steps({ e, open, marks, mark }: { e: Exercise; open: boolean; marks: Record<string, number>; mark: (k: string, v: number) => void }) {

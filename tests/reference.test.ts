@@ -26,7 +26,9 @@ describe('مطابقة الملخص', () => {
   for (const [n, ks] of Object.entries(TOPICS)) it(`الوحدة ${n}: كل المحاور موجودة`, () => { const t = unitText(+n); expect(ks.filter((k) => !t.includes(k))).toEqual([]) })
   it('الرموز موحدة: OH⁻ و AH، ولا بقايا من الرموز القديمة', () => {
     const all = [...Object.values(PART).flatMap((p) => Object.values(p).map(text)), ...LESSONS.map((l) => text(l.blocks) + JSON.stringify(l.quiz)), ...EXERCISES.map((e) => text(e.intro) + e.steps.map((s) => s.q + text(s.a)).join()), ...FORMULAS.map((f) => f.tex + f.note)].join('\n')
-    for (const old of ['HO^-', '\\mathrm{HA}', '\\|', 'R_N', '(Oy)', 'المتغلبة']) expect(all.includes(old), old).toBe(false)
+    for (const old of ['HO^-', '\\mathrm{HA}', '\\|', 'R_N', 'المتغلبة']) expect(all.includes(old), old).toBe(false)
+    // تمارين البكالوريا تحتفظ بتسمية المحاور كما وردت في الموضوع
+    for (const l of LESSONS) expect(text(l.blocks).includes('(Oy)'), l.id).toBe(false)
   })
   it('كل درس أو تمرين يستعمل مخبرا من وحدته', () => [...LESSONS, ...EXERCISES].forEach((x) => x.sim && expect(SIMS.find((s) => s.id === x.sim)!.unit, x.id).toBe(x.unit)))
   it('الإضافات لا تدخل في التقدم ولا في الموضوع التجريبي', () => {

@@ -32,6 +32,16 @@
 تسارع ناظمي | Accélération normale | Centripetal acceleration | مركبة التسارع نحو مركز المسار | 2
 دور | Période | Period | مدة دورة كاملة | 2
 رد الفعل | Réaction du support | Normal force | تأثير المستوي على الجسم | 2
+مرجع | Référentiel | Frame of reference | جسم صلب نصف الحركة بالنسبة إليه، مع معلم للمكان ومعلم للزمن | 2
+مسار | Trajectoire | Trajectory | مجموعة المواضع المتتالية للجسم | 2
+تصوير متعاقب | Chronophotographie | Chronophotography | صور للجسم في مجالات زمنية متساوية | 2
+الأوج | Apogée | Apogee | أبعد نقطة من مدار القمر عن الأرض | 2
+الحضيض | Périgée | Perigee | أقرب نقطة من مدار القمر إلى الأرض | 2
+نظام دائم | Régime permanent | Steady state | المرحلة التي تثبت فيها السرعة | 2
+نظام انتقالي | Régime transitoire | Transient state | المرحلة التي تتغير فيها السرعة قبل النظام الدائم | 2
+شد الخيط | Tension du fil | Tension | القوة التي يؤثر بها الخيط على الجسم المربوط به | 2
+احتكاك | Frottement | Friction | قوة تعاكس الحركة | 2
+سرعة ابتدائية | Vitesse initiale | Initial velocity | سرعة الجسم عند اللحظة 0 | 2
 مكثفة | Condensateur | Capacitor | عنصر يخزن الشحنة والطاقة الكهربائية | 3
 سعة | Capacité | Capacitance | نسبة الشحنة إلى التوتر | 3
 وشيعة | Bobine | Coil / Inductor | سلك ملفوف يقاوم تغير التيار | 3

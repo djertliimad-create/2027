@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { A, Arc, C, Dot, Hatch, L, T, fig, plot, up, type Col, type Fig } from './kit'
 
 const rad = Math.PI / 180, cos = Math.cos, sin = Math.sin
-const ball = (x: number, y: number, r = 11, c: Col = 'mut') => <circle cx={x} cy={y} r={r} fill={C[c]} stroke={C.ink} strokeWidth="1.2" />
+export const ball = (x: number, y: number, r = 11, c: Col = 'mut') => <circle cx={x} cy={y} r={r} fill={C[c]} stroke={C.ink} strokeWidth="1.2" />
 /** جسم على مستو أفقي أو مائل؛ u جهة الحركة، n الناظم، كلاهما بإحداثيات الشاشة */
 interface Pl { x: number; y: number; u: [number, number]; n: [number, number]; G: [number, number] }
 const plane = (inc: boolean, ox = 0, k = 1): { p: Pl; el: ReactNode } => {
@@ -10,8 +10,8 @@ const plane = (inc: boolean, ox = 0, k = 1): { p: Pl; el: ReactNode } => {
   const t = 27 * rad, x0 = ox + 8, x1 = ox + 8 + 144 * k, y1 = 150, y0 = y1 - (x1 - x0) * Math.tan(t), u: [number, number] = [cos(t), sin(t)], n: [number, number] = [sin(t), -cos(t)], x = x0 + (x1 - x0) * 0.5, y = y0 + (y1 - y0) * 0.5
   return { p: { x, y, u, n, G: [x + n[0] * 14, y + n[1] * 14] }, el: <><path d={`M${x0} ${y0}L${x1} ${y1}H${x0}Z`} fill={C.fill} stroke={C.ink} strokeWidth="1.5" /><g transform={`translate(${x} ${y}) rotate(27)`}><rect x="-19" y="-28" width="38" height="28" rx="3" fill={C.bg} stroke={C.ink} strokeWidth="1.5" /></g><Arc x={x1} y={y1} r={26} a0={180} a1={153} l="α" /></> }
 }
-const vec = (G: [number, number], d: [number, number], len: number, c: Col, l: string, dx = 0, dy = 0, a?: 's' | 'm' | 'e') => <A key={l + G[0]} p={[G[0], G[1], G[0] + d[0] * len, G[1] + d[1] * len]} c={c} l={l} dx={dx} dy={dy} a={a} />
-const neg = (v: [number, number]): [number, number] => [-v[0], -v[1]]
+export const vec = (G: [number, number], d: [number, number], len: number, c: Col, l: string, dx = 0, dy = 0, a?: 's' | 'm' | 'e') => <A key={l + G[0]} p={[G[0], G[1], G[0] + d[0] * len, G[1] + d[1] * len]} c={c} l={l} dx={dx} dy={dy} a={a} />
+export const neg = (v: [number, number]): [number, number] => [-v[0], -v[1]]
 /** قوة واحدة ممثلة على المستويين الأفقي والمائل */
 const force = (draw: (p: Pl, inc: boolean) => ReactNode): Fig => fig(184, () => { const a = plane(false, 2), b = plane(true, 162); return <><T x={80} y={16} s="مستو أفقي" z={12} c="mut" /><T x={240} y={16} s="مستو مائل" z={12} c="mut" />{a.el}{draw(a.p, false)}{b.el}{draw(b.p, true)}<Dot x={a.p.G[0]} y={a.p.G[1]} r={3} /><Dot x={b.p.G[0]} y={b.p.G[1]} r={3} /></> })
 /** قذيفة: معلم، مسار، شعاع v0 */
@@ -21,7 +21,7 @@ const traj = (o: { h?: number; x0: number; y0: number; alpha: number; v: number;
 })
 const frame = (body: ReactNode, x: number, y: number, k = 62) => <>{body}<A p={[x, y, x + k * 1.15, y]} w={1.6} c="b" /><A p={[x, y, x, y - k]} w={1.6} c="b" /><A p={[x, y, x - k * 0.62, y + k * 0.5]} w={1.6} c="b" /></>
 const star = (x: number, y: number, r = 6) => <path key={x + ',' + y} d={Array.from({ length: 10 }, (_, i) => { const t = (i * Math.PI) / 5 - Math.PI / 2, k = i % 2 ? r * 0.42 : r; return `${i ? 'L' : 'M'}${(x + k * cos(t)).toFixed(1)} ${(y + k * sin(t)).toFixed(1)}` }).join('') + 'Z'} fill={C.o} />
-const earth = (x: number, y: number, r: number, l = true) => <><circle cx={x} cy={y} r={r} fill={C.b} opacity=".85" /><path d={`M${x - r * 0.7} ${y - r * 0.3}q${r * 0.5} ${-r * 0.5} ${r * 0.8} 0t${r * 0.5} ${r * 0.5}q${-r * 0.6} ${r * 0.3} ${-r} 0z`} fill={C.g} />{l && <g className="nh"><T x={x} y={y + 5} s="T" c="bg" b nh /></g>}</>
+export const earth = (x: number, y: number, r: number, l = true) => <><circle cx={x} cy={y} r={r} fill={C.b} opacity=".85" /><path d={`M${x - r * 0.7} ${y - r * 0.3}q${r * 0.5} ${-r * 0.5} ${r * 0.8} 0t${r * 0.5} ${r * 0.5}q${-r * 0.6} ${r * 0.3} ${-r} 0z`} fill={C.g} />{l && <g className="nh"><T x={x} y={y + 5} s="T" c="bg" b nh /></g>}</>
 const dots = (xs: number[], y: number) => <><L d={`M18 ${y}H302`} c="mut" w={1} />{xs.map((x, i) => <g key={i}><Dot x={x} y={y} r={4.5} c="b" /><T x={x} y={y + 20} s={`M_${i}`} z={11} c="mut" /></g>)}</>
 /** قطع ناقص: المحرق في المبدأ */
 const ell = { cx: 160, cy: 92, a: 128, b: 72 }, foc = Math.sqrt(ell.a ** 2 - ell.b ** 2), E = (t: number): [number, number] => [ell.cx + ell.a * cos(t), ell.cy - ell.b * sin(t)]

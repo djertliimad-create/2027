@@ -32,23 +32,32 @@ kin-ind | المعادلة المستقلة عن الزمن | v^2-v_0^2=2\,a\,(x
 5-1 | الجذب العام | F=G\dfrac{m_A\,m_B}{d^2} | $G=6,67\times10^{-11}\,\mathrm{SI}$ ، للقمر $d=R_T+h$
 circ-a | التسارع الناظمي | a_N=\dfrac{v^2}r | نحو المركز
 circ-t | الدور في حركة دائرية منتظمة | T=\dfrac{2\pi r}v | ثانية
+sat-g | الجاذبية على ارتفاع $h$ | g=g_0\left(\dfrac{R_T}{R_T+h}\right)^2 | $G\,M_T=g_0\,R_T^2$
 5-2 | سرعة قمر اصطناعي | v=\sqrt{\dfrac{G\,M_T}r} | $r=R_T+h$
 sat-t | دور قمر اصطناعي | T=2\pi\sqrt{\dfrac{r^3}{G\,M_T}} | لا يتعلق بكتلة القمر
 5-3 | قانون كبلر الثالث | \dfrac{T^2}{r^3}=\dfrac{4\pi^2}{G\,M}=K | $\mathrm{s^2\cdot m^{-3}}$ ، $M$ كتلة الجسم المركزي
 free-z | السقوط الحر | z=\tfrac12g\,t^2+v_0t+z_0 | $(Oz)$ نحو الأسفل، $a=g$
+up-h | أعظم ارتفاع لقذف شاقولي | h_{max}=\dfrac{v_0^2}{2g} | $t_S=\dfrac{v_0}g$ ، دون احتكاك
 archi | دافعة أرخميدس | \Pi=\rho_f\,V_S\,g | ثقل المائع المزاح
 fall-ode | معادلة السقوط الحقيقي، $f=kv$ | \dfrac{dv}{dt}+\dfrac km\,v=g\left(1-\dfrac{\rho_f}{\rho_s}\right) | $k$ بـ $\mathrm{kg/s}$
 fall-a0 | التسارع الابتدائي في مائع | a_0=g\left(1-\dfrac{\rho_f}{\rho_s}\right) | عند $t=0$ يكون $f=0$
 5-4 | السرعة الحدية، $f=kv$ | v_{lim}=\dfrac{m\,g}k\left(1-\dfrac{\rho_f}{\rho_s}\right) | $\dfrac{dv}{dt}=0$
 vlim2 | السرعة الحدية، $f=k'v^2$ | v_{lim}=\sqrt{\dfrac{m\,g}{k'}\left(1-\dfrac{\rho_f}{\rho_s}\right)} | $k'$ بـ $\mathrm{kg/m}$
 fall-tau | الزمن المميز للسقوط | \tau=\dfrac mk | 63% من $v_{lim}$
+fall-v2 | التسارع بدلالة السرعة، $f=k'v^2$ | a=\dfrac{k'}m\left(v_{lim}^2-v^2\right) | مستقيم في البيان $a=f(v_{lim}^2-v^2)$
+fall-ff | معادلة قوة الاحتكاك، $f=kv$ | \dfrac{df}{dt}=-\dfrac km\,f+k\,g | $\Pi$ مهملة، $f_{lim}=m\,g$
 5-5 | معادلة مسار قذيفة | z=-\dfrac{g}{2v_0^2\cos^2\alpha}\,x^2+(\tan\alpha)\,x | القذف من المبدأ، $(Oz)$ نحو الأعلى
 apex-t | زمن بلوغ الذروة | t_S=\dfrac{v_0\sin\alpha}g | $v_z=0$
 apex | ارتفاع الذروة | z_S=\dfrac{v_0^2\sin^2\alpha}{2g} | $x_S=\dfrac{v_0^2\sin2\alpha}{2g}$
 5-6 | المدى | x_P=\dfrac{v_0^2\sin2\alpha}g | $z=0$
+proj-v0 | السرعة اللازمة للمرور من $M(x\,;z)$ | v_0=\dfrac x{\cos\alpha}\sqrt{\dfrac g{2(x\tan\alpha-z)}} | القذف من المبدأ
+proj-h0 | القذف الأفقي | z=\dfrac g{2v_0^2}\,x^2 | $(Oz)$ نحو الأسفل من نقطة القذف
 proj-v | سرعة القذيفة على ارتفاع $h$ | v=\sqrt{v_0^2-2\,g\,h} | $h$ من مستوي القذف
 plane-h | التسارع على مستوي أفقي | a=\dfrac{F\cos\beta-f}m | $\beta$ زاوية $\vec F$ مع الأفق
 5-7 | التسارع على مستوي مائل | a=g\sin\alpha-\dfrac fm | $R=m\,g\cos\alpha$
+plane-up | التسارع في الصعود | a=-g\sin\alpha-\dfrac fm | المحور في جهة الحركة
+plane-tilt | رد فعل مائل | f=R\sin\theta,\quad R_n=R\cos\theta | $\theta$ زاوية $\vec R$ مع الناظم
+pulley | جسمان وبكرة | a=\dfrac{(m_2-m_1\sin\alpha)\,g}{m_1+m_2} | دون احتكاك، $T=m_2(g-a)$
 work | عمل قوة ثابتة | W(\vec F)=F\cdot AB\cdot\cos(\vec F,\overrightarrow{AB}) | $W(\vec P)=\pm m\,g\,h$ ، $W(\vec f)=-f\cdot AB$
 energy-m | الطاقة الميكانيكية | E_m=\tfrac12m\,v^2+m\,g\,h | $E_m=E_c+E_{pp}$
 @unit 2 extra
