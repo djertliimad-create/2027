@@ -38,7 +38,7 @@
 | الرقم | الدرس | Titre | المدة |
 |---|---|---|---|
 | 19 | [المد (الشد)](videos/19-traction.mp4) | Traction | 1:15 |
-| 20 | [الانضغاط](videos/20-compression.mp4) | Compression | 0:60 |
+| 20 | [الانضغاط](videos/20-compression.mp4) | Compression | 1:00 |
 | 21 | [القص البسيط](videos/21-cisaillement.mp4) | Cisaillement simple | 1:03 |
 | 22 | [الالتواء البسيط](videos/22-torsion.mp4) | Torsion simple | 1:09 |
 | 23 | [الانحناء المستوي البسيط](videos/23-flexion.mp4) | Flexion plane simple | 1:03 |
@@ -57,7 +57,7 @@
 | الرقم | الدرس | Titre | المدة |
 |---|---|---|---|
 | 28 | [الخراطة](videos/28-tournage.mp4) | Tournage | 0:56 |
-| 29 | [التفريز والتثقيب](videos/29-fraisage-percage.mp4) | Fraisage et perçage | 0:60 |
+| 29 | [التفريز والتثقيب](videos/29-fraisage-percage.mp4) | Fraisage et perçage | 1:00 |
 | 30 | [درجات الحرية والوضعية السكونية](videos/30-isostatisme.mp4) | Degrés de liberté et isostatisme | 1:07 |
 <!-- end -->
 
