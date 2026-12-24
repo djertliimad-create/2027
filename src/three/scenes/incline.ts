@@ -15,7 +15,7 @@ const build: Build = (k) => {
     const h = 0.07 + z * 0.39, X = 2.1 - u * co + h * si, Y = 0.32 + u * si + h * co; bl.scale.setScalar(z); bl.position.set(X, Y, 0); bl.rotation.z = -a
     const c = 1.7 / s.P, Z = 0.5; P.set(X, Y, Z, 0, -s.P * c, 0, L.vec); N.set(X, Y, Z, si * s.N * c, co * s.N * c, 0, L.vec); f.set(X, Y, Z, -co * s.f * c, si * s.f * c, 0, L.vec)
     Px.set(X, Y, Z + 0.05, co * s.along * c, -si * s.along * c, 0, L.comp && p.a > 0); Py.set(X, Y, Z + 0.05, -si * s.N * c, -co * s.N * c, 0, L.comp && p.a > 0)
-    tA.text(`α = ${p.a}°`).at(2.75, 0.55, 0.6); tag.text(s.moving ? `v = ${fmt(s.a * t)} m/s` : 'ساكن').at(X, Y + 1.15 + s.N * c * 0.5, -0.3)
+    tA.text(`α = ${p.a}°`).at(2.75, 0.55, 0.6); tag.text(s.moving ? `v = ${fmt(s.a * t)} m/s` : 'ساكن').at(2.3, 2.7, 0)
   }
 }
 export default build

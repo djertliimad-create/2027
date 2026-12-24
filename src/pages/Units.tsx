@@ -1,4 +1,4 @@
-import { UNITS, unit } from '../content/units'
+import { unit } from '../content/units'
 import { EXERCISES, LESSONS, forStream, lesson } from '../lib/content'
 import { set, useStore } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
@@ -9,11 +9,11 @@ import { Quiz } from '../ui/Quiz'
 import { StreamPick, UnitFrames } from './Home'
 
 export const Units = () => <><header className="top"><h1>الدروس</h1><StreamPick /></header><section className="board flush"><UnitFrames /></section></>
-export const LabCard = ({ d }: { d: SimDef }) => { const s = useStore(), u = unit(d.unit); return <a className="labcard" href={`#lab-${d.id}`}><Frame name={<><Icon n="cube" s={15} /> {d.fr}</>} pill={s.labs[d.id] ? 'جرّبته' : undefined} style={{ '--c': u.stage } as React.CSSProperties}><img src={`./labs/${d.id}.webp`} alt="" loading="lazy" width="640" height="420" /><h3>{d.title}</h3></Frame></a> }
+export const LabCard = ({ d, named }: { d: SimDef; named?: boolean }) => { const s = useStore(), u = unit(d.unit); return <a className="labcard" href={`#lab-${d.id}`}><Frame name={<><Icon n="cube" s={15} /> <bdi dir="ltr" lang="fr">{d.fr}</bdi></>} pill={s.labs[d.id] ? 'جرّبته' : undefined} style={{ '--c': u.stage } as React.CSSProperties}><img src={`./labs/${d.id}.webp`} alt="" loading="lazy" width="640" height="420" /><h3>{named && <small>{u.short}</small>}{d.title}</h3></Frame></a> }
 export function Labs() {
-  const s = useStore()
-  return <><header className="top"><h1>المخبر ثلاثي الأبعاد</h1><p>غيّر المقادير بيدك وراقب المشهد والمنحنى معا. {SIMS.length} مخبرا.</p></header>
-    {UNITS.filter((u) => u.streams.includes(s.stream)).map((u) => <section key={u.n} className="labs"><h2>{u.short}</h2><div className="grid">{SIMS.filter((d) => d.unit === u.n).map((d) => <LabCard key={d.id} d={d} />)}</div></section>)}
+  const s = useStore(), xs = SIMS.filter((d) => unit(d.unit).streams.includes(s.stream)).sort((a, b) => a.unit - b.unit)
+  return <><header className="top"><h1>المخبر ثلاثي الأبعاد</h1><p>غيّر المقادير بيدك وراقب المشهد والمنحنى معا. {xs.length} مخبرا.</p></header>
+    <div className="grid labs">{xs.map((d) => <LabCard key={d.id} d={d} named />)}</div>
     {!unit(7).streams.includes(s.stream) && <p className="aside">مخابر «التطورات المهتزة» تظهر لشعبتي رياضيات وتقني رياضي. غيّر الشعبة من الصفحة الرئيسية لفتحها.</p>}</>
 }
 export const ExRow = ({ e }: { e: (typeof EXERCISES)[number] }) => { const s = useStore(); return <a className="row" href={`#ex-${e.id}`}><i className="dot" style={{ background: unit(e.unit).color }}>{s.ex[e.id] ? <Icon n="check" s={16} /> : null}</i><span><b>{e.title}</b><small>{unit(e.unit).short} · {['سهل', 'متوسط', 'صعب'][e.level - 1]}</small></span><em>{String(e.pts).replace('.', ',')} ن</em></a> }

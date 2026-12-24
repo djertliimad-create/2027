@@ -1,3 +1,4 @@
+import { bidi, isArabic } from '../lib/bidi'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { symParts } from '../lib/sym'
@@ -14,8 +15,8 @@ const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), A = new THREE.Vector3
 
 export class Tag {
   el = document.createElement('div'); pos = new THREE.Vector3(); on = true; private last = ''
-  constructor(cls = '') { this.el.className = 'tag3 ' + cls; this.el.dir = 'auto' }
-  text(s: string) { if (s !== this.last) { this.last = s; this.el.replaceChildren(...symParts(s).map((x) => { if (!x.sub) return document.createTextNode(x.t); const e = document.createElement('sub'); e.textContent = x.t; return e })) } return this }
+  constructor(cls = '') { this.el.className = 'tag3 ' + cls; this.el.dir = 'ltr' }
+  text(s: string) { if (s !== this.last) { this.last = s; this.el.dir = isArabic(s) ? 'rtl' : 'ltr'; this.el.replaceChildren(...symParts(bidi(s)).map((x) => { if (!x.sub) return document.createTextNode(x.t); const e = document.createElement('sub'); e.textContent = x.t; return e })) } return this }
   math(s: string) { if (s !== this.last) { this.last = s; this.el.innerHTML = tex(s) } return this }
   at(x: number, y: number, z: number) { this.pos.set(x, y, z); return this }
   show(b: boolean) { this.on = b; return this }

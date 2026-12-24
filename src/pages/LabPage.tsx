@@ -15,14 +15,14 @@ function Editor({ d }: { d: SimDef }) {
   return <div className={`editor t-${tab}`}>
     <aside className="side">
       <section className="p-layers"><h2>الطبقات</h2><ul className="layers"><li className="root"><Icon n="cube" s={16} />{d.title}</li>{d.layers.map((l) => <li key={l.key}><button aria-pressed={s.L[l.key]} onClick={() => s.setL((o) => ({ ...o, [l.key]: !o[l.key] }))}><span>{l.label}</span><Icon n={s.L[l.key] ? 'eye' : 'eyeoff'} s={18} /></button></li>)}</ul></section>
-      <section className="p-tasks"><p className="blurb">{d.blurb}</p><h2>جرّب بنفسك</h2><ol className="tasks">{d.tasks.map((x) => <li key={x.do}><details><summary><Txt s={x.do} /></summary><p><Txt s={x.see} /></p></details></li>)}</ol>
+      <section className="p-tasks"><p className="blurb"><Txt s={d.blurb} /></p><h2>جرّب بنفسك</h2><ol className="tasks">{d.tasks.map((x) => <li key={x.do}><details><summary><Txt s={x.do} /></summary><p><Txt s={x.see} /></p></details></li>)}</ol>
         {ls.length > 0 && <p className="links">{ls.map((l) => <a key={l.id} href={`#lesson-${l.id}`}><Icon n="book" s={16} />{l.title}</a>)}</p>}</section>
     </aside>
     <div className="center"><Stage s={s} /><Toolbar s={s} full /></div>
     <div className="tabbar" role="tablist">{TABS.map(([k, n, i]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><Icon n={i} s={18} />{n}</button>)}</div>
     <section className="p-chart"><Charts s={s} /></section>
     <aside className="insp"><section className="p-props"><h2>المقادير <button className="mini-b" onClick={s.reset}>القيم الأصلية</button></h2>
-      {d.presets && <div className="chips">{d.presets.map((q) => <button key={q.label} onClick={() => s.change(q.p)} className={Object.entries(q.p).every(([k, v]) => s.p[k] === v) ? 'on' : ''}>{q.label}</button>)}</div>}
+      {d.presets && <div className="chips">{d.presets.map((q) => <button key={q.label} onClick={() => s.change(q.p)} className={Object.entries(q.p).every(([k, v]) => s.p[k] === v) ? 'on' : ''}><Txt s={q.label} /></button>)}</div>}
       {d.params.map((x) => <Field key={x.key} d={x} v={s.p[x.key]} set={(v) => s.change({ [x.key]: v })} />)}</section>
       <section className="p-reads"><h2>القراءات</h2><Readouts s={s} /></section></aside>
   </div>

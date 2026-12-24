@@ -12,6 +12,8 @@ export function fmt(v: number, sig = 3): string {
   const d = Math.max(0, sig - 1 - Math.floor(Math.log10(a)))
   return v.toFixed(d).replace('.', ',').replace('-', '−')
 }
+/** يحذف بقايا الحساب العشري: قيمة مهملة أمام المرجع تصبح صفرا */
+export const nz = (v: number, ref: number) => (Math.abs(v) < Math.abs(ref) * 1e-9 ? 0 : v)
 /** قيمة وسم على محور أو مزلاج: بلا أصفار زائدة */
 export function short(v: number): string {
   if (Math.abs(v) < 1e-12) return '0'

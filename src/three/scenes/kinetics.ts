@@ -23,7 +23,7 @@ const build: Build = (k) => {
     const c = x / s.V / 0.05
     liq.set(2.15, L.liquid ? lerpColor('#e6f1ff', '#b4531a', c ** 0.6) : '#e6f1ff', L.liquid ? 0.28 + 0.4 * Math.min(1, c) : 0.25)
     hot.emissiveIntensity = Math.max(0, (p.T - 25) / 35)
-    tag.text(`x = ${fmt(x * 1e3)} mmol`).at(0, 3.95, 0); th.text(`${p.T} °C`).at(-1.2, 0.3, 1.7)
+    tag.text(`x = ${fmt(x * 1e3)} mmol`).at(0, 3.75, 0); th.text(`${p.T} °C`).at(-1.2, 0.3, 1.7)
   }
 }
 export default build

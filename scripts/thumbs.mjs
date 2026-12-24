@@ -9,7 +9,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const one = async (id) => {
   const p = await b.newPage({ viewport: { width: 640, height: 420 }, deviceScaleFactor: tags ? 1 : 1.5, reducedMotion: 'reduce' })
   p.on('pageerror', (e) => console.log(id, 'ERR', e.message))
-  await p.goto(`http://localhost:5199/#lab-${id}`); await p.addStyleTag({ content: `.stage{position:fixed!important;inset:0;z-index:99}.center{position:static!important;overflow:visible!important}${tags ? '' : '.tags3{display:none!important}'}` })
+  await p.goto(`http://localhost:5199/#lab-${id}`); await p.addStyleTag({ content: `.stage{position:fixed!important;inset:0;z-index:99}.center{position:static!important;overflow:visible!important}${tags ? '' : '.tags3{display:none!important}'}.bar,.nav{display:none!important}` })
   await p.waitForFunction(() => document.querySelector('.view canvas') && !document.querySelector('.wait'), null, { timeout: 20000 })
   await p.evaluate((t) => { const i = document.querySelector('.time input'); if (i) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, String(t * 1000)); i.dispatchEvent(new Event('input', { bubbles: true })) } }, AT[id])
   await p.waitForTimeout(700)
@@ -18,5 +18,5 @@ const one = async (id) => {
   else { const d = await p.evaluate(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/webp', 0.82) }, png); writeFileSync(new URL(`../public/labs/${id}.webp`, import.meta.url), Buffer.from(d.split(',')[1], 'base64')) }
   await p.close()
 }
-for (let i = 0; i < ids.length; i += 4) await Promise.all(ids.slice(i, i + 4).map((x) => one(x).catch((e) => console.log(x, 'FAIL', e.message.slice(0, 160)))))
+for (let i = 0; i < ids.length; i += 6) await Promise.all(ids.slice(i, i + 6).map((x) => one(x).catch((e) => console.log(x, 'FAIL', e.message.slice(0, 160)))))
 await b.close()

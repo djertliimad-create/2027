@@ -13,7 +13,7 @@ export class Engine {
   private over = document.createElement('div'); private v = new THREE.Vector3(); private look: THREE.Vector3; private dir: THREE.Vector3; private dist: number; private k = 1; private touched = false
   private w = 1; private h = 1
 
-  constructor(private host: HTMLElement, def: SimDef, interactive = true) {
+  constructor(private host: HTMLElement, def: SimDef, inline = false) {
     this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap
     this.r.domElement.className = 'gl'; this.r.domElement.setAttribute('aria-hidden', 'true'); this.over.className = 'tags3'; host.append(this.r.domElement, this.over)
@@ -26,16 +26,23 @@ export class Engine {
     floor.visible = !['satellite', 'fission', 'bohr'].includes(def.id)
     this.scene.add(sun, new THREE.HemisphereLight('#fff', '#999', 0.5), floor, this.kit.root)
     this.look = new THREE.Vector3(...def.camera.look); this.dir = new THREE.Vector3(...def.camera.pos).sub(this.look); this.dist = this.dir.length(); this.dir.normalize()
-    this.ctl = new OrbitControls(this.cam, this.r.domElement); this.ctl.target.copy(this.look); this.ctl.enableDamping = true; this.ctl.enablePan = false; this.ctl.maxPolarAngle = 1.72; this.ctl.enabled = interactive
+    this.ctl = new OrbitControls(this.cam, this.r.domElement); this.ctl.target.copy(this.look); this.ctl.enableDamping = true; this.ctl.enablePan = false; this.ctl.maxPolarAngle = 1.72; if (inline) { this.ctl.enableZoom = false; this.r.domElement.style.touchAction = 'pan-y' } // داخل الدرس: لا نحبس تمرير الصفحة
     this.ctl.addEventListener('change', () => (this.dirty = true)); this.ctl.addEventListener('start', () => (this.touched = true))
-    if (!interactive) this.r.domElement.style.touchAction = 'auto'
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(host); this.size()
-    const loop = () => {
-      this.raf = requestAnimationFrame(loop)
-      if (this.ctl.enabled) this.ctl.update()
-      if (this.dirty) { this.dirty = false; this.r.render(this.scene, this.cam); this.place() }
+    // هاتف ضعيف: إذا بقي الإطار أبطأ من 30 مللي ثانية نخفض الدقة ثم نلغي الظلال
+    let last = 0, sum = 0, n = 0
+    const loop = (now: number) => {
+      this.raf = requestAnimationFrame(loop); this.ctl.update()
+      if (!this.dirty) { last = 0; return }
+      if (last && now - last < 400) { sum += now - last; if (++n === 24) { if (sum / n > 30) this.lighter(); sum = n = 0 } }
+      last = now; this.dirty = false; this.r.render(this.scene, this.cam); this.place()
     }
-    loop()
+    this.raf = requestAnimationFrame(loop)
+  }
+  private lighter() {
+    const q = this.r.getPixelRatio()
+    if (q > 1) this.r.setPixelRatio(Math.max(1, q - 0.5)); else if (this.r.shadowMap.enabled) { this.r.shadowMap.enabled = false; this.scene.traverse((o) => { const m = (o as THREE.Mesh).material; ([] as THREE.Material[]).concat(m ?? []).forEach((x) => (x.needsUpdate = true)) }) } else if (q > 0.7) this.r.setPixelRatio(0.7)
+    this.dirty = true
   }
   build(b: Build) { this.upd = b(this.kit); this.kit.tags.forEach((t) => this.over.append(t.el)) }
   set(p: P, t: number, L: Layers) { this.upd?.(p, t, L); this.over.style.display = L.tags === false ? 'none' : ''; this.dirty = true }

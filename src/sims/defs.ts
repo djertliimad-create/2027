@@ -1,5 +1,5 @@
 import * as f from '../physics'
-import { fmt, short } from '../lib/format'
+import { fmt, nz, short } from '../lib/format'
 import type { P, SimDef } from './types'
 
 const vec = (label = 'أشعة القوى') => ({ key: 'vec', label, def: true })
@@ -45,7 +45,7 @@ const kinetics: SimDef = {
     { do: 'فعّل الوسيط وقارن التقدم الأعظمي.', see: 'المنحنى أسرع، لكن xmax لم يتغير: الوسيط لا يغير الحالة النهائية.' },
     { do: 'اضبط c₁ = 0,1 و c₂ = 0,2 mol/L.', see: 'المزيج ستوكيومتري: يختفي المتفاعلان معا.' },
   ],
-  camera: { pos: [0, 3.4, 8.2], look: [0, 1.5, 0] },
+  camera: { pos: [0, 3.5, 9], look: [0, 1.5, 0] },
 }
 
 /* ---------- الوحدة 2 ---------- */
@@ -484,8 +484,8 @@ const ester: SimDef = {
   id: 'ester', unit: 6, title: 'الأسترة والتوازن', fr: 'Estérification',
   blurb: 'أعمدة بارتفاع كميات المادة، وفوق كل واحد نموذج جزيئه. الحرارة والوسيط يغيران السرعة، لا التوازن. ثوابت السرعة توضيحية.',
   params: [
-    { key: 'na', label: 'حمض الإيثانويك', sym: 'nₐ', unit: 'mol', min: 0.2, max: 3, step: 0.1, def: 1 },
-    { key: 'nb', label: 'الكحول', sym: 'n_b', unit: 'mol', min: 0.2, max: 3, step: 0.1, def: 1 },
+    { key: 'na', label: 'حمض الإيثانويك', sym: 'nA', unit: 'mol', min: 0.2, max: 3, step: 0.1, def: 1 },
+    { key: 'nb', label: 'الكحول', sym: 'nB', unit: 'mol', min: 0.2, max: 3, step: 0.1, def: 1 },
     { key: 'al', label: 'صنف الكحول', min: 0, max: 2, step: 1, def: 0, options: f.ALCOHOLS.map((a) => a.name) },
     { key: 'T', label: 'درجة الحرارة', sym: 'θ', unit: '°C', min: 20, max: 100, step: 5, def: 80 },
     { key: 'cat', label: 'حمض الكبريت', sym: 'H⁺', min: 0, max: 1, step: 1, def: 1, options: ['بدون', 'مع'] },
@@ -506,7 +506,7 @@ const ester: SimDef = {
   charts: (p) => {
     const s = est(p), x = (t: number) => f.sample(s.tab, s.T, t)
     return [
-      { id: 'n', title: 'كميات المادة', x: { sym: 't', unit: 'h', max: 10 }, y: { sym: 'n', unit: 'mol', min: 0 }, series: [{ name: 'الأستر', sym: 'x', color: 2, f: x }, { name: 'الحمض المتبقي', sym: 'nₐ − x', color: 1, f: (t) => p.na - x(t) }], marks: [{ y: s.xf, label: 'xf' }] },
+      { id: 'n', title: 'كميات المادة', x: { sym: 't', unit: 'h', max: 10 }, y: { sym: 'n', unit: 'mol', min: 0 }, series: [{ name: 'الأستر', sym: 'x', color: 2, f: x }, { name: 'الحمض المتبقي', sym: 'nA − x', color: 1, f: (t) => p.na - x(t) }], marks: [{ y: s.xf, label: 'xf' }] },
       { id: 'r', title: 'المردود', x: { sym: 't', unit: 'h', max: 10 }, y: { sym: 'r', unit: '%', min: 0, max: 100 }, series: [{ name: 'المردود', sym: 'r', color: 3, f: (t) => (100 * x(t)) / s.xmax }] },
     ]
   },
@@ -539,9 +539,9 @@ const spring: SimDef = {
   readouts: (p, t) => {
     const s = spr(p, t)
     return [
-      { label: 'الموضع', sym: 'x', value: fmt(s.x * 100), unit: 'cm', hot: true },
+      { label: 'الموضع', sym: 'x', value: fmt(nz(s.x * 100, p.X)), unit: 'cm', hot: true },
       { label: 'الدور الذاتي', sym: 'T₀', value: fmt(s.T0), unit: 's' },
-      { label: 'السرعة', sym: 'v', value: fmt(s.v), unit: 'm/s' },
+      { label: 'السرعة', sym: 'v', value: fmt(nz(s.v, 1)), unit: 'm/s' },
       { label: 'الطاقة الكلية', sym: 'E', value: fmt((s.Ec + s.Ep) * 1e3), unit: 'mJ' },
       { label: 'النظام', sym: '', value: p.h === 0 ? 'دوري' : p.h < s.crit ? 'شبه دوري' : 'لا دوري' },
     ]
@@ -624,8 +624,8 @@ const rlc: SimDef = {
   readouts: (p, t) => {
     const s = osc(p, t)
     return [
-      { label: 'توتر المكثفة', sym: 'uC', value: fmt(s.uC), unit: 'V', hot: true },
-      { label: 'شدة التيار', sym: 'i', value: fmt(s.i * 1e3), unit: 'mA' },
+      { label: 'توتر المكثفة', sym: 'uC', value: fmt(nz(s.uC, p.E)), unit: 'V', hot: true },
+      { label: 'شدة التيار', sym: 'i', value: fmt(nz(s.i * 1e3, 1)), unit: 'mA' },
       { label: 'الدور الذاتي', sym: 'T₀', value: fmt(s.T0 * 1e3), unit: 'ms' },
       { label: 'الطاقة الكلية', sym: 'E', value: fmt((s.WC + s.WL) * 1e3), unit: 'mJ' },
       { label: 'المقاومة الحرجة', sym: 'Rc', value: fmt(s.Rc), unit: 'Ω' },

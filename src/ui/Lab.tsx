@@ -8,7 +8,7 @@ import { Icon, Sym } from './bits'
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** حالة المخبر: المقادير، الطبقات، الزمن. المشهد يُرسم في كل إطار والواجهة 15 مرة في الثانية. */
-export function useSim(def: SimDef, start?: P) {
+export function useSim(def: SimDef, start?: P, inline = false) {
   const [p, setP] = useState<P>(() => ({ ...defaults(def), ...start })), [L, setL] = useState(() => Object.fromEntries(def.layers.map((l) => [l.key, l.def])))
   const [t, setT] = useState(0), [playing, setPlaying] = useState(() => !!def.timeline && !still()), [speed, setSpeed] = useState(1), [status, setStatus] = useState<'load' | 'ok' | 'fail'>('load')
   const host = useRef<HTMLDivElement>(null), eng = useRef<Engine>(null), now = useRef({ p, L, t: 0 }), seen = useRef(true)
@@ -21,16 +21,16 @@ export function useSim(def: SimDef, start?: P) {
     let dead = false
     import('../three/engine').then(async ({ Engine, loadScene }) => {
       const b = await loadScene(def.id); if (dead) return
-      const e = new Engine(host.current!, def); eng.current = e; e.build(b); draw(); setStatus('ok')
+      const e = new Engine(host.current!, def, inline); eng.current = e; e.build(b); draw(); setStatus('ok')
     }).catch((e) => { console.error(e); if (!dead) setStatus('fail') })
     const io = new IntersectionObserver(([x]) => (seen.current = x.isIntersecting)); io.observe(host.current!)
     return () => { dead = true; io.disconnect(); eng.current?.dispose(); eng.current = null }
-  }, [def, draw])
+  }, [def, draw, inline])
   useEffect(() => {
     if (!playing || !def.timeline || status !== 'ok') return
     let id = 0, last = performance.now(), ui = 0; const tl = def.timeline
     const f = (n: number) => {
-      const dt = Math.min(0.1, (n - last) / 1000); last = n
+      const dt = Math.max(0, Math.min(0.1, (n - last) / 1000)); last = n
       if (seen.current && !document.hidden) {
         const M = tl.max(now.current.p); let v = now.current.t + (dt / tl.seconds) * M * speed, end = false
         if (v >= M) { if (tl.loop) v %= M; else { v = M; end = true } }
@@ -87,6 +87,6 @@ export function Charts({ s }: { s: Sim }) {
 }
 /** نسخة مدمجة داخل الدرس والصفحة الرئيسية */
 export function MiniLab({ def, start, fields = 2, reads = 3 }: { def: SimDef; start?: P; fields?: number; reads?: number }) {
-  const s = useSim(def, start), ps = useMemo(() => def.params.filter((x) => !x.options).slice(0, fields), [def, fields])
+  const s = useSim(def, start, true), ps = useMemo(() => def.params.filter((x) => !x.options).slice(0, fields), [def, fields])
   return <div className="mini"><Stage s={s} /><Toolbar s={s} /><div className="minirow">{(ps.length ? ps : def.params.slice(0, 1)).map((d) => <Field key={d.key} d={d} v={s.p[d.key]} set={(v) => s.change({ [d.key]: v })} />)}</div><Readouts s={s} n={reads} /></div>
 }

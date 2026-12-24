@@ -1,3 +1,4 @@
+import { bidi } from '../lib/bidi'
 import { Fragment, type ReactNode } from 'react'
 import type { Block } from '../lib/content'
 import { symParts } from '../lib/sym'
@@ -16,9 +17,9 @@ const PATHS: Record<string, ReactNode> = {
 export const Icon = ({ n, s = 20 }: { n: string; s?: number }) => <svg className="ic" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{PATHS[n]}</svg>
 export const Sym = ({ s }: { s: string }) => <bdi className="sym" dir="ltr">{symParts(s).map((x, i) => (x.sub ? <sub key={i}>{x.t}</sub> : <Fragment key={i}>{x.t}</Fragment>))}</bdi>
 /** نص عادي فيه رموز ذات أدلة سفلية */
-export const Txt = ({ s }: { s: string }) => <>{symParts(s).map((x, i) => (x.sub ? <sub key={i}>{x.t}</sub> : <Fragment key={i}>{x.t}</Fragment>))}</>
+export const Txt = ({ s }: { s: string }) => <>{symParts(bidi(s)).map((x, i) => (x.sub ? <sub key={i}>{x.t}</sub> : <Fragment key={i}>{x.t}</Fragment>))}</>
 export const M = ({ t, d }: { t: string; d?: boolean }) => (d ? <div className="math" dir="ltr" dangerouslySetInnerHTML={{ __html: tex(t, true) }} /> : <span className="mi" dir="ltr" dangerouslySetInnerHTML={{ __html: tex(t) }} />)
-export const Rich = ({ s }: { s: string }) => <>{s.split(/(\$[^$]+\$|\*\*[^*]+\*\*)/).map((x, i) => (x.startsWith('$') ? <M key={i} t={x.slice(1, -1)} /> : x.startsWith('**') ? <strong key={i}><Rich s={x.slice(2, -2)} /></strong> : <Fragment key={i}>{x}</Fragment>))}</>
+export const Rich = ({ s }: { s: string }) => <>{s.split(/(\$[^$]+\$|\*\*[^*]+\*\*)/).map((x, i) => (x.startsWith('$') ? <M key={i} t={x.slice(1, -1)} /> : x.startsWith('**') ? <strong key={i}><Rich s={x.slice(2, -2)} /></strong> : <Fragment key={i}>{bidi(x, true)}</Fragment>))}</>
 export const slug = (i: number) => `h-${i}`
 export function Blocks({ bs, anchors }: { bs: Block[]; anchors?: boolean }) {
   return <>{bs.map((b, i) => {
