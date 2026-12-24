@@ -43,7 +43,7 @@ const build: Build = (k) => {
     const s = orbit(o.b.M, o.a, p.e, t * 3600), q = pt(t * 3600), a = pt(t * 3600 + s.T * 1e-4), d = Math.hypot(a[0] - q[0], a[2] - q[2]), vs = Math.min(1.5, 0.95 * (s.v / Math.sqrt((6.674e-11 * o.b.M) / o.a)))
     sat.position.set(...q); sat.rotation.y = Math.atan2(-q[2], q[0]); v.set(...q, ((a[0] - q[0]) / d) * vs, 0, ((a[2] - q[2]) / d) * vs, L.vec)
     const r = Math.hypot(q[0], q[2]), gap = r - R, fl = Math.min(gap * 0.8, 0.9 * (o.a * S / r) ** 2); F.set(...q, (-q[0] / r) * fl, 0, (-q[2] / r) * fl, L.vec)
-    tag.text(`v = ${fmt(s.v / 1e3)} km/s`).at(q[0], 0.52, q[2])
+    tag.text(`v = ${fmt(s.v / 1e3)} km/s`).at(q[0], 0.3, q[2])
     const lon = (3 * Math.PI) / 180 + rot, lat = (28 * Math.PI) / 180, z = -Math.cos(lat) * Math.sin(lon); dz.at(R * 1.08 * Math.cos(lat) * Math.cos(lon), 1 + R * 1.08 * Math.sin(lat), R * 1.08 * z).show(p.pl === 0 && z > -0.25 && !(gap < 2.4 && Math.cos(lon - Math.atan2(-q[2], q[0])) > 0.8))
   }
 }
