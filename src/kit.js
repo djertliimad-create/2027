@@ -272,7 +272,8 @@ export function stripe(x0, x1, r, c = 'red', w = .14) { const b = new T.Mesh(new
 export const open = (k, ...o) => o.forEach(q => q.setCut(0, PI / 2 * k)), openH = (k, ...o) => o.forEach(q => q.setCut(PI / 2 - PI / 2 * k, PI / 2 + PI / 2 * k));
 export const fade = (o, k) => { o.visible = k > .01; o.traverse(q => { if (q.material && q.material.isMeshBasicMaterial) q.material.opacity = k; }); };
 export const glow = t => .5 + .5 * Math.sin(t * 5);
-export const onTop = o => { o.traverse(q => { if (q.material) { q.material.depthTest = false; q.renderOrder = 9; } }); return o; };
+// matcap and line materials are shared between parts: copy them first (arrows own theirs)
+export const onTop = o => { o.traverse(q => { if (q.material) { if (!q.material.isMeshBasicMaterial) q.material = q.material.clone(); q.material.depthTest = false; q.renderOrder = 9; } }); return o; };
 
 // ---------- parts for resistance of materials ----------
 /** Deformable solid: every vertex goes through fn(x, y, z) -> [x, y, z]; col(x, y, z) -> [r, g, b] tints it. */
