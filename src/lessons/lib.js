@@ -1,5 +1,5 @@
 // Pieces shared by several lesson files: pneumatic parts, 2D symbols, small helpers.
-import { T, V, PI, TAU, H, clamp, lerp, ease, rev, tube, shaft, box, ball, plate, sect, mat, spring, stripe, lathe2, rotArrow, openH, onTop, circlePath, INK, ORANGE } from '../kit.js';
+import { T, V, PI, TAU, H, clamp, lerp, ease, rev, tube, shaft, box, ball, plate, sect, mat, spring, stripe, lathe2, rotArrow, openH, onTop, circlePath, INK, ORANGE, gear, gearOutline, beltPath, boreKey } from '../kit.js';
 
 // ---------- shared pieces ----------
 /** Pneumatic cylinder along X, half cut. ports = x positions, up = +1 (on top) or -1 (below). */
@@ -73,3 +73,30 @@ export const chipsOf = (P, n = 12, m = 'brass', r = .11) => Array.from({ length:
 /** chips flying away from point p (vector) with main direction d */
 export const flyChips = (chips, t, on, p, d, sp = 1) => chips.forEach((c, i) => { const [o, a, b] = c.userData, q = (t * .95 + o) % 1; c.visible = on; if (!on) return; c.position.set(p.x + d.x * q * (1 + .4 * a) + .5 * b * q * sp, p.y + d.y * q * (1 + .3 * b) - q * q * 2.4, p.z + d.z * q * (1 + .4 * b) + .5 * a * q * sp); c.rotation.set(q * 9 + i, q * 7, i); });
 export const wave = (t, w = 4, a = .12) => a * Math.sin(t * w); // small breathing motion of arrows
+
+/** rotation of wheel 2 that meshes with wheel 1 (rotation a1), centre 2 seen from centre 1 in direction f */
+export const meshA = (a1, f, z1, z2) => f + PI + PI / z2 - (a1 - f) * z1 / z2;
+/** gear around X; its first tooth points to +Y (angles counted from +Y towards +Z) */
+export const gx = (z, m, b, mt, o) => { const g = gear(z, m, b, mt, o); g.rotation.set(0, PI / 2, PI / 2); const q = grp(g); q.r = z * m / 2; return q; };
+/** helical gear, axis Z, helix angle beta (sign = hand) */
+export function helical(z, m, b, mt, beta, { bore = .3, ns = 6 } = {}) {
+  const P = gearOutline(z, m), N = P.length, tw = b * Math.tan(beta) / (z * m / 2), pos = [], pt = (i, j) => { const f = tw * (j / ns - .5), [x, y] = P[i % N]; return [x * Math.cos(f) - y * Math.sin(f), x * Math.sin(f) + y * Math.cos(f), b * (j / ns - .5)]; };
+  for (let i = 0; i < N; i++) for (let j = 0; j < ns; j++) { const A = pt(i, j), B = pt(i + 1, j), C = pt(i + 1, j + 1), D = pt(i, j + 1); pos.push(...A, ...B, ...C, ...A, ...C, ...D); }
+  const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.computeVertexNormals(); const g = new T.Group(), M = mat(mt); g.add(new T.Mesh(G, M));
+  const e = new T.LineSegments(new T.EdgesGeometry(G, 28), new T.LineBasicMaterial({ color: 0x141b26 })); g.add(e); const s = poly(P); s.holes.push(boreKey(bore)); const cg = new T.ShapeGeometry(s); [1, -1].forEach(d => { const c = new T.Mesh(cg, M); c.position.z = d * b / 2; c.rotation.z = d * tw / 2; g.add(c); }); g.r = z * m / 2; return g;
+}
+/** centre distance close to a for which the belt or chain holds a whole number of pitches */
+export function fitA(r1, r2, a, p) { const n = Math.round(beltPath(r1, r2, a).tot / p); let lo = a - p, hi = a + p; for (let i = 0; i < 50; i++) { const q = (lo + hi) / 2; if (beltPath(r1, r2, q).tot < n * p) lo = q; else hi = q; } return { a: (lo + hi) / 2, n }; }
+/** rotations of the two wheels (gap at angle 0) when the belt has moved by d */
+export function beltRot(r1, r2, a, d) { const b = Math.asin((r2 - r1) / a); return [PI / 2 + b + d / r1, -PI / 2 - b + (d - r1 * (PI - 2 * b) - a * Math.cos(b)) / r2]; }
+/** running integral of a speed law (table grows with t, always the same result for the same t) */
+export const integ = (f, h = 1 / 120) => { const A = [0]; return t => { t = Math.max(0, t); const n = Math.floor(t / h) + 2; while (A.length < n + 1) { const i = A.length; A.push(A[i - 1] + h * (f((i - 1) * h) + f(i * h)) / 2); } const i = Math.floor(t / h), k = t / h - i; return A[i] * (1 - k) + A[i + 1] * k; }; };
+/** round dial with a needle, v = 0..1 */
+export const gauge = (c, U, x, y, r, v, lab, k = 1, col = '#e0413c', val = '') => { if (k < .02) return; c.save(); c.translate(x, y); c.scale(k, k); c.shadowColor = 'rgba(20,30,50,.3)'; c.shadowBlur = 16; c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.shadowColor = 'transparent'; const a0 = PI * .8, a1 = PI * 2.2; c.lineWidth = r * .15; c.lineCap = 'round'; c.strokeStyle = '#e3e6ea'; c.beginPath(); c.arc(0, 0, r * .78, a0, a1); c.stroke(); c.strokeStyle = col; c.beginPath(); c.arc(0, 0, r * .78, a0, lerp(a0, a1, Math.max(.001, clamp(v)))); c.stroke(); const f = lerp(a0, a1, clamp(v)); c.strokeStyle = INK; c.lineWidth = r * .07; c.beginPath(); c.moveTo(0, 0); c.lineTo(r * .6 * Math.cos(f), r * .6 * Math.sin(f)); c.stroke(); c.fillStyle = INK; c.beginPath(); c.arc(0, 0, r * .1, 0, 7); c.fill(); cap(c, U, lab, 0, r * .62, r * .24); if (val) { c.font = `900 ${r * .27}px ${U.F}`; c.direction = 'ltr'; c.fillText(val, 0, r * .36); } c.restore(); };
+/** pie slice of a ring */
+export const sector = (r0, r1, a0, a1) => { const s = new T.Shape(); s.absarc(0, 0, r1, a0, a1, false); s.absarc(0, 0, r0, a1, a0, true); s.closePath(); return s; };
+/** put an object in the frame (u along its X, v along its Y) at p */
+export const frame3 = (o, p, u, v) => { const w = u.clone().cross(v), M = new T.Matrix4().makeBasis(u, v, w); o.position.copy(p); o.quaternion.setFromRotationMatrix(M); };
+/** bar chart column growing upwards; h in px */
+export const col2 = (c, U, x, y, w, h, colr, lab, val = '') => { c.fillStyle = colr; U.rr(c, x, y - Math.max(2, h), w, Math.max(2, h), Math.min(12, h / 2 + 1)); c.fill(); c.fillStyle = INK; cap(c, U, lab, x + w / 2, y + 32, 24); if (val) cap(c, U, val, x + w / 2, y - h - 12, 26, 'center', 800); };
+export const motor = (L = 2.4, r = 1.05, m = 'teal') => { const g = new T.Group(); g.add(rev([[-L, 0], [-L, r * .85], [-L + .2, r], [0, r], [0, 0]], m)); for (let i = 0; i < 12; i++) { const o = new T.Group(); o.add(at(box(L * .7, .16, .07, m), -L * .5, r + .05)); o.rotation.x = i * TAU / 12; g.add(o); } g.add(at(box(L * .6, .3, r * 1.5, 'dark'), -L * .5, -r - .12)); return g; };

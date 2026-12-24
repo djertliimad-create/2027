@@ -50,7 +50,7 @@ export class Player {
   frame(t, seq = false) {
     const g = this.g, e = this.tl.intro, sh = !seq || this.n++ % 3 === 0;
     if (t < e - 1.15) { this.title(t); return; }
-    const TT = this.scene(t, undefined, sh); this.back(g, t); g.drawImage(this.gl, 0, 0, SW, HH); this.drawLabels(TT); if (this.draw2d) { g.save(); this.draw2d(g, TT, { fml, rr, wrap, tick, F, FM, u: this.u, SW, W, H: HH, PW }); g.restore(); }
+    const TT = this.scene(t, undefined, sh); this.back(g, t); g.drawImage(this.gl, 0, 0, SW, HH); this.drawLabels(TT); if (this.draw2d) { g.save(); this.draw2d(g, TT, { px: v => { const p = v.clone().project(this.cam); return [(p.x + 1) / 2 * SW, (1 - p.y) / 2 * HH]; }, fml, rr, wrap, tick, F, FM, u: this.u, SW, W, H: HH, PW }); g.restore(); }
     this.subtitle(t); this.quiz(t); this.panel(TT); if (t < e + .1) this.title(t);
   }
   level(t) { const E = this.tl.env; if (!E) return 0; const f = t * 30, i = Math.floor(f); return lerp(E[i] || 0, E[i + 1] || 0, f - i) / 100; }
