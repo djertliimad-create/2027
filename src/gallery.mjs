@@ -1,10 +1,11 @@
 // node gallery.mjs -> fills the lesson list of ../videos/index.html, writes the poster pictures and the table of ../README.md
-import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { LESSONS } from './lessons/index.js'; import { UNITS } from './units.js';
-const V = '../videos/', mmss = s => (s = Math.round(s), `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); fs.mkdirSync(V + 'posters', { recursive: true });
-const rows = LESSONS.map(l => {
-  const n = String(l.id).padStart(2, '0') + '-' + l.slug, d = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', V + n + '.mp4']), tl = JSON.parse(fs.readFileSync(`build/audio/${l.id}.json`)), k = Math.min(l.poster ?? 3, tl.steps.length), at = tl.steps[k - 1][1] - .8;
-  const pic = (s, vf, out) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(s), '-i', V + n + '.mp4', '-frames:v', '1', '-update', '1', '-vf', vf, '-q:v', '4', `${V}posters/${n}${out}.jpg`]);
-  pic(at, 'crop=1300:960:0:0,scale=520:384:flags=lanczos', ''); pic(1.8, 'scale=960:540:flags=lanczos', '-title'); return [l.id, l.unit, n, l.title, l.fr, mmss(d), l.steps.map(s => s.p)];
-});
+import fs from 'node:fs'; import { execFile } from 'node:child_process'; import { promisify } from 'node:util'; import { LESSONS } from './lessons/index.js'; import { UNITS } from './units.js';
+const run = promisify(execFile), V = '../videos/', mmss = s => (s = Math.round(s), `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); fs.mkdirSync(V + 'posters', { recursive: true });
+const rows = [], one = async (l, i) => {
+  const n = String(l.id).padStart(2, '0') + '-' + l.slug, d = +(await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', V + n + '.mp4'])).stdout, tl = JSON.parse(fs.readFileSync(`build/audio/${l.id}.json`)), k = Math.min(l.poster ?? 3, tl.steps.length), at = tl.steps[k - 1][1] - .8;
+  const pic = (s, vf, out) => run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(s), '-i', V + n + '.mp4', '-frames:v', '1', '-update', '1', '-vf', vf, '-q:v', '4', `${V}posters/${n}${out}.jpg`]);
+  await pic(at, 'crop=1300:960:0:0,scale=520:384:flags=lanczos', ''); await pic(tl.hook[1] - .4, 'scale=960:540:flags=lanczos', '-title'); rows[i] = [l.id, l.unit, n, l.title, l.fr, mmss(d), l.steps.map(s => s.p)];
+};
+let k = 0; await Promise.all([1, 2, 3].map(async () => { while (k < LESSONS.length) { const i = k++; await one(LESSONS[i], i); } }));
 const h = fs.readFileSync(V + 'index.html', 'utf8'); fs.writeFileSync(V + 'index.html', h.replace(/\d+ درسا بالفيديو/, rows.length + ' درسا بالفيديو').replace(/\d+ short 3D/, rows.length + ' short 3D').replace(/(const LESSONS = \[\n)[\s\S]*?(\n\];)/, (_, a, b) => a + rows.map(r => JSON.stringify(r)).join(',\n') + b));
 const R = '../README.md', md = fs.readFileSync(R, 'utf8'), t = UNITS.map((u, i) => `### ${u.name}\n\n| الرقم | الدرس | Titre | المدة |\n|---|---|---|---|\n` + rows.filter(r => r[1] === i).map(r => `| ${r[0]} | [${r[3]}](videos/${r[2]}.mp4) | ${r[4]} | ${r[5]} |`).join('\n')).join('\n\n'); fs.writeFileSync(R, md.replace(/^\d+ فيديو/m, rows.length + ' فيديو').replace(/(<!-- list -->\n)[\s\S]*?(<!-- end -->)/, (_, a, b) => a + t + '\n' + b)); console.log(rows.length, 'lessons');
