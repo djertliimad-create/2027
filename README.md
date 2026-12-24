@@ -27,6 +27,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm test         # physics, content and simulation checks
 npm run build    # static site in dist/
+npm run build:single   # the whole app in one file, dist/majal.html, opens offline with a double click
 ```
 
 ## Put it online
