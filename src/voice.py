@@ -6,9 +6,9 @@ import numpy as np
 try: from piper_tts import PiperVoice, SynthesisConfig
 except ImportError: from piper import PiperVoice, SynthesisConfig
 here = os.path.dirname(os.path.abspath(__file__)); out = here + '/build/audio'; voice = PiperVoice.load(sys.argv[1]); SR = voice.config.sample_rate
-only = set(map(int, sys.argv[2:])); LET = {'m': 'إِمْ', 'BC': 'بِي سِي', 'KB': 'كَا بِي', 'X': 'إِكْسْ', 'O': 'أُو', 'C': 'سِي', 'A': 'أَ', 'B': 'بِي', 'S': 'إِسْ', 'Z': 'زِيدْ', 'NF': 'إِنْ إِفْ', 'F': 'إِفْ', 'd': 'دِي'}
+only = set(map(int, sys.argv[2:])); LET = {'m': 'إِمْ', 'BC': 'بِي سِي', 'KB': 'كَا بِي', 'X': 'إِكْسْ', 'O': 'أُو', 'C': 'سِي', 'A': 'أَ', 'B': 'بِي', 'S': 'إِسْ', 'Z': 'زِيدْ', 'NF': 'إِنْ إِفْ', 'F': 'إِفْ', 'd': 'دِي', 'I': 'إِي', 'L': 'إِلْ', 'h': 'آشْ'}
 def spoken(s):
-    import re; return re.sub(r'\b(?:[A-Z]{1,2}|[md])\b', lambda m: LET.get(m.group(), m.group()), s)
+    import re; return re.sub(r'\b(?:[A-Z]{1,2}|[mdh])\b', lambda m: LET.get(m.group(), m.group()), s)
 def say(text):
     b = io.BytesIO()
     with wave.open(b, 'wb') as w: voice.synthesize_wav(spoken(text), w, syn_config=SynthesisConfig(length_scale=1.10, noise_scale=.55, noise_w_scale=.7))
