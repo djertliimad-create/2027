@@ -1,6 +1,6 @@
 @unit 1
 1-1 | زمن نصف التفاعل | x(t_{1/2})=\dfrac{x_{max}}2 | بـ $\mathrm s$، ونعوض $x_f$ إذا كان التفاعل غير تام
-half-read | قراءة زمن نصف التفاعل من منحنى مقدار ما | y(t_{1/2})=\dfrac{y_0+y_f}2 | $y$ أي مقدار: $n$ ، $m$ ، $[X]$ ، $V_E$ ، $\sigma$ ، $G$
+half-read | قراءة زمن نصف التفاعل من منحنى مقدار ما | y(t_{1/2})=\dfrac{y_0+y_f}2 | $y$ أي مقدار: $n$، $m$، $[X]$، $V_E$، $\sigma$، $G$
 v-mean | السرعة المتوسطة للتفاعل | v_m=\dfrac{\Delta x}{\Delta t} | $\mathrm{mol/s}$، ميل القاطع
 v-inst | سرعة التفاعل | v=\dfrac{dx}{dt} | $\mathrm{mol/s}$، ميل المماس
 1-0 | السرعة الحجمية للتفاعل | v_{vol}=\dfrac1V\dfrac{dx}{dt} | $\mathrm{mol\cdot L^{-1}\cdot s^{-1}}$
@@ -8,12 +8,12 @@ v-coef | العلاقة بين السرعات | v=\dfrac{v_A}\alpha=\dfrac{v_B}\
 stoich | المزيج الستوكيومتري | \dfrac{n_1}a=\dfrac{n_2}b | المتفاعلان يختفيان معا
 1-2 | كمية المادة في محلول | n=C\cdot V=\dfrac mM | $V$ باللتر
 n-gas | كمية مادة غاز من حجمه | n=\dfrac{V_g}{V_M} | $V_M=22,4\,\mathrm{L/mol}$ في الشروط النظامية
-1-4 | كمية مادة غاز من ضغطه | n=\dfrac{P\,V_g}{R\,T} | $\mathrm{Pa}$ ، $\mathrm{m^3}$ ، $\mathrm K$ ، $R=8,314\,\mathrm{SI}$
+1-4 | كمية مادة غاز من ضغطه | n=\dfrac{P\,V_g}{R\,T} | $\mathrm{Pa}$، $\mathrm{m^3}$، $\mathrm K$، $R=8,314\,\mathrm{SI}$
 commercial | تركيز محلول تجاري | C=\dfrac{10\,P\,d}M | $P$ درجة النقاوة، $d$ الكثافة
 purity | درجة النقاوة | P\%=\dfrac m{m_0}\times100 | $m$ النقي، $m_0$ الخام
 density | الكثافة | d=\dfrac\rho{1000}\ \text{(سائل)}\qquad d=\dfrac M{29}\ \text{(غاز)} | $\rho$ بـ $\mathrm{g/L}$
 dilution | التمديد | C_1V_1=C_2V_2 | معامل التمديد $F=\dfrac{C_1}{C_2}=\dfrac{V_2}{V_1}$
-conductance | الناقلية | G=K\,\sigma=\dfrac1R=\dfrac IU | $K=\dfrac SL$ ، $G$ بـ $\mathrm S$
+conductance | الناقلية | G=K\,\sigma=\dfrac1R=\dfrac IU | $K=\dfrac SL$، $G$ بـ $\mathrm S$
 1-3 | الناقلية النوعية | \sigma=\sum\lambda_i[X_i] | $[X_i]$ بـ $\mathrm{mol/m^3}$
 equiv-gen | التكافؤ، الحالة العامة | \dfrac{C_AV_A}\alpha=\dfrac{C_BV_B}\beta | $\alpha$ و $\beta$ معاملا تفاعل المعايرة
 v-mass | السرعة الحجمية من كتلة متفاعل | v_{vol}=-\dfrac1{V\,M}\dfrac{dm}{dt} | معامل المتفاعل 1، $V$ حجم المزيج
@@ -29,15 +29,15 @@ newton3 | القانون الثالث لنيوتن | \vec F_{A/B}=-\vec F_{B/A} 
 kin-v | السرعة، حركة متغيرة بانتظام | v=a\,t+v_0 | $a$ ثابت
 kin-x | الموضع، حركة متغيرة بانتظام | x=\tfrac12a\,t^2+v_0t+x_0 | $a$ ثابت
 kin-ind | المعادلة المستقلة عن الزمن | v^2-v_0^2=2\,a\,(x-x_0) | $a$ ثابت
-5-1 | الجذب العام | F=G\dfrac{m_A\,m_B}{d^2} | $G=6,67\times10^{-11}\,\mathrm{SI}$ ، للقمر $d=R_T+h$
+5-1 | الجذب العام | F=G\dfrac{m_A\,m_B}{d^2} | $G=6,67\times10^{-11}\,\mathrm{SI}$، للقمر $d=R_T+h$
 circ-a | التسارع الناظمي | a_N=\dfrac{v^2}r | نحو المركز
 circ-t | الدور في حركة دائرية منتظمة | T=\dfrac{2\pi r}v | ثانية
 sat-g | الجاذبية على ارتفاع $h$ | g=g_0\left(\dfrac{R_T}{R_T+h}\right)^2 | $G\,M_T=g_0\,R_T^2$
 5-2 | سرعة قمر اصطناعي | v=\sqrt{\dfrac{G\,M_T}r} | $r=R_T+h$
 sat-t | دور قمر اصطناعي | T=2\pi\sqrt{\dfrac{r^3}{G\,M_T}} | لا يتعلق بكتلة القمر
-5-3 | قانون كبلر الثالث | \dfrac{T^2}{r^3}=\dfrac{4\pi^2}{G\,M}=K | $\mathrm{s^2\cdot m^{-3}}$ ، $M$ كتلة الجسم المركزي
+5-3 | قانون كبلر الثالث | \dfrac{T^2}{r^3}=\dfrac{4\pi^2}{G\,M}=K | $\mathrm{s^2\cdot m^{-3}}$، $M$ كتلة الجسم المركزي
 free-z | السقوط الحر | z=\tfrac12g\,t^2+v_0t+z_0 | $(Oz)$ نحو الأسفل، $a=g$
-up-h | أعظم ارتفاع لقذف شاقولي | h_{max}=\dfrac{v_0^2}{2g} | $t_S=\dfrac{v_0}g$ ، دون احتكاك
+up-h | أعظم ارتفاع لقذف شاقولي | h_{max}=\dfrac{v_0^2}{2g} | $t_S=\dfrac{v_0}g$، دون احتكاك
 archi | دافعة أرخميدس | \Pi=\rho_f\,V_S\,g | ثقل المائع المزاح
 fall-ode | معادلة السقوط الحقيقي، $f=kv$ | \dfrac{dv}{dt}+\dfrac km\,v=g\left(1-\dfrac{\rho_f}{\rho_s}\right) | $k$ بـ $\mathrm{kg/s}$
 fall-a0 | التسارع الابتدائي في مائع | a_0=g\left(1-\dfrac{\rho_f}{\rho_s}\right) | عند $t=0$ يكون $f=0$
@@ -58,7 +58,7 @@ plane-h | التسارع على مستوي أفقي | a=\dfrac{F\cos\beta-f}m | 
 plane-up | التسارع في الصعود | a=-g\sin\alpha-\dfrac fm | المحور في جهة الحركة
 plane-tilt | رد فعل مائل | f=R\sin\theta,\quad R_n=R\cos\theta | $\theta$ زاوية $\vec R$ مع الناظم
 pulley | جسمان وبكرة | a=\dfrac{(m_2-m_1\sin\alpha)\,g}{m_1+m_2} | دون احتكاك، $T=m_2(g-a)$
-work | عمل قوة ثابتة | W(\vec F)=F\cdot AB\cdot\cos(\vec F,\overrightarrow{AB}) | $W(\vec P)=\pm m\,g\,h$ ، $W(\vec f)=-f\cdot AB$
+work | عمل قوة ثابتة | W(\vec F)=F\cdot AB\cdot\cos(\vec F,\overrightarrow{AB}) | $W(\vec P)=\pm m\,g\,h$، $W(\vec f)=-f\cdot AB$
 energy-m | الطاقة الميكانيكية | E_m=\tfrac12m\,v^2+m\,g\,h | $E_m=E_c+E_{pp}$
 @unit 2 extra
 5-8 | مستويات الهيدروجين | E_n=-\dfrac{13,6}{n^2} | $\mathrm{eV}$
@@ -67,6 +67,10 @@ energy-m | الطاقة الميكانيكية | E_m=\tfrac12m\,v^2+m\,g\,h | $E
 3-0 | شحنة المكثفة | q=C\,u_C | كولوم $\mathrm C$
 3-1 | التيار والمكثفة | i=\dfrac{dq}{dt}=C\dfrac{du_C}{dt} | أمبير
 c-series | مكثفتان على التسلسل | \dfrac1{C_{eq}}=\dfrac1{C_1}+\dfrac1{C_2} | على التفرع $C_{eq}=C_1+C_2$
+c-cst | شحن مكثفة بتيار ثابت | u_C=\dfrac IC\,t | الميل $\dfrac IC$، يستعمل لقياس $C$
+gen-r | مولد توتر حقيقي | u=E-r\,i | مثالي: $r=0$ و $u=E$
+scope | قراءة شاشة راسم الاهتزاز | u=n_y\times s_v\qquad t=n_x\times s_h | $s_v$ بـ $\mathrm{V/div}$ و $s_h$ بـ $\mathrm{s/div}$
+exp-tau | مقدار أسي عند $t=\tau$ | u(\tau)=u_\infty+0,37\,(u_0-u_\infty) | لكل منحنى أسي، حتى إذا لم يبدأ من الصفر أو لم ينته إليه
 rc-tau | ثابت الزمن لدارة RC | \tau=R\,C | 63% من الشحن، زمن الشحن العملي $5\tau$
 rc-ode | المعادلة التفاضلية لشحن RC | \dfrac{du_C}{dt}+\dfrac1{RC}\,u_C=\dfrac E{RC} | في التفريغ الطرف الثاني معدوم
 3-2 | التوتر أثناء شحن RC | u_C=E\left(1-e^{-t/\tau}\right) | $q=C\,u_C$
@@ -75,11 +79,15 @@ rc-i | التيار أثناء شحن RC | i=\dfrac ER\,e^{-t/\tau} | في ال�
 3-4 | طاقة المكثفة | E_C=\tfrac12C\,u_C^2 | جول
 ec-t | طاقة المكثفة بدلالة الزمن | E_C=E_{Cmax}\left(1-e^{-t/\tau}\right)^2 | في التفريغ $E_C=E_{C0}\,e^{-2t/\tau}$
 ec-half | زمن تناقص الطاقة إلى النصف | t_{1/2}=\dfrac\tau2\ln2 | تفريغ مكثفة أو فتح قاطعة RL
+e-half-up | زمن بلوغ نصف الطاقة العظمى | t_{1/2}=\tau\ln\left(\dfrac{\sqrt2}{\sqrt2-1}\right)=1,23\,\tau | شحن مكثفة أو غلق قاطعة RL
+l-emf | القوة المحركة التحريضية | e=-L\,\dfrac{di}{dt} | تعاكس تغير التيار (قانون لنز)
 3-5 | توتر الوشيعة | u_b=L\dfrac{di}{dt}+r\,i | صرفة: $r=0$
 rl-tau | ثابت الزمن لدارة RL | \tau=\dfrac L{R+r} | ثانية
 rl-ode | المعادلة التفاضلية لنشوء التيار | \dfrac{di}{dt}+\dfrac{R+r}L\,i=\dfrac EL | عند الفتح الطرف الثاني معدوم
 3-6 | نشوء التيار في RL | i=\dfrac E{R+r}\left(1-e^{-t/\tau}\right) | $I_0=\dfrac E{R+r}$
 rl-off | انقطاع التيار في RL | i=I_0\,e^{-t/\tau} | $u_b=-R\,I_0\,e^{-t/\tau}$
+rl-eth | الطاقة المتبددة بعد فتح القاطعة | E_{th}=E_{L0}\left(1-e^{-2t/\tau}\right) | حرارة بفعل جول في $R$ و $r$
+rl-open | التوتر لحظة فتح القاطعة | \lvert u\rvert=R\,I_0 | قد يفوق $E$ بكثير، لذلك نستعمل صماما
 rl-ub | توتر الوشيعة عند الغلق | u_b=(E-r\,I_0)\,e^{-t/\tau}+r\,I_0 | من $E$ إلى $r\,I_0$
 3-7 | طاقة الوشيعة | E_L=\tfrac12L\,i^2 | جول
 @unit 4
@@ -97,7 +105,7 @@ h-sigma | تركيز $\mathrm{H_3O^+}$ من الناقلية | [\mathrm{H_3O^+}]
 4-5 | التكافؤ حمض–أساس | C_aV_a=C_bV_{bE} | تفاعل 1:1
 @unit 5
 soddy | قانونا الانحفاظ (صودي) | A=A_1+A_2\qquad Z=Z_1+Z_2 | العدد الكتلي والعدد الشحني
-2-0 | قانون التناقص الإشعاعي | N=N_0\,e^{-\lambda t} | $\lambda$ بـ $\mathrm{s^{-1}}$ ، صالح لـ $A$ و $m$ و $n$
+2-0 | قانون التناقص الإشعاعي | N=N_0\,e^{-\lambda t} | $\lambda$ بـ $\mathrm{s^{-1}}$، صالح لـ $A$ و $m$ و $n$
 2-1 | زمن نصف العمر | t_{1/2}=\dfrac{\ln2}\lambda | $\tau=\dfrac1\lambda$
 nd | الأنوية المتفككة | N_d=N_0\left(1-e^{-\lambda t}\right) | 63% عند $\tau$
 2-2 | النشاط الإشعاعي | A=\lambda\,N=A_0\,e^{-\lambda t} | بيكرل $\mathrm{Bq}$
@@ -109,7 +117,7 @@ einstein | علاقة أينشتاين | E=m\,c^2 | $1\,\mathrm u\to931,5\,\math
 2-5 | طاقة الربط | E_l=\Delta m\cdot c^2 | الاستقرار: نقارن $\dfrac{E_l}A$
 2-6 | الطاقة المحررة بالكتل | E_{lib}=\left(\sum m_{\text{قبل}}-\sum m_{\text{بعد}}\right)c^2 | $\mathrm{MeV}$ أو $\mathrm J$
 elib-l | الطاقة المحررة بطاقات الربط | E_{lib}=\sum E_l(\text{بعد})-\sum E_l(\text{قبل}) | النواتج أكثر استقرارا
-reactor | مردود مفاعل نووي | \rho=\dfrac{E_e}{E'_{lib}}\times100 | $E'_{lib}=N\cdot E_{lib}$ ، $P=\dfrac E{\Delta t}$
+reactor | مردود مفاعل نووي | \rho=\dfrac{E_e}{E'_{lib}}\times100 | $E'_{lib}=N\cdot E_{lib}$، $P=\dfrac E{\Delta t}$
 @unit 6
 m-ester | الكتلة المولية لحمض كربوكسيلي أو أستر | M=14n+32 | $\mathrm{C_nH_{2n}O_2}$
 m-alcohol | الكتلة المولية لكحول | M=14n+18 | $\mathrm{C_nH_{2n+2}O}$

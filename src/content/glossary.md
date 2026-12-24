@@ -54,6 +54,16 @@
 صمام ثنائي | Diode | Diode | يمرر التيار في اتجاه واحد | 3
 عازل | Diélectrique | Dielectric | مادة بين لبوسي المكثفة | 3
 لبوس | Armature | Plate | إحدى صفيحتي المكثفة | 3
+تحريض ذاتي | Auto-induction | Self-induction | نشوء قوة محركة في الوشيعة عندما يتغير تيارها | 3
+قانون لنز | Loi de Lenz | Lenz's law | القوة المحركة التحريضية تعاكس السبب الذي أحدثها | 3
+مولد تيار | Générateur de courant | Current source | يعطي تيارا ثابتا مهما كان التوتر بين طرفيه | 3
+بادلة | Commutateur | Switch (two-way) | قاطعة بوضعين تنقل الدارة من فرع إلى آخر | 3
+فعل جول | Effet Joule | Joule heating | تحول الطاقة الكهربائية إلى حرارة في مقاومة | 3
+حساسية شاقولية | Sensibilité verticale | Vertical sensitivity | عدد الفولطات في كل تدريجة على الشاشة | 3
+سرعة المسح | Vitesse de balayage | Sweep rate | المدة الموافقة لكل تدريجة أفقية على الشاشة | 3
+اصطلاح الآخذة | Convention récepteur | Passive sign convention | سهم التوتر عكس سهم التيار | 3
+أمبيرمتر | Ampèremètre | Ammeter | يقيس شدة التيار ويربط على التسلسل | 3
+فولطمتر | Voltmètre | Voltmeter | يقيس التوتر ويربط على التفرع | 3
 حمض / أساس | Acide / Base | Acid / Base | مانح / آخذ لبروتون | 4
 ثابت الحموضة | Constante d'acidité | Acid dissociation constant | ثابت توازن الحمض مع الماء | 4
 معايرة | Titrage / Dosage | Titration | تحديد تركيز مجهول بتفاعل | 4

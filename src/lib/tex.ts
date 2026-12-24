@@ -2,7 +2,9 @@ import katex from 'katex'
 const macros = { '\\nuc': '{}^{#1}_{#2}\\mathrm{#3}' }
 const cache = new Map<string, string>()
 /** الفاصلة العشرية العربية/الفرنسية: 0,5 تُكتب 0{,}5 حتى لا يضيف KaTeX فراغا */
-export const prep = (s: string) => s.replace(/(\d),(?=\d)/g, '$1{,}')
+export const prep = (s: string) => keep(s.replace(/(\d),(?=\d)/g, '$1{,}'))
+/** لا ينكسر السطر قبل قوة العشرة ولا داخل قوسين */
+const keep = (s: string) => (s.includes('\\text') ? s : s.replace(/\\times\s*(?=10\^)/g, '\\times\\nobreak ').replace(/\((?:[^(){}]|\{,\})*\)/g, (g) => g.replace(/(\\times|\\cdot|[+-])(?!\\nobreak)(?=[\s\w\\])/g, '$1\\nobreak ')))
 export function tex(src: string, display = false, strict = false): string {
   const key = (display ? 'D' : 'I') + src
   let h = cache.get(key)

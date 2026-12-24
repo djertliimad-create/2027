@@ -11,13 +11,13 @@ The interface borrows from the Figma editor: a canvas, a layers panel, an inspec
 |---|---|
 | Lessons | 30 lessons in 6 units, with derivations, lab protocols, common mistakes and a quiz. 5 extra lessons are kept apart |
 | 3D labs | 17 scenes driven by the real equations: change a value and the scene, the readings and the chart follow |
-| Exercises | 118 exercises with a mark for every question: reworded bac questions and model tests (units 1 and 2) and original ones. Graphs are drawn on millimetre paper and read by counting divisions |
+| Exercises | 140 exercises with a mark for every question: reworded bac questions, model tests and teachers' series (units 1 to 3) and original ones. Graphs are drawn on millimetre paper and read by counting divisions |
 | Mock exam | 3 exercises scaled to 20 points, timed for the chosen stream |
 | Review | Formula flashcards with spaced repetition, formula sheet, Arabic/French/English glossary |
 
 Units, topics, notation and constants follow the course summary « ملخصات العلوم الفيزيائية » by Ben Filali Kamel (2022–2023), which covers all three streams.
 The text here is written for this app: the summary itself is not in this repository, and its author has not reviewed the app.
-The bac questions and model tests of units 1 and 2 come from the files of Bentabet Mokhtar, Fekrache Ilyes, Mahfoud Saber and the colleagues named with each exercise. Statements, solutions and graphs were rewritten and recomputed for this app; the authors have not reviewed them.
+The bac questions, model tests and series of units 1 to 3 come from the files of Bentabet Mokhtar, Fekrache Ilyes, Mahfoud Saber, Guezouri Abdelkader, Saidi Khaled, Meddour Seif Eddine and the colleagues named with each exercise. Statements, solutions and graphs were rewritten and recomputed for this app; the authors have not reviewed them.
 Topics outside the summary (hydrogen atom, electrolysis, oscillations) are tagged « خارج الملخص » and do not count towards progress, the mock exam or the daily cards.
 
 The stream (علوم تجريبية، رياضيات، تقني رياضي) decides which units, exercises and exam length are shown.
@@ -42,9 +42,9 @@ For GitHub Pages: open Settings > Pages, choose **GitHub Actions** as the source
 
 ## Edit the content
 
-- `src/content/u1.md` to `u7.md`: lessons, in the order of the summary. `exercises.md`, `x1.md` and `x2.md` (bac questions and model tests of units 1 and 2), `formulas.md`, `glossary.md`: the rest. Formulas are LaTeX between `$`.
+- `src/content/u1.md` to `u7.md`: lessons, in the order of the summary. `exercises.md`, `x1.md`, `x2.md` and `x3.md` (bac questions, model tests and series of units 1 to 3), `formulas.md`, `glossary.md`: the rest. Formulas are LaTeX between `$`.
 - `src/content/units.ts`: units, streams, exam durations and coefficients.
-- `src/figures/`: the drawings. `graph.tsx` draws graphs on millimetre paper, `g1.tsx` and `g2.tsx` hold their scales and data; every graph `id` with a projection also gives `id-s` for the solution.
+- `src/figures/`: the drawings. `graph.tsx` draws graphs on millimetre paper, `g1.tsx`, `g2.tsx` and `g3.tsx` hold their scales and data; every graph `id` with a projection also gives `id-s` for the solution.
 - `src/physics/index.ts`: the models. `src/sims/defs.ts`: each lab's parameters, readings and charts. `src/three/scenes/`: the 3D scenes.
 - `node scripts/thumbs.mjs` redraws the gallery images (needs Playwright and the dev server on port 5199).
 

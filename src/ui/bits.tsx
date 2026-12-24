@@ -20,7 +20,9 @@ export const Sym = ({ s }: { s: string }) => <bdi className="sym" dir="ltr">{sym
 /** نص عادي فيه رموز ذات أدلة سفلية */
 export const Txt = ({ s }: { s: string }) => <>{symParts(bidi(s)).map((x, i) => (x.sub ? <sub key={i}>{x.t}</sub> : <Fragment key={i}>{x.t}</Fragment>))}</>
 export const M = ({ t, d }: { t: string; d?: boolean }) => (d ? <div className="math" dir="ltr">{pieces(t).map((x, i) => <span key={i} className={/^\\(R|i|L)/.test(x) && i ? 'ar' : undefined} dangerouslySetInnerHTML={{ __html: tex(x, true) }} />)}</div> : <span className="mi" dir="ltr" dangerouslySetInnerHTML={{ __html: tex(t) }} />)
-export const Rich = ({ s }: { s: string }) => <>{s.split(/(\$[^$]+\$|\*\*[^*]+\*\*|^\{(?:#[0-9a-f]{6})?\})/).map((x, i) => (/^\{.*\}$/.test(x) ? <i key={i} className="sw" style={{ background: x.slice(1, -1) || 'transparent' }} /> : x.startsWith('$') ? <M key={i} t={x.slice(1, -1)} /> : x.startsWith('**') ? <strong key={i}><Rich s={x.slice(2, -2)} /></strong> : <Fragment key={i}>{bidi(x, true)}</Fragment>))}</>
+/** علامة الترقيم بعد صيغة تبقى معها في نفس السطر */
+const POINT = /^(\$[^$]+\$)([.،؛:؟!»)]+)$/
+export const Rich = ({ s }: { s: string }) => <>{s.split(/(\$[^$]+\$(?:[.،؛:؟!»)]+(?=\s|$))?|\*\*[^*]+\*\*|^\{(?:#[0-9a-f]{6})?\})/).map((x, i) => (POINT.test(x) ? <span key={i} className="nb"><M t={x.replace(POINT, '$1').slice(1, -1)} />{x.replace(POINT, '$2')}</span> : /^\{.*\}$/.test(x) ? <i key={i} className="sw" style={{ background: x.slice(1, -1) || 'transparent' }} /> : x.startsWith('$') ? <M key={i} t={x.slice(1, -1)} /> : x.startsWith('**') ? <strong key={i}><Rich s={x.slice(2, -2)} /></strong> : <Fragment key={i}>{bidi(x, true)}</Fragment>))}</>
 export const slug = (i: number) => `h-${i}`
 export function Blocks({ bs, anchors }: { bs: Block[]; anchors?: boolean }) {
   return <>{bs.map((b, i) => {
