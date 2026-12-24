@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { UNITS } from '../src/content/units'
-import { EXERCISES, FORMULAS, LESSONS, TERMS, core, forStream, type Block } from '../src/lib/content'
+import { EXERCISES, FORMULAS, LESSONS, PART, TERMS, core, forStream, strings, type Block } from '../src/lib/content'
 import { PHYS, PLANETS, NUCLIDES } from '../src/physics'
 import { SIMS } from '../src/sims/defs'
 
 /** يطابق التطبيق مع «ملخصات العلوم الفيزيائية» (بن فيلال كمال، 2022–2023): الترتيب والمحاور والأرقام المحلولة. */
 const near = (a: number, b: number, rel = 0.01) => expect(Math.abs(a - b), `${a} ≈ ${b}`).toBeLessThanOrEqual(Math.abs(b) * rel)
-const text = (bs: Block[]): string => bs.map((b) => ('items' in b ? b.items.join('\n') : 'head' in b ? [b.head, ...b.rows].flat().join('\n') : b.t === 'demo' ? b.s + '\n' + text(b.blocks) : b.s)).join('\n')
+const text = (bs: Block[]): string => strings(bs).map((x) => x.s).join('\n')
 const unitText = (n: number) => core(LESSONS).filter((l) => l.unit === n).map((l) => l.title + '\n' + text(l.blocks)).join('\n')
 
 describe('مطابقة الملخص', () => {
@@ -25,7 +25,7 @@ describe('مطابقة الملخص', () => {
   }
   for (const [n, ks] of Object.entries(TOPICS)) it(`الوحدة ${n}: كل المحاور موجودة`, () => { const t = unitText(+n); expect(ks.filter((k) => !t.includes(k))).toEqual([]) })
   it('الرموز موحدة: OH⁻ و AH، ولا بقايا من الرموز القديمة', () => {
-    const all = [...LESSONS.map((l) => text(l.blocks) + JSON.stringify(l.quiz)), ...EXERCISES.map((e) => text(e.intro) + e.steps.map((s) => s.q + text(s.a)).join()), ...FORMULAS.map((f) => f.tex + f.note)].join('\n')
+    const all = [...Object.values(PART).flatMap((p) => Object.values(p).map(text)), ...LESSONS.map((l) => text(l.blocks) + JSON.stringify(l.quiz)), ...EXERCISES.map((e) => text(e.intro) + e.steps.map((s) => s.q + text(s.a)).join()), ...FORMULAS.map((f) => f.tex + f.note)].join('\n')
     for (const old of ['HO^-', '\\mathrm{HA}', '\\|', 'R_N', '(Oy)', 'المتغلبة']) expect(all.includes(old), old).toBe(false)
   })
   it('كل درس أو تمرين يستعمل مخبرا من وحدته', () => [...LESSONS, ...EXERCISES].forEach((x) => x.sim && expect(SIMS.find((s) => s.id === x.sim)!.unit, x.id).toBe(x.unit)))
@@ -74,4 +74,45 @@ describe('الأرقام المحلولة في الدروس والتمارين',
   })
   it('عمود دانيال', () => near(0.342 + 0.762, 1.1))
   it('طاقة RC و RL', () => { near((1 - Math.exp(-1)) ** 2, 0.4); near(Math.exp(-2), 0.14, 0.04) })
+  /** كل رقم في «التطبيقات» محسوب من جديد هنا */
+  it('تطبيقات الوحدة 1', () => {
+    near(3e-3 / 0.2, 1.5e-2); near(1e-2 / 0.06, 0.167); near((2e-2 * 15e-3) / 2, 1.5e-4); near(0.075 / 0.2, 0.375)
+    for (const [t, x] of [[5, 0.88], [10, 1.5], [20, 2.25], [30, 2.63], [40, 2.81], [60, 2.95]]) near(3 * (1 - 2 ** (-t / 10)), x)
+    const s0 = 42.6e-3 * 20, sf = 7.6e-3 * 20 + 10.6e-3 * 10; near(s0, 0.852); near(sf, 0.258); near((0.555 - s0) / (sf - s0), 0.5)
+    near(1.013e5 + (1e-2 * 8.314 * 298) / 1e-3, 1.261e5); near((0.124e5 * 1e-3) / (8.314 * 298), 5e-3)
+    near((10 * 98 * 1.84) / 98, 18.4); near((0.1 * 500) / 18.4, 2.7, 0.02); near(1e-2 * 0.25 * 158, 0.395)
+  })
+  it('تطبيقات الوحدة 2', () => {
+    const mu = 6.67e-11 * 5.97e24, r = 6.78e6, v = Math.sqrt(mu / r), T = (2 * Math.PI * r) / v; near(v, 7.66e3); near(T, 5.56e3); near(T / 60, 93); near(v ** 2 / r, 8.7); near(8.66 / 9.8, 0.88)
+    near((4 * Math.PI ** 2 * 4.22e8 ** 3) / (6.67e-11 * (1.77 * 86400) ** 2), 1.9e27)
+    expect(5 * 1 + 15 * 1).toBe(20); near((2e-3 * 9.8) / 100, 1.96e-4); near(9.8 * 0.75, 7.35)
+    near(10 / (2 * 400 * 0.75), 0.0167); near(-0.016667 * 81 + 0.57735 * 9, 3.85); near((400 * Math.sin(Math.PI / 3)) / 10, 34.6)
+    near(Math.hypot(50, 40), 64); near((Math.atan(0.8) * 180) / Math.PI, 38.7)
+    const d = 36 / 14, v2 = Math.sqrt(6 * d); near(d, 2.57); near(v2, 3.9); near(36 - v2 ** 2, 20.6); near(4 * 2 * d, 20.6)
+  })
+  it('تطبيقات الوحدة 3', () => {
+    near((20e-6 * 10) / 4, 5e-5); near(0.5 * 5e-5 * 16, 4e-4); near(600 / 50, 12); near(0.5 * 50e-6 * 100, 2.5e-3)
+    near(0.1 / 2000, 5e-5); near(40e-3 / 20e3, 2e-6); near(20 * Math.LN2, 13.9); near(0.5 * 150e-6 * 300 ** 2, 6.75); near(6.75 / (50 * 150e-6), 900)
+    near(0.2 * (1 - Math.exp(-1)), 0.126); near(1e-2 * 60, 0.6); near(0.5 * 0.6 * 0.04, 1.2e-2); near(10 * Math.LN2, 6.9)
+  })
+  it('تطبيقات الوحدة 4', () => {
+    near(-Math.log10(2e-3), 2.7); const h = 10 ** -2.9; near(h * 0.1, 1.26e-4); near(h ** 2 / (1e-2 - h), 1.8e-4); near(-Math.log10(h ** 2 / (1e-2 - h)), 3.74)
+    const c = 1.53e-2 / 39.1e-3 / 1000; near(c, 3.91e-4); near(-Math.log10(c), 3.4); near(-Math.log10(c ** 2 / (1e-2 - c)), 4.8); near(10 ** -3.4 / 1e-2, 0.04)
+    near(0.1 / 1.1, 0.091); near(-Math.log10(0.06), 1.2, 0.02); near(1.2 / 32, 3.75e-2)
+    near(((2e-2 * 13.9) / 25) * 0.25 * 180, 0.5); near(10 ** 10.5, 3.2e10, 0.02); near((5e-2 * 16) / 20, 4e-2)
+  })
+  it('تطبيقات الوحدة 5', () => {
+    const l = Math.LN2 / (8 * 86400); near(l, 1e-6); near(4e9 / l, 4e15); near((4e15 * 131) / NA, 8.7e-7); near((8 / Math.LN2) * Math.log(100), 53)
+    near(Math.LN2 / 0.1155, 6); near((4.47e9 / Math.LN2) * Math.log(1.5), 2.6e9); near(0.1155 / 3600, 3.2e-5)
+    const dm = 26 * 1.00728 + 30 * 1.00866 - 55.9207; near(dm, 0.52838, 1e-4); near(dm * u, 492); near((dm * u) / 56, 8.79); near(1784 / 235, 7.59)
+    const E = 94 * 8.59 + 139 * 8.31 - 235 * 7.59; near(E, 179); near(E * MeV, 2.86e-11); const N = (25e6 * 30 * 86400) / 0.3 / (E * MeV); near(N, 7.5e24); near((N * 235) / NA, 2.9e3, 0.02)
+    near(7.72 - 4.44, 3.28); near((NA / 5) * 17.6 * MeV, 3.4e11); near(((NA / 5) * 17.6) / ((NA / 235) * 172), 4.8)
+    near((1.66055e-27 * 2.9979e8 ** 2) / 1.6022e-13, 931.5); near((NA / 3) * 2.82e-12, 5.7e11, 0.02)
+  })
+  it('تطبيقات الوحدة 6', () => {
+    near(14 * 4 + 32, 88); near(0.09 / 0.04, 2.25); near((2 * 2) / (1 * 1), 4); near(0.067 * 88, 5.9); near(0.1 * 82, 8.2)
+    const x = (0.05 * 10800) / (2 * 96500); near(x, 2.8e-3); near(x * 63.5, 0.18, 0.02); near(2 * x * 107.9, 0.6); near(10 / 65.4, 0.153); near(9650 / 0.2 / 3600, 13.4)
+    const xf = (12 - Math.sqrt(144 - 96)) / 6; near(xf, 0.85); near(xf ** 2 / ((1 - xf) * (2 - xf)), 4)
+  })
+  it('تطبيقات الوحدة 7', () => { near((4 * Math.PI ** 2 * 0.8) / 1.795 ** 2, 9.8); near(2 * Math.PI * Math.sqrt(0.1e-5), 6.3e-3); near(6 * Math.sqrt(1e-4), 0.06) })
 })

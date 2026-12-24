@@ -2,7 +2,8 @@ import { bidi } from '../lib/bidi'
 import { Fragment, type ReactNode } from 'react'
 import type { Block } from '../lib/content'
 import { symParts } from '../lib/sym'
-import { tex } from '../lib/tex'
+import { pieces, tex } from '../lib/tex'
+import { Figures } from './Figure'
 
 const PATHS: Record<string, ReactNode> = {
   home: <path d="M4 10.5 12 4l8 6.5V20h-5.5v-5h-5v5H4z" />, book: <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11" />,
@@ -18,21 +19,25 @@ export const Icon = ({ n, s = 20 }: { n: string; s?: number }) => <svg className
 export const Sym = ({ s }: { s: string }) => <bdi className="sym" dir="ltr">{symParts(s).map((x, i) => (x.sub ? <sub key={i}>{x.t}</sub> : <Fragment key={i}>{x.t}</Fragment>))}</bdi>
 /** نص عادي فيه رموز ذات أدلة سفلية */
 export const Txt = ({ s }: { s: string }) => <>{symParts(bidi(s)).map((x, i) => (x.sub ? <sub key={i}>{x.t}</sub> : <Fragment key={i}>{x.t}</Fragment>))}</>
-export const M = ({ t, d }: { t: string; d?: boolean }) => (d ? <div className="math" dir="ltr" dangerouslySetInnerHTML={{ __html: tex(t, true) }} /> : <span className="mi" dir="ltr" dangerouslySetInnerHTML={{ __html: tex(t) }} />)
-export const Rich = ({ s }: { s: string }) => <>{s.split(/(\$[^$]+\$|\*\*[^*]+\*\*)/).map((x, i) => (x.startsWith('$') ? <M key={i} t={x.slice(1, -1)} /> : x.startsWith('**') ? <strong key={i}><Rich s={x.slice(2, -2)} /></strong> : <Fragment key={i}>{bidi(x, true)}</Fragment>))}</>
+export const M = ({ t, d }: { t: string; d?: boolean }) => (d ? <div className="math" dir="ltr">{pieces(t).map((x, i) => <span key={i} className={/^\\(R|i|L)/.test(x) && i ? 'ar' : undefined} dangerouslySetInnerHTML={{ __html: tex(x, true) }} />)}</div> : <span className="mi" dir="ltr" dangerouslySetInnerHTML={{ __html: tex(t) }} />)
+export const Rich = ({ s }: { s: string }) => <>{s.split(/(\$[^$]+\$|\*\*[^*]+\*\*|^\{(?:#[0-9a-f]{6})?\})/).map((x, i) => (/^\{.*\}$/.test(x) ? <i key={i} className="sw" style={{ background: x.slice(1, -1) || 'transparent' }} /> : x.startsWith('$') ? <M key={i} t={x.slice(1, -1)} /> : x.startsWith('**') ? <strong key={i}><Rich s={x.slice(2, -2)} /></strong> : <Fragment key={i}>{bidi(x, true)}</Fragment>))}</>
 export const slug = (i: number) => `h-${i}`
 export function Blocks({ bs, anchors }: { bs: Block[]; anchors?: boolean }) {
   return <>{bs.map((b, i) => {
     switch (b.t) {
       case 'h': return <h2 key={i} id={anchors ? slug(i) : undefined}><Rich s={b.s} /></h2>
       case 'p': return <p key={i}><Rich s={b.s} /></p>
-      case 'math': return <M key={i} t={b.s} d />
+      case 'math': return b.note ? <div key={i} className="step"><M t={b.s} d /><small><Rich s={b.note} /></small></div> : <M key={i} t={b.s} d />
       case 'ul': return <ul key={i}>{b.items.map((x, j) => <li key={j}><Rich s={x} /></li>)}</ul>
       case 'ol': return <ol key={i}>{b.items.map((x, j) => <li key={j}><Rich s={x} /></li>)}</ol>
       case 'tip': return <aside key={i} className="note tip"><Icon n="bulb" /><p><Rich s={b.s} /></p></aside>
       case 'warn': return <aside key={i} className="note warn"><Icon n="warn" /><p><b>خطأ شائع: </b><Rich s={b.s} /></p></aside>
       case 'table': return <div key={i} className="scroll"><table><thead><tr>{b.head.map((c, j) => <th key={j}><Rich s={c} /></th>)}</tr></thead><tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, l) => <td key={l}><Rich s={c} /></td>)}</tr>)}</tbody></table></div>
       case 'demo': return <details key={i} className="demo" open><summary><Icon n="formula" s={18} /><span><Rich s={b.s} /></span></summary><div><Blocks bs={b.blocks} /></div></details>
+      case 'figs': return <Figures key={i} xs={b.figs} />
+      case 'legend': return <dl key={i} className="syms">{b.syms.map(([a, n, u], j) => <div key={j}><dt><Rich s={a} /></dt><dd><Rich s={n} /></dd>{u && <dd className="u"><Rich s={u} /></dd>}</div>)}</dl>
+      case 'laws': return <div key={i} className={`laws n${Math.min(b.laws.length, 2)}`}>{b.laws.map((l, j) => <section key={j} className="law"><h3><Rich s={l.s} /></h3><Blocks bs={l.blocks} /></section>)}</div>
+      case 'app': return <section key={i} className="app"><h3><Icon n="pen" s={18} /><span><Rich s={b.s} /></span></h3><Blocks bs={b.blocks} /><details><summary className="btn ghost sm"><span className="shut">أظهر الحل</span><span className="open">أخف الحل</span></summary><div className="sol"><Blocks bs={b.sol} /></div></details></section>
     }
   })}</>
 }

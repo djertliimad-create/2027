@@ -12,3 +12,18 @@ export function tex(src: string, display = false, strict = false): string {
   }
   return h
 }
+/** تقسيم صيغة طويلة عند المواضع الطبيعية (⇒ أو ⇔ أو فراغ بين عبارتين) خارج كل قوس، حتى تنتقل العبارة كاملة إلى السطر الموالي على الشاشات الضيقة */
+export function pieces(src: string): string[] {
+  const out: string[] = []
+  let depth = 0, from = 0
+  for (const m of src.matchAll(/\\(?:[a-zA-Z]+|.)|[{}]/g)) {
+    const x = m[0], i = m.index
+    if (x === '{' || x === '\\left' || x === '\\begin') depth++
+    else if (x === '}' || x === '\\right' || x === '\\end') depth--
+    else if (!depth && /^\\(Rightarrow|iff|Leftrightarrow|q?quad)$/.test(x)) {
+      if (x.endsWith('quad') && /^\s*\\[RLi][a-z]+$/.test(src.slice(from, i).trimEnd())) continue // فراغ بعد السهم مباشرة: يبقى السهم مع ما يليه
+      out.push(src.slice(from, i)); from = x.endsWith('quad') ? i + x.length : i
+    }
+  }
+  return [...out, src.slice(from)].map((s) => s.trim()).filter(Boolean)
+}
