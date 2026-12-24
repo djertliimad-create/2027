@@ -72,6 +72,7 @@ pip install piper-tts numpy
 node texts.mjs                                # lesson texts -> build/texts.json
 python voice.py path/to/ar_JO-kareem-medium.onnx     # narration and timing -> build/audio
 node render.mjs shots 1 2 3                   # still pictures, to check a lesson quickly
+node check.mjs 1 2 3                          # goes through the whole timeline and reports script errors
 node render.mjs video 1 2 3                   # -> ../videos (run several processes side by side to go faster)
 node gallery.mjs                              # posters, gallery page and the table above
 bash light.sh 1 2 3                           # -> build/light: small copies (720p, about 3 MB) for phones and the web
