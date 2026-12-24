@@ -1,0 +1,28 @@
+const SUP: Record<string, string> = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }
+/** عدد بأرقام معنوية، بالفاصلة العشرية وقوى العشرة كما في الكتاب المدرسي */
+export function fmt(v: number, sig = 3): string {
+  v = +v.toPrecision(12)
+  if (!isFinite(v)) return '∞'
+  if (Math.abs(v) < 1e-30) return '0'
+  const a = Math.abs(v)
+  if (a >= 1e5 || a < 1e-3) {
+    const [m, e] = v.toExponential(sig - 1).split('e')
+    return `${m.replace('.', ',').replace('-', '−')}×10${[...String(+e)].map((c) => SUP[c]).join('')}`
+  }
+  const d = Math.max(0, sig - 1 - Math.floor(Math.log10(a)))
+  return v.toFixed(d).replace('.', ',').replace('-', '−')
+}
+/** قيمة وسم على محور أو مزلاج: بلا أصفار زائدة */
+export function short(v: number): string {
+  if (Math.abs(v) < 1e-12) return '0'
+  const a = Math.abs(v)
+  if (a >= 1e5 || a < 1e-3) return fmt(v, 2).replace(',0×', '×')
+  return String(+v.toPrecision(4)).replace('.', ',').replace('-', '−')
+}
+export function ticks(min: number, max: number, n = 5): number[] {
+  const span = max - min || 1, raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw)))
+  const step = [1, 2, 2.5, 5, 10].map((s) => s * p).find((s) => s >= raw * 0.999)!
+  const out: number[] = []
+  for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + step * 1e-6; v += step) out.push(Math.abs(v) < step * 1e-6 ? 0 : v)
+  return out
+}
