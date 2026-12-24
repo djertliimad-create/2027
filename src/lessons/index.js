@@ -7,4 +7,5 @@ import f from './f.js';
 import g from './g.js';
 import h from './h.js';
 import i from './i.js';
-export const LESSONS = [...a, ...b, ...c, ...d, ...e, ...f, ...g, ...h, ...i].sort((x, y) => x.id - y.id);
+import j from './j.js';
+export const LESSONS = [...a, ...b, ...c, ...d, ...e, ...f, ...g, ...h, ...i, ...j].sort((x, y) => x.id - y.id);
