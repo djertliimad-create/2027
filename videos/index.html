@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>هندسة ميكانيكية بالفيديو</title>
+<meta name="claude:search" content="Video lesson gallery in Arabic: thirty short 3D animated lessons on mechanical engineering for final-year technical students (bearings, gears, strength of materials, pneumatics, machining). A person picks a lesson card, watches it in the large player, reads its key points and moves to the next one. The top band takes the colour of the current unit. Also known as a course playlist or video library.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171c);--ink:light-dark(#141b26,#f1efeb);--soft:light-dark(#5b6472,#aab2bd);--u:#1b4fa8;--d:#123a80}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Cairo,Tahoma,"Segoe UI",sans-serif;overflow-x:clip}
+header,main{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header{background:var(--u);color:#fff;transition:background .3s}
+.in{max-width:1240px;margin:auto}
+h1{font-size:clamp(26px,4vw,44px);line-height:1.2;font-weight:900;margin:0 0 6px}
+header>div>p{margin:0 0 18px;max-width:80ch;text-wrap:pretty}
+.stage{display:grid;gap:clamp(16px,2.4vw,32px);align-items:start}
+video{display:block;width:100%;aspect-ratio:16/9;background:#0b0e13;border-radius:10px}
+.now h2{font-size:clamp(22px,2.6vw,32px);line-height:1.3;font-weight:900;margin:0}
+.now .fr{margin:0 0 10px;direction:ltr;text-align:right}
+.now ul{margin:0 0 18px;padding:0 20px 0 0}.now li{margin:4px 0}.now li::marker{color:#ffd23f}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{font:700 16px/1 Cairo,Tahoma,sans-serif;min-height:46px;padding:0 20px;border:2px solid #fff;border-radius:10px;background:none;color:#fff;cursor:pointer}
+button.main{background:#ffd23f;border-color:#ffd23f;color:#141b26}
+button:hover{background:rgba(255,255,255,.16)}button.main:hover{background:#ffe07a}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+#msg{margin:10px 0 0;min-height:1.6em}
+section{margin:0 0 clamp(28px,4vw,52px)}
+section h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:0 0 14px;padding:10px 18px;background:var(--c);color:#fff;border-radius:10px}
+section h2 span{font-size:16px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:20px 16px}
+.grid a{color:inherit;text-decoration:none;display:block;border-radius:10px}
+.grid img{display:block;width:100%;height:auto;border-radius:10px;background:var(--c)}
+.grid a:hover img{filter:brightness(1.07)}
+.grid a[aria-current=true] img{outline:4px solid var(--c);outline-offset:3px}
+.grid b{display:block;font-weight:700;line-height:1.45;margin-top:10px}
+.grid small{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--soft)}
+.grid bdi{direction:ltr;text-align:right}
+@media(min-width:1000px){.stage{grid-template-columns:minmax(0,2.35fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>هندسة ميكانيكية: 30 درسا بالفيديو ثلاثي الأبعاد</h1>
+<p>السنة الثالثة ثانوي، تقني رياضي. كل فيديو مدته حوالي دقيقة، وينتهي بسؤال للمراجعة.</p>
+<div class="stage">
+<video id="player" controls playsinline preload="metadata"></video>
+<div class="now">
+<h2 id="t"></h2><p class="fr" id="f"></p><ul id="k"></ul>
+<div class="row"><button id="next" class="main">الدرس التالي</button><button id="prev">السابق</button><button id="save" hidden>تحميل الفيديو</button></div>
+<p id="msg" role="status"></p>
+</div></div></div></header>
+<main><div class="in" id="list"></div></main>
+<script>
+{
+const UNITS = [['إنشاء ميكانيكي', '#1b4fa8'], ['نقل وتحويل الحركة', '#c4520a'], ['مقاومة المواد', '#a81f3d'], ['الآليات', '#0b7a75'], ['تحضير الإنتاج', '#5a3a9e']];
+// one line per lesson: id, unit, file, title, French title, duration, key points
+const LESSONS = [
+[1,0,"01-liaison-pivot-coussinet","الوصلة المتمحورة","Liaison pivot","1:03",["عنصران: عمود وجوف","حركة واحدة: الدوران","الانتقال المحوري ممنوع","الوسادة: توجيه بالانزلاق","سرعة كبيرة ← نستعمل المدحرجات"]],
+[2,0,"02-roulement-composants","مكونات المدحرجة","Composants du roulement","0:59",["توجيه بالتدحرج","الجلبة الخارجية: في الجوف","الجلبة الداخلية: على العمود","العناصر المتدحرجة: كريات","القفص: توزيع منتظم","مثال: ⁦30 BC 02⁩"]],
+[3,0,"03-roulements-charges","اختيار المدحرجة حسب الجهد","Choix du roulement selon la charge","1:09",["الطراز حسب اتجاه الجهد","نصف قطري ← كريات BC","محوري: مواز للمحور","مركب ← دحاريج مخروطية KB","مكان ضيق ← غمد ذو إبر"]],
+[4,0,"04-phenomene-laminage","ظاهرة الدرفلة","Phénomène de laminage","1:05",["خلوص بين العمود والجلبة","التلامس في نقطة C","الجلبة أقل سرعة من العمود","النتيجة: الجلبة تفقد سمكها","الحل: توافق بالشد"]],
+[5,0,"05-montage-roulements-bc","تركيب المدحرجات BC","Montage des roulements BC (arbre tournant)","1:12",["عمود دوار + مدحرجتان BC","الداخلية تدور ← بالشد","الخارجية ثابتة ← بخلوص","كل جلبة داخلية: حاجزان","خارجية بحاجزين والأخرى حرة"]],
+[6,0,"06-montage-roulements-kb-x","تركيب المدحرجات KB على شكل X","Montage en X (direct)","1:09",["زوج متعاكس من KB","خطوط التأثير ترسم X","عمود دوار: الداخلية بالشد m6","الخارجية ثابتة: بخلوص H7","الضبط على الجلبة الخارجية"]],
+[7,0,"07-montage-roulements-kb-o","تركيب المدحرجات KB على شكل O","Montage en O (indirect)","1:02",["جوف دوار حول محور ثابت","خطوط التأثير ترسم O","الخارجية دوارة: بالشد P7","الداخلية ثابتة: بخلوص f6","الضبط على الجلبة الداخلية"]],
+[8,0,"08-encastrement-clavette-circlips","الخابور والحلقة المرنة","Encastrement : clavette + anneau élastique","1:01",["بدون خابور: العجلة لا تدور","الخابور يمنع الدوران","الكتف: الحاجز الأول","الحلقة المرنة: الحاجز الثاني","وصلة اندماجية كاملة"]],
+[9,0,"09-joint-a-levres","الكتامة: الفاصل ذو الشفتين","Joint d'étanchéité à deux lèvres","1:05",["زيت في الداخل، غبار في الخارج","فراغ ← تسرب الزيت ودخول الغبار","فاصل مطاطي مع نابض","شفة للزيت وشفة للغبار","سطح العمود أملس"]],
+[10,1,"10-poulies-courroie","البكرات والسيور","Poulies et courroies","1:03",["أعمدة متباعدة","القائدة تجر السير","نفس اتجاه الدوران","قطر أكبر ← سرعة أقل","أكرة الشد على الجهة الرخوة"]],
+[11,1,"11-engrenage-exterieur","المتسننات الأسطوانية: تسنن خارجي","Engrenage cylindrique extérieur","1:03",["عمودان متوازيان ومتقاربان","الصغير: ترس — الكبير: عجلة","اتجاهان متعاكسان","أسنان أكثر ← سرعة أقل","شرط التشابك: نفس المودول m"]],
+[12,1,"12-engrenage-interieur","المتسننات الأسطوانية: تسنن داخلي","Engrenage cylindrique intérieur","0:56",["أسنان العجلة من الداخل","الترس داخل التاج المسنن","نفس اتجاه الدوران","تباعد محوري صغير","الميزة: حجم أصغر"]],
+[13,1,"13-module-dent","مميزات السن والمودول m","Caractéristiques de la denture","1:04",["المودول m يحدد حجم السن","القطر الأساسي d","d = m × Z","الرأس: m — الجذر: ‎1.25 m","قطر الرأس da وقطر الجذر df"]],
+[14,1,"14-engrenage-conique","المتسننات المخروطية","Engrenage conique","1:09",["عمودان متعامدان","الأسنان على مخروط","المحوران يلتقيان في نقطة S","نفس قانون نسبة النقل","جهد محوري ← مدحرجات KB"]],
+[15,1,"15-motoreducteur","المحرك المخفض","Motoréducteur à deux étages","1:17",["تخفيض السرعة ورفع المزدوجة","المرحلة الأولى: تخفيض أول","المرحلة الثانية: تخفيض ثان","النسبة الإجمالية = جداء النسب","سرعة أقل، ومزدوجة أكبر"]],
+[16,1,"16-vis-ecrou","نظام برغي - صامولة","Système vis-écrou","1:06",["دوران ← انتقال","البرغي يدور والصامولة تنتقل","عكس الدوران ← رجوع","دورة واحدة = خطوة واحدة","أمثلة: ملزمة، رافعة"]],
+[17,1,"17-bielle-manivelle","نظام ساعد - مدورة","Système bielle-manivelle","1:08",["دوران ← ذهاب وإياب","مدورة، ساعد، منزلق، دليل","متمحورة في A و B، وانزلاقية","المشوار C = 2r","نظام انعكاسي: محرك السيارة"]],
+[18,1,"18-pignon-cremaillere","نظام ترس - شبيكة","Système pignon-crémaillère","0:57",["ترس + شبيكة (عارضة مسننة)","دوران الترس ← انتقال الشبيكة","نظام انعكاسي","دورة = محيط الدائرة الأساسية","أمثلة: مقود السيارة، الأبواب الآلية"]],
+[19,2,"19-traction","المد (الشد)","Traction","1:15",["قوتان نحو الخارج ← استطالة","الإجهاد الناظمي σ = N / S","منطقة مرنة: تعود لطولها","منطقة لدنة: تشوه دائم","تخصر ثم انكسار"]],
+[20,2,"20-compression","الانضغاط","Compression","0:60",["قوتان نحو الداخل","الطول ينقص والقطر يزيد","الإجهاد σ = N / S","شرط المقاومة: σ ≤ Rp","مثال: ساق الرافعة"]],
+[21,2,"21-cisaillement","القص البسيط","Cisaillement simple","1:03",["قوتان عموديتان على القضيب","انزلاق جزء على جزء","مثال: مرزة تربط صفائح","الإجهاد المماسي τ","شرط المقاومة: τ ≤ Rpg"]],
+[22,2,"22-torsion","الالتواء البسيط","Torsion simple","1:09",["عزمان متعاكسان ← التواء","الخطوط تصبح حلزونية","المركز: صفر — السطح: أعظمي","شرط المقاومة","مثال: أعمدة نقل الحركة"]],
+[23,2,"23-flexion","الانحناء المستوي البسيط","Flexion plane simple","1:03",["عارضة على مسندين + قوة","الأعلى: ألياف مضغوطة","الأسفل: مشدودة، الوسط: حيادي","العزم أعظمي تحت القوة","المقطع العمودي يقاوم أكثر"]],
+[24,3,"24-verin-simple-effet","الدافعة بسيطة المفعول","Vérin simple effet","0:58",["هواء مضغوط ← حركة مستقيمة","أسطوانة، مكبس بساق، نابض","V = 1 : الساق تخرج","V = 0 : النابض يرجع الساق","الهواء يدفع في اتجاه واحد فقط"]],
+[25,3,"25-verin-double-effet","الدافعة مزدوجة المفعول","Vérin double effet","1:00",["منفذان، وبدون نابض","V1 = 1 : الساق تخرج","V0 = 1 : الساق تدخل","قوة الخروج أكبر من قوة الدخول","مثال: نقل القطع"]],
+[26,3,"26-distributeur-3-2","الموزع 3/2","Distributeur 3/2","1:03",["الموزع يتحكم في مرور الهواء","3 منافذ ووضعيتان","راحة: 1 مغلق، والهواء 2 ← 3","عمل: الهواء 1 ← 2","النابض يرجع الدرج"]],
+[27,3,"27-distributeur-5-2","الموزع 5/2","Distributeur 5/2 bistable","1:05",["للدافعة مزدوجة المفعول","5 منافذ ووضعيتان","الإشارة 14: الهواء 1 ← 4","الإشارة 12: الهواء 1 ← 2","ثنائي الاستقرار: يحفظ وضعيته"]],
+[28,4,"28-tournage","الخراطة","Tournage","0:56",["الخراطة: قطع دورانية","Mc حركة القطع: القطعة تدور","Mp حركة التوغل: عمق القطع","Ma حركة التغذية: على طول القطعة","سرعة الدوران N"]],
+[29,4,"29-fraisage-percage","التفريز والتثقيب","Fraisage et perçage","0:60",["التفريز: الأداة تدور","القطعة تنتقل","النتيجة: سطح مستو","التثقيب: الأداة تدور وتنزل","النتيجة: ثقب أسطواني"]],
+[30,4,"30-isostatisme","درجات الحرية والوضعية السكونية","Degrés de liberté et isostatisme","1:07",["6 درجات حرية","مستوي عريض: يحذف 3","مستوي متوسط: يحذف 2","مستوي ضيق: يحذف 1","وضعية سكونية، ثم التثبيت"]]
+];
+const $ = id => document.getElementById(id), esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), v = $('player');
+let cur = null;
+$('list').innerHTML = UNITS.map(([name, c], u) => { const L = LESSONS.filter(l => l[1] === u); return `<section style="--c:${c}"><h2>${name} <span>${L.length} ${L.length > 10 ? 'درسا' : 'دروس'}</span></h2><div class="grid">${L.map(l => `<a href="#v-${l[0]}" data-id="${l[0]}"><img src="posters/${l[2]}.jpg" alt="" loading="lazy" width="520" height="384"><b>${l[0]}. ${esc(l[3])}</b><small><bdi>${esc(l[4])}</bdi><bdi>${l[5]}</bdi></small></a>`).join('')}</div></section>`; }).join('');
+const open = (id, play) => {
+  const l = LESSONS.find(x => x[0] === id) || LESSONS[0]; if (cur !== l) {
+    cur = l; v.poster = `posters/${l[2]}-title.jpg`; v.src = `${l[2]}.mp4`; $('t').textContent = `${l[0]}. ${l[3]}`; $('f').textContent = l[4]; $('k').replaceChildren(...l[6].map(p => { const e = document.createElement('li'); e.textContent = p; return e; }));
+    document.documentElement.style.setProperty('--u', UNITS[l[1]][1]); $('prev').disabled = l === LESSONS[0]; $('next').disabled = l === LESSONS[LESSONS.length - 1]; $('msg').textContent = '';
+    document.querySelectorAll('.grid a').forEach(a => a.setAttribute('aria-current', a.dataset.id == l[0]));
+  }
+  if (play) { v.play().catch(() => { }); v.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+};
+const go = id => { open(id, true); location.hash = 'v-' + id; };
+const fromHash = () => { const m = /^#v-(\d+)$/.exec(location.hash); open(m ? +m[1] : 1, false); };
+$('list').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); go(+a.dataset.id); } });
+$('next').onclick = () => go(cur[0] + 1); $('prev').onclick = () => go(cur[0] - 1);
+addEventListener('hashchange', fromHash); fromHash();
+(async () => { // saving needs the host page: the button stays hidden without it
+  const d = await window.claude?.use?.('downloads'); if (!d) return; $('save').hidden = false;
+  $('save').onclick = async () => { const l = cur, b = $('save'); b.disabled = true; $('msg').textContent = 'جاري التحضير...'; try { const r = await fetch(`${l[2]}.mp4`); if (!r.ok) throw 0; await d.save({ filename: `${l[2]}.mp4`, data: await r.blob() }); $('msg').textContent = 'تم حفظ الفيديو.'; } catch (e) { $('msg').textContent = e && e.code === 'declined' ? '' : 'لم يتم الحفظ. حاول مرة أخرى بعد قليل.'; } b.disabled = false; };
+})();
+}
+</script>
+</body>
+</html>
