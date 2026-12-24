@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>هندسة ميكانيكية بالفيديو</title>
-<meta name="claude:search" content="Video lesson gallery in Arabic: thirty short 3D animated lessons on mechanical engineering for final-year technical students (bearings, gears, strength of materials, pneumatics, machining). A person picks a lesson card, watches it in the large player, reads its key points and moves to the next one. The top band takes the colour of the current unit. Also known as a course playlist or video library.">
+<meta name="claude:search" content="Video lesson gallery in Arabic: 30 short 3D animated lessons on mechanical engineering for final-year technical students (bearings, gears, strength of materials, pneumatics, machining). A person picks a lesson card, watches it in the large player, reads its key points and moves to the next one. The top band takes the colour of the current unit. Also known as a course playlist or video library.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
 <style>
@@ -31,6 +31,12 @@ button:hover{background:rgba(255,255,255,.16)}button.main:hover{background:#ffe0
 section{margin:0 0 clamp(28px,4vw,52px)}
 section h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:0 0 14px;padding:10px 18px;background:var(--c);color:#fff;border-radius:10px}
 section h2 span{font-size:16px;font-weight:500}
+.find{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
+.find input{flex:1 1 240px;min-height:46px;padding:0 16px;font:500 16px/1 Cairo,Tahoma,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--soft);border-radius:10px}
+.find nav{display:flex;flex-wrap:wrap;gap:10px}
+.find nav a{display:flex;align-items:center;min-height:46px;padding:0 16px;border-radius:10px;background:var(--c);color:#fff;font-weight:700;text-decoration:none}
+.find nav a:hover{filter:brightness(1.12)}
+[hidden]{display:none!important}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:20px 16px}
 .grid a{color:inherit;text-decoration:none;display:block;border-radius:10px}
 .grid img{display:block;width:100%;height:auto;border-radius:10px;background:var(--c)}
@@ -54,7 +60,7 @@ section h2 span{font-size:16px;font-weight:500}
 <div class="row"><button id="next" class="main">الدرس التالي</button><button id="prev">السابق</button><button id="save" hidden>تحميل الفيديو</button></div>
 <p id="msg" role="status"></p>
 </div></div></div></header>
-<main><div class="in" id="list"></div></main>
+<main><div class="in"><div class="find"><input id="q" type="search" placeholder="ابحث عن درس" aria-label="ابحث عن درس بالعربية أو بالفرنسية"><nav id="nav" aria-label="المحاور"></nav></div><p id="none" hidden>لا يوجد درس بهذا الاسم.</p><div id="list"></div></div></main>
 <script>
 {
 const UNITS = [['إنشاء ميكانيكي', '#1b4fa8'], ['نقل وتحويل الحركة', '#c4520a'], ['مقاومة المواد', '#a81f3d'], ['الآليات', '#0b7a75'], ['تحضير الإنتاج', '#5a3a9e']];
@@ -93,11 +99,14 @@ const LESSONS = [
 ];
 const $ = id => document.getElementById(id), esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), v = $('player');
 let cur = null;
-$('list').innerHTML = UNITS.map(([name, c], u) => { const L = LESSONS.filter(l => l[1] === u); return `<section style="--c:${c}"><h2>${name} <span>${L.length} ${L.length > 10 ? 'درسا' : 'دروس'}</span></h2><div class="grid">${L.map(l => `<a href="#v-${l[0]}" data-id="${l[0]}"><img src="posters/${l[2]}.jpg" alt="" loading="lazy" width="520" height="384"><b>${l[0]}. ${esc(l[3])}</b><small><bdi>${esc(l[4])}</bdi><bdi>${l[5]}</bdi></small></a>`).join('')}</div></section>`; }).join('');
+const ORDER = UNITS.flatMap((_, u) => LESSONS.filter(l => l[1] === u));
+$('nav').onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); $('q').value = ''; $('q').oninput(); document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' }); } };
+$('nav').innerHTML = UNITS.map(([name, c], u) => `<a href="#u-${u}" style="--c:${c}">${name}</a>`).join('');
+$('list').innerHTML = UNITS.map(([name, c], u) => { const L = LESSONS.filter(l => l[1] === u); return `<section id="u-${u}" style="--c:${c}"><h2>${name} <span>${L.length} ${L.length > 10 ? 'درسا' : 'دروس'}</span></h2><div class="grid">${L.map(l => `<a href="#v-${l[0]}" data-id="${l[0]}"><img src="posters/${l[2]}.jpg" alt="" loading="lazy" width="520" height="384"><b>${l[0]}. ${esc(l[3])}</b><small><bdi>${esc(l[4])}</bdi><bdi>${l[5]}</bdi></small></a>`).join('')}</div></section>`; }).join('');
 const open = (id, play) => {
   const l = LESSONS.find(x => x[0] === id) || LESSONS[0]; if (cur !== l) {
     cur = l; v.poster = `posters/${l[2]}-title.jpg`; v.src = `${l[2]}.mp4`; $('t').textContent = `${l[0]}. ${l[3]}`; $('f').textContent = l[4]; $('k').replaceChildren(...l[6].map(p => { const e = document.createElement('li'); e.textContent = p; return e; }));
-    document.documentElement.style.setProperty('--u', UNITS[l[1]][1]); $('prev').disabled = l === LESSONS[0]; $('next').disabled = l === LESSONS[LESSONS.length - 1]; $('msg').textContent = '';
+    document.documentElement.style.setProperty('--u', UNITS[l[1]][1]); $('prev').disabled = l === ORDER[0]; $('next').disabled = l === ORDER[ORDER.length - 1]; $('msg').textContent = '';
     document.querySelectorAll('.grid a').forEach(a => a.setAttribute('aria-current', a.dataset.id == l[0]));
   }
   if (play) { v.play().catch(() => { }); v.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
@@ -105,7 +114,10 @@ const open = (id, play) => {
 const go = id => { open(id, true); location.hash = 'v-' + id; };
 const fromHash = () => { const m = /^#v-(\d+)$/.exec(location.hash); open(m ? +m[1] : 1, false); };
 $('list').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); go(+a.dataset.id); } });
-$('next').onclick = () => go(cur[0] + 1); $('prev').onclick = () => go(cur[0] - 1);
+const step = d => { const l = ORDER[ORDER.indexOf(cur) + d]; if (l) go(l[0]); };
+$('next').onclick = () => step(1); $('prev').onclick = () => step(-1);
+const plain = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0655]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+$('q').oninput = () => { const w = plain($('q').value).split(/\s+/).filter(Boolean); let any = false; document.querySelectorAll('#list section').forEach(s => { let n = 0; s.querySelectorAll('.grid a').forEach(a => { const l = LESSONS.find(x => x[0] === +a.dataset.id), t = plain([l[0], l[3], l[4], ...l[6]].join(' ')); a.hidden = !w.every(q => t.includes(q)); if (!a.hidden) n++; }); s.hidden = !n; any ||= n > 0; }); $('none').hidden = any; };
 addEventListener('hashchange', fromHash); fromHash();
 (async () => { // saving needs the host page: the button stays hidden without it
   const d = await window.claude?.use?.('downloads'); if (!d) return; $('save').hidden = false;
