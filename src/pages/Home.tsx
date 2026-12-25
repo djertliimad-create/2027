@@ -6,6 +6,7 @@ import { day, daysTo, set, useStore } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
 import { Art, Frame, Icon, Meter, Rich } from '../ui/bits'
 import { MiniLab } from '../ui/Lab'
+import { SearchBox } from './Search'
 
 const HERO = { h: 35.8, e: 0, pl: 0 }
 export function StreamPick() {
@@ -42,13 +43,13 @@ export default function Home() {
       </div>
       <Frame on name={<><Icon n="cube" s={15} /> المخبر · قمر جيومستقر</>} pill="اسحب المشهد لتدويره" className="herolab"><MiniLab def={sim('satellite')!} start={HERO} /></Frame>
     </section>
-    <section className="board"><h2>الوحدات</h2><UnitFrames /></section>
+    <section className="board"><SearchBox /><h2>الوحدات</h2><UnitFrames /></section>
     <CoachStrip />
     <section className="today">
       <a className="panel" href="#review"><Icon n="cards" s={24} /><h3>بطاقات القوانين</h3><b>{due}</b><p>بطاقة تنتظر المراجعة اليوم</p></a>
       <a className="panel" href="#exam"><Icon n="clock" s={24} /><h3>موضوع تجريبي</h3><b dir="ltr">{STREAMS[s.stream].hours === 3.5 ? '3h30' : '4h30'}</b><p>3 تمارين من 20 نقطة، بتوقيت الامتحان</p></a>
       <a className="panel" href="#exercises"><Icon n="pen" s={24} /><h3>تمارين محلولة</h3><b>{forStream(EXERCISES, s.stream).length}</b><p>أنجزت منها {forStream(EXERCISES, s.stream).filter((e) => s.ex[e.id]).length}</p></a>
-      <div className="panel"><Icon n="check" s={24} /><h3><label htmlFor="exam-date">موعد البكالوريا</label></h3><b>{left > 0 ? left : 0}</b><p>يوما متبقيا. التاريخ تقديري، عدّله عند صدور الرزنامة الرسمية:</p><input id="exam-date" type="date" value={s.examDate} onChange={(e) => e.target.value && set({ examDate: e.target.value })} /></div>
+      <div className="panel"><Icon n="check" s={24} /><h3><label htmlFor="exam-date">موعد البكالوريا</label></h3><b>{left > 0 ? left : 0}</b><p>يوما متبقيا. التاريخ تقديري، عدّله عند صدور الرزنامة الرسمية. <a href="#tools/info">معلومات البكالوريا</a></p><input id="exam-date" type="date" value={s.examDate} onChange={(e) => e.target.value && set({ examDate: e.target.value })} /></div>
     </section>
   </>
 }

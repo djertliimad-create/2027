@@ -13,7 +13,7 @@ const num = (v: number) => String(+v.toFixed(1)).replace('.', ',')
 const TABS = [['', 'اليوم'], ['ask', 'اسأل الأستاذ'], ['time', 'تنظيم الوقت']] as const
 export function CoachPage({ tab, id }: { tab?: string; id?: string }) {
   const s = useStore(), t = TABS.find(([k]) => k === tab)?.[0] ?? ''
-  return <><header className={`top coachtop${t === 'ask' ? ' intalk' : ''}`}><h1>{s.name ? `أهلا ${s.name}، هذا أستاذك` : 'أستاذك المرافق'}</h1><p>يعرف ما أنجزته وما ضاعت فيه نقاطك، فيعطيك عمل اليوم، ويدربك بالوقت، ويجيب عن أسئلتك.</p>
+  return <><header className={`top coachtop${t === 'ask' ? ' intalk' : ''}`}><h1>{s.role === 'teacher' ? 'مساعدك في التحضير' : s.name ? `أهلا ${s.name}، هذا أستاذك` : 'أستاذك المرافق'}</h1><p>{s.role === 'teacher' ? 'يقرأ دروس التطبيق وتمارينه قبل الجواب: مذكرات، أسئلة جديدة بحلها وسلمها، وبحث في الويب بالمصادر.' : 'يعرف ما أنجزته وما ضاعت فيه نقاطك، فيعطيك عمل اليوم، ويدربك بالوقت، ويجيب عن أسئلتك.'}</p>
     <nav className="seg wide" aria-label="أقسام الأستاذ">{TABS.map(([k, l]) => <a key={k} href={k ? `#coach/${k}` : '#coach'} className={t === k ? 'on' : ''} aria-current={t === k ? 'page' : undefined}>{l}</a>)}</nav></header>
     {t === 'ask' ? <AskTab id={id} /> : t === 'time' ? <TimeTab /> : <Today />}</>
 }

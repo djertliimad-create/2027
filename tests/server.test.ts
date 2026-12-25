@@ -110,6 +110,13 @@ describe('الأستاذ الذكي', () => {
       if (+mode) { r.writeHead(+mode, { 'content-type': 'application/json' }); return r.end(JSON.stringify({ type: 'error', error: { type: 'x', message: 'x' } })) }
       r.writeHead(200, { 'content-type': 'text/event-stream' }); const ev = (type: string, d: object) => r.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...d })}\n\n`)
       ev('message_start', { message: { id: 'm', type: 'message', role: 'assistant', model: 'test-model', content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 100, output_tokens: 1 } } })
+      if (mode === 'web' || mode === 'pause') {
+        const first = seen.length === 1, stop = mode === 'pause' && first ? 'pause_turn' : 'end_turn'
+        ev('content_block_start', { index: 0, content_block: { type: 'server_tool_use', id: 's' + seen.length, name: 'web_search', input: {}, caller: { type: 'direct' } } }); ev('content_block_delta', { index: 0, delta: { type: 'input_json_delta', partial_json: '{"query":"bac 2027"}' } }); ev('content_block_stop', { index: 0 })
+        ev('content_block_start', { index: 1, content_block: { type: 'web_search_tool_result', tool_use_id: 's' + seen.length, caller: { type: 'direct' }, content: [{ type: 'web_search_result', url: 'https://www.onec.dz/a', title: 'الديوان', encrypted_content: 'x', page_age: null }, { type: 'web_search_result', url: 'https://b.dz/', title: 'ثان', encrypted_content: 'x', page_age: null }] } }); ev('content_block_stop', { index: 1 })
+        if (stop === 'end_turn') { ev('content_block_start', { index: 2, content_block: { type: 'text', text: '', citations: [] } }); ev('content_block_delta', { index: 2, delta: { type: 'text_delta', text: 'الموعد جوان' } }); ev('content_block_delta', { index: 2, delta: { type: 'citations_delta', citation: { type: 'web_search_result_location', url: 'https://b.dz/', title: 'ثان', encrypted_index: 'x', cited_text: 'نص' } } }); ev('content_block_stop', { index: 2 }) }
+        ev('message_delta', { delta: { stop_reason: stop, stop_sequence: null }, usage: { input_tokens: 100, output_tokens: 20, server_tool_use: { web_search_requests: 1, web_fetch_requests: 0 } } }); ev('message_stop', {}); return r.end()
+      }
       if (mode === 'ok') { ev('content_block_start', { index: 0, content_block: { type: 'text', text: '' } }); for (const t of ['ما قيمة ', '$\\tau$', '؟']) ev('content_block_delta', { index: 0, delta: { type: 'text_delta', text: t } }); ev('content_block_stop', { index: 0 }) }
       if (mode === 'cut') return r.end(); ev('message_delta', { delta: { stop_reason: mode === 'ok' ? 'end_turn' : 'refusal', stop_sequence: null }, usage: { output_tokens: 20 } }); ev('message_stop', {}); r.end() }) })
     await new Promise<void>((f) => srv.listen(0, '127.0.0.1', f))
@@ -119,19 +126,36 @@ describe('الأستاذ الذكي', () => {
   const ask = (ck: string, x: object = {}) => call('POST', 'tutor', { file: 'الدقائق لكل نقطة: 9', msgs: [{ r: 'u', t: 'اشرح لي ثابت الزمن' }], ...x }, ck)
   it('يبث الجواب، ويضع التعليمات في مكانها، ويحسب الحصة', async () => {
     const a = await join('a@b.dz'), r = await ask(a.ck); expect(r.b.slice(0, 3).map((x: any) => x.t).join('')).toBe('ما قيمة $\\tau$؟'); expect(r.b.at(-1)).toEqual({ done: 1, cut: 0, left: 1 })
-    expect(seen[0].b).toMatchObject({ model: 'test-model', stream: true, output_config: { effort: 'medium' }, fallbacks: 'default' }); expect(seen[0].b.system).toContain('أستاذ العلوم الفيزيائية'); expect(seen[0].b.messages[0].content).toMatch(/<ملف>\nالدقائق لكل نقطة: 9\n<\/ملف>\n\nاشرح/); expect(JSON.stringify(seen[0].b)).not.toMatch(/أمين|a@b/)
+    expect(seen[0].b).toMatchObject({ model: 'test-model', stream: true, output_config: { effort: 'medium' }, fallbacks: 'default' }); expect(seen[0].b.system[0].text).toContain('أستاذ العلوم الفيزيائية'); expect(seen[0].b.messages[0].content.map((x: any) => x.text)).toEqual(['<ملف>\nالدقائق لكل نقطة: 9\n</ملف>', 'اشرح لي ثابت الزمن']); expect(seen[0].b.tools).toBeUndefined(); expect(JSON.stringify(seen[0].b)).not.toMatch(/أمين|a@b/)
     await ask(a.ck); expect((await ask(a.ck)).b.error).toBe('quota-free'); expect(seen).toHaveLength(2); expect((await call('GET', 'me', undefined, a.ck)).b).toMatchObject({ left: 0, cfg: { ai: true } })
     expect((await call('GET', 'admin', undefined, '', { authorization: `Bearer ${env.ADMIN_KEY}` })).b.days[0]).toMatchObject({ day: today(), n: 2, tin: 200, tout: 40 })
   })
   it('الصورة مع آخر رسالة فقط، وبصيغة مقبولة', async () => {
     const a = await join('a@b.dz'), img = 'data:image/jpeg;base64,AAAA'
     await ask(a.ck, { msgs: [{ r: 'u', t: 'أول', img }, { r: 'a', t: 'نعم' }, { r: 'u', t: '', img }] }); const m = seen[0].b.messages
-    expect(m[0].content).toContain('لم تعد ظاهرة'); expect(m[2].content[0]).toMatchObject({ type: 'image', source: { media_type: 'image/jpeg', data: 'AAAA' } })
+    expect(m[0].content.at(-1).text).toContain('لم تعد ظاهرة'); expect(m[2].content[0]).toMatchObject({ type: 'image', source: { media_type: 'image/jpeg', data: 'AAAA' } })
     expect((await ask(a.ck, { msgs: [{ r: 'u', t: 'x', img: 'https://x.test/a.png' }] })).b.error).toBe('image'); expect((await ask(a.ck, { msgs: [{ r: 'a', t: 'x' }] })).b.error).toBe('bad')
   })
   it('خطأ المزوّد أو الرفض لا يُنقص الحصة، والسقف اليومي يوقف الجميع', async () => {
     const a = await join('a@b.dz'); for (const [m, e] of [['401', 'ai-setup'], ['400', 'ai-bad'], ['refusal', 'refusal'], ['cut', 'ai-down']]) { mode = m; expect((await ask(a.ck)).b.at(-1).error, m).toBe(e) }
     expect((await call('GET', 'me', undefined, a.ck)).b.left).toBe(2); mode = 'ok'; env.DAY_CAP = '1'; await ask(a.ck); expect((await ask(a.ck)).b.error).toBe('cap'); expect((await call('GET', 'me', undefined, a.ck)).b.left).toBe(1)
     expect((await ask('')).b.error).toBe('login'); env.AI_MODEL = ''; expect((await ask(a.ck)).b.error).toBe('ai-off')
+  })
+  it('الفقرات مع آخر سؤال، والتعليمات حسب الدور، وما يتكرر يُخزَّن', async () => {
+    const a = await join('a@b.dz', 'teacher'); await ask(a.ck, { ctx: '[[lesson-rc/h-3]] ثابت الزمن', msgs: [{ r: 'u', t: 'أول' }, { r: 'a', t: 'جواب [[w1]]' }, { r: 'u', t: 'ثان' }] }); const b = seen[0].b, m = b.messages
+    expect(b.system[0].text).toMatch(/^أنت مساعد أستاذ/); expect(m[2].content.at(-1).text).toMatch(/<فقرات>\n\[\[lesson-rc\/h-3\]\] ثابت الزمن\n<\/فقرات>/); expect(m[0].content.at(-1).text).toBe('أول'); expect(m[1].content[0].text).toBe('جواب')
+    expect([b.system[0], m[0].content[0], m[1].content[0], m[2].content.at(-1)].map((x) => !!x.cache_control)).toEqual([true, true, true, false])
+  })
+  it('البحث في الويب: أداة واحدة، ومصادر مرقمة، وعدّاد مستقل', async () => {
+    env.FREE_MSGS = '9'; env.WEB_MSGS = '1'; env.SEARCH_DOMAINS = 'https://onec.dz, education.gov.dz'; const a = await join('a@b.dz'); expect((await call('GET', 'me', undefined, a.ck)).b.cfg.web).toBe(1); mode = 'web'; const r = await ask(a.ck, { web: 1 })
+    expect(seen[0].b.tools).toEqual([{ type: 'web_search_20260318', name: 'web_search', max_uses: 4, allowed_callers: ['direct'], user_location: { type: 'approximate', timezone: 'Africa/Algiers' }, allowed_domains: ['onec.dz', 'education.gov.dz'] }])
+    expect(r.b).toEqual([{ web: 1 }, { web: 2 }, { t: 'الموعد جوان' }, { t: '[[w1]]' }, { src: [{ url: 'https://b.dz/', title: 'ثان' }] }, { done: 1, cut: 0, left: 8 }])
+    expect((await ask(a.ck, { web: 1 })).b.error).toBe('web-quota'); expect((await call('GET', 'me', undefined, a.ck)).b.left).toBe(8); expect((await call('GET', 'admin', undefined, '', { authorization: `Bearer ${env.ADMIN_KEY}` })).b.days).toMatchObject([{ day: today(), n: 1, web: 1 }])
+    env.WEB_MSGS = '0'; expect((await ask(a.ck, { web: 1 })).b.error).toBe('web-off'); expect((await call('GET', 'me', undefined, a.ck)).b.cfg.web).toBe(0)
+  })
+  it('بحث توقف في وسطه يُكمَل، وفشله لا يُنقص شيئا', async () => {
+    env.FREE_MSGS = '9'; env.WEB_MSGS = '1'; const a = await join('a@b.dz'); mode = '500'; expect((await ask(a.ck, { web: 1 })).b.at(-1).error).toBe('ai-down'); seen = []; mode = 'pause'; const r = await ask(a.ck, { web: 1 })
+    expect(seen).toHaveLength(2); expect(seen[1].b.messages.at(-1)).toMatchObject({ role: 'assistant', content: [{ type: 'server_tool_use', input: { query: 'bac 2027' } }, { type: 'web_search_tool_result' }] }); expect(r.b.at(-1)).toEqual({ done: 1, cut: 0, left: 8 })
+    expect((await call('GET', 'admin', undefined, '', { authorization: `Bearer ${env.ADMIN_KEY}` })).b.days[0]).toMatchObject({ n: 1, web: 2, tin: 200, tout: 40 })
   })
 })

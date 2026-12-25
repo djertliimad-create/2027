@@ -8,7 +8,7 @@ export interface Env {
   ASSETS: { fetch(r: Request): Promise<Response> }
   ANTHROPIC_API_KEY?: string; ANTHROPIC_BASE_URL?: string; AI_MODEL?: string; AI_EFFORT?: string
   /** مفتاح صاحب التطبيق لإصدار رموز الاشتراك: 16 حرفا على الأقل */ ADMIN_KEY?: string
-  FREE_MSGS?: string; SUB_MSGS?: string; /** سقف كل رسائل اليوم لكل الناس: يحمي فاتورتك */ DAY_CAP?: string
+  FREE_MSGS?: string; SUB_MSGS?: string; /** أسئلة البحث في الويب لكل حساب في اليوم، 0 يغلقه */ WEB_MSGS?: string; /** مواقع يُسمح بالبحث فيها وحدها، بينها فاصلة */ SEARCH_DOMAINS?: string; /** سقف كل رسائل اليوم لكل الناس: يحمي فاتورتك */ DAY_CAP?: string
   /** السعر وطريقة الدفع كما يقرؤها التلميذ */ PLAN_TEXT?: string
 }
 export class Fail extends Error { constructor(public status: number, public code: string) { super(code) } }
@@ -81,7 +81,7 @@ const login = (b: Record<string, unknown>) => { const l = parseLogin(text(b.logi
 
 async function me(e: Env, u: User | null) {
   const used = u ? await q(e, 'SELECT n FROM usage WHERE user=? AND day=?', u.id, today()).first<{ n: number }>() : null
-  return { user: u && show(u), left: u ? Math.max(0, quota(e, u) - (used?.n ?? 0)) : 0, cfg: { ai: !!(e.ANTHROPIC_API_KEY && e.AI_MODEL), free: int(e.FREE_MSGS, 3), sub: int(e.SUB_MSGS, 25), plan: e.PLAN_TEXT?.slice(0, 600) ?? '' } }
+  return { user: u && show(u), left: u ? Math.max(0, quota(e, u) - (used?.n ?? 0)) : 0, cfg: { ai: !!(e.ANTHROPIC_API_KEY && e.AI_MODEL), free: int(e.FREE_MSGS, 3), sub: int(e.SUB_MSGS, 25), plan: e.PLAN_TEXT?.slice(0, 600) ?? '', web: e.ANTHROPIC_API_KEY && e.AI_MODEL ? int(e.WEB_MSGS, 3) : 0 } }
 }
 async function classes(e: Env, u: User) {
   if (u.role === 'teacher') {
@@ -192,7 +192,7 @@ async function api(r: Request, e: Env, u: URL): Promise<Response> {
         await e.DB.batch(await Promise.all(codes.map(async (c) => q(e, 'INSERT INTO codes(code,days,created) VALUES(?,?,?)', await sha(c), days, Date.now()))))
       }
       const s = await q(e, "SELECT (SELECT COUNT(*) FROM users WHERE role='student') students,(SELECT COUNT(*) FROM users WHERE role='teacher') teachers,(SELECT COUNT(*) FROM users WHERE until>?) subs,(SELECT COUNT(*) FROM codes WHERE used_by IS NULL) free", Date.now()).first()
-      const d = await q(e, "SELECT day,n,tin,tout FROM usage WHERE user='*' ORDER BY day DESC LIMIT 14").all()
+      const d = await q(e, "SELECT u.day,u.n,u.tin,u.tout,COALESCE(w.n,0) web FROM usage u LEFT JOIN usage w ON w.user='*' AND w.day='w'||u.day WHERE u.user='*' AND u.day NOT LIKE 'w%' ORDER BY u.day DESC LIMIT 14").all()
       return json({ codes: codes.map(dashed), stats: s, days: d.results })
     }
   }

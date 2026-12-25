@@ -13,7 +13,10 @@ The interface borrows from the Figma editor: a canvas, a layers panel, an inspec
 | 3D labs | 17 scenes driven by the real equations: change a value and the scene, the readings and the chart follow. Each lab lists its own equations, substitutes the current values step by step, checks the result a second way, and shows how a 1% measurement error changes it. Results use 3 to 6 significant digits |
 | Exercises | 237 exercises with a mark for every question: reworded bac questions, model tests and teachers' series (units 1 to 5) and original ones (all of units 6 and 7). Graphs are drawn on millimetre paper and read by counting divisions |
 | Teacher « أستاذي » | A plan for today from the time the student has and their weakest unit, a time map of the exam (minutes per point), tips, a « حل بالوقت » mode on every exercise with a share of time for each question, and advice after each attempt |
-| AI teacher | Explains, trains one question at a time, corrects a photo of the answer, and knows the student's level and the exercise that is open. Needs the server build and your own API key |
+| Search | Searches every paragraph of the lessons, summaries, formulas, exercises and glossary, offline, and opens the exact paragraph. Understands Arabic, French, symbols (`τ`, `t1/2`), a formula typed by hand (`E=mc2`) and spelling mistakes |
+| AI teacher | Explains, trains one question at a time, corrects a photo of the answer, and knows the student's level and the exercise that is open. Before each answer it reads the closest paragraphs of the app and links to them; the app then recomputes the numeric equalities of the answer and flags the wrong ones. It can search the web on request and lists the pages it used. For a teacher account it helps with lesson plans, new questions with marks, and remedial work. Needs the server build and your own API key |
+| Tools | Scientific calculator with significant digits, molar mass, unit converter, tables of constants, ionic conductivities, pKa and indicators, and exam information with links to the official sites |
+| Test maker | Picks solved exercises by unit, duration and level, shares 20 points over the questions, and prints the paper and its marked answer sheet |
 | Mock exam | Two papers of 3 exercises scaled to 20 points: read both, choose one. Timed for the chosen stream, with a clock for each exercise and a review of how the time was spent |
 | Accounts | Student or teacher, by email or Algerian phone number. Teachers open classes with a join code, set homework and follow progress. Subscriptions use codes that you issue. Server build only |
 | Videos | 3256 YouTube videos and 237 playlists by Algerian teachers, sorted by unit, lesson and type (explanation, summary, exercises, past bac papers), with search. Links only: the videos belong to their authors |
@@ -56,6 +59,9 @@ Accounts, classes, subscriptions and the AI teacher need a small server: a Cloud
 - `src/figures/`: the drawings. `graph.tsx` draws graphs on millimetre paper, `g1.tsx` to `g5.tsx` hold their scales and data; every graph `id` with a projection also gives `id-s` for the solution.
 - `src/physics/index.ts`: the models. `src/sims/defs.ts`: each lab's parameters, readings and charts. `src/sims/calc.ts`: each lab's equations, step-by-step substitutions and checks (`tests/calc.test.ts` evaluates every substitution and compares it with the model). `src/three/scenes/`: the 3D scenes.
 - `src/lib/coach.ts`: time budgets, daily plan and advice. `src/lib/prompt.ts`: the instructions of the AI teacher. `src/lib/file.ts`: what it receives about the student and the open lesson or exercise.
+- `src/lib/search.ts`: the search engine, its synonyms (`SAME`) and the paragraphs given to the AI teacher. `tests/search.test.ts` lists queries with the result they must reach: add a line there when a search disappoints.
+- `src/lib/evaltex.ts`: recomputes numeric equalities written in LaTeX, in the content (tests) and in the AI teacher's answers. `src/lib/maker.ts`: the test maker. `src/lib/tools.ts`: calculator, units and constants.
+- `src/pages/Tools.tsx`, tab « معلومات البكالوريا »: durations, coefficients and news, with their sources and the date they were checked. Update it when the official 2027 calendar is out.
 - `server/index.ts`: accounts, classes, codes. `server/tutor.ts`: the AI teacher's gateway and daily limits.
 - `node scripts/thumbs.mjs` redraws the gallery images (needs Playwright and the dev server on port 5199).
 
@@ -70,4 +76,6 @@ Accounts, classes, subscriptions and the AI teacher need a small server: a Cloud
 - Bac questions are reworded. They are not the official papers, and the marks per question are ours.
 - The level shown for each unit is an estimate from finished lessons, quizzes and the student's own marks. The daily plan uses it.
 - The time for each question is its share of the marks, after 15 minutes of reading and 15 of checking.
+- The check on the AI teacher's numbers covers equalities written with numbers only. It does not judge the choice of formula or the reasoning, and it skips equalities whose two sides use different units.
+- The working time of a generated test is estimated from the marks of its exercises (9 or 12 minutes per point).
 - The default exam date is an estimate and can be edited on the home page.

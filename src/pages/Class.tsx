@@ -10,7 +10,7 @@ import { useSend } from './Account'
 import { dm } from './Coach'
 
 const num = (v: number) => String(+v.toFixed(1)).replace('.', ',')
-const TOOLS = [['exam', 'clock', 'موضوع تجريبي', 'ثلاثة تمارين من 20 نقطة، جاهزة للعرض على القسم'], ['exercises', 'pen', 'التمارين المحلولة', 'بسلم التنقيط، مصنفة حسب الوحدة'], ['lab', 'cube', 'المخابر', 'اعرض الظاهرة ثلاثية الأبعاد في الدرس'], ['videos', 'text', 'ملفات PDF', 'درس وملخص وتمارين كل وحدة، للطباعة'], ['coach/ask', 'coach', 'الأستاذ الذكي', 'يساعدك في تحضير سؤال أو شرح']]
+const TOOLS = [['maker', 'text', 'اصنع فرضا', 'اختر الوحدات والمدة: ورقة أسئلة وإجابة بسلم من 20'], ['exam', 'clock', 'موضوع تجريبي', 'ثلاثة تمارين من 20 نقطة، جاهزة للعرض على القسم'], ['exercises', 'pen', 'التمارين المحلولة', 'بسلم التنقيط، مصنفة حسب الوحدة'], ['lab', 'cube', 'المخابر', 'اعرض الظاهرة ثلاثية الأبعاد في الدرس'], ['videos', 'play', 'ملفات PDF وفيديو', 'درس وملخص وتمارين كل وحدة، للطباعة'], ['coach/ask', 'coach', 'الأستاذ الذكي', 'مذكرة درس، سؤال جديد بسلمه، أو خطة معالجة'], ['search', 'search', 'البحث', 'أين يوجد كل قانون أو برهان أو تجربة'], ['tools/data', 'calc', 'معطيات وحاسبة', 'ثوابت، كتل مولية، وحدات، ومعلومات البكالوريا']]
 export function ClassPage({ id }: { id?: string }) {
   const a = useAccount(), [cs, setCs] = useState<Class[]>(), [err, setErr] = useState(''), ok = a.user?.role === 'teacher'
   useEffect(() => { if (!ok) return; let on = true; classes().then((x) => on && setCs(x), (x) => on && setErr(say(x))); return () => { on = false } }, [ok])

@@ -5,6 +5,7 @@ import 'katex/dist/katex.min.css'
 import './styles.css'
 import './sheet.css'
 import './coach.css'
+import './tools.css'
 import App from './App'
 createRoot(document.getElementById('root')!).render(<App />)
 if (import.meta.env.PROD && 'serviceWorker' in navigator && /^https?:/.test(location.protocol)) {

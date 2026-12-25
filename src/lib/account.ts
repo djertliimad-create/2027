@@ -7,9 +7,9 @@ import { get, merge, reset, set, synced, tidy, watch, type State } from './store
 export const SERVER = import.meta.env.MODE === 'server'
 export type Role = 'student' | 'teacher'
 export interface User { id: string; kind: 'email' | 'phone'; login: string; role: Role; name: string; stream: State['stream']; until: number }
-interface Me { user: User | null; left: number; cfg: { ai: boolean; free: number; sub: number; plan: string }; recovery?: string; days?: number }
+interface Me { user: User | null; left: number; cfg: { ai: boolean; free: number; sub: number; plan: string; /** أسئلة البحث في الويب لكل يوم، 0 إذا كان مغلقا */ web: number }; recovery?: string; days?: number }
 export interface Acc { state: 'wait' | 'guest' | 'in' | 'offline'; user: User | null; left: number; cfg: Me['cfg']; recovery?: string }
-let acc: Acc = { state: SERVER ? 'wait' : 'guest', user: null, left: 0, cfg: { ai: false, free: 3, sub: 25, plan: '' } }
+let acc: Acc = { state: SERVER ? 'wait' : 'guest', user: null, left: 0, cfg: { ai: false, free: 3, sub: 25, plan: '', web: 0 } }
 const subs = new Set<() => void>()
 const put = (p: Partial<Acc>) => { acc = { ...acc, ...p }; subs.forEach((f) => f()) }
 export const account = () => acc
@@ -23,7 +23,7 @@ const TEXT: Record<string, string> = {
   wrong: 'البريد أو الرقم أو كلمة السر غير صحيح.', exists: 'يوجد حساب بهذا البريد أو الرقم. اختر «دخول».', wait: 'محاولات كثيرة. انتظر ربع ساعة ثم أعد المحاولة.', recovery: 'رمز الاسترجاع لا يطابق هذا الحساب.', name: 'اكتب اسما من حرفين على الأقل.',
   code: 'هذا الرمز غير صحيح أو استُعمل من قبل.', class: 'لا يوجد قسم بهذا الرمز. تأكد منه مع أستاذك.', full: 'القسم ممتلئ (60 تلميذا).', many: 'بلغت الحد الأقصى. احذف ما لا تحتاجه أولا.', role: 'هذه الصفحة لا تخص نوع حسابك.', admin: 'مفتاح الإدارة غير صحيح.',
   quota: 'أنهيت رسائل اليوم. تتجدد عند منتصف الليل.', 'quota-free': 'أنهيت الرسائل المجانية لهذا اليوم. تتجدد عند منتصف الليل، والاشتراك يعطيك رسائل أكثر.', cap: 'الأستاذ الذكي مشغول جدا اليوم. عد غدا، وتابع تدريبك في التمارين.',
-  'ai-off': 'الأستاذ الذكي غير مفعّل في هذا الخادم بعد.', 'ai-setup': 'إعداد الأستاذ الذكي ناقص في الخادم. أخبر صاحب التطبيق.', busy: 'الأستاذ يجيب عن أسئلة كثيرة الآن. أعد المحاولة بعد دقيقة.', 'ai-bad': 'لم يُقبل هذا السؤال. اختصره أو غيّر الصورة.', 'ai-down': 'انقطع الاتصال بالأستاذ. أعد المحاولة.', refusal: 'اعتذر الأستاذ عن هذا السؤال. اكتبه بصيغة أخرى قريبة من الدرس.', image: 'الصورة غير صالحة. استعمل صورة JPEG أو PNG.', big: 'الرسالة كبيرة جدا.',
+  'web-quota': 'أنهيت أسئلة البحث في الويب لهذا اليوم. أطفئ زر الويب وأعد السؤال: يجيبك الأستاذ من محتوى التطبيق.', 'web-off': 'البحث في الويب غير متاح هنا. أطفئ زر الويب وأعد السؤال.', 'ai-off': 'الأستاذ الذكي غير مفعّل في هذا الخادم بعد.', 'ai-setup': 'إعداد الأستاذ الذكي ناقص في الخادم. أخبر صاحب التطبيق.', busy: 'الأستاذ يجيب عن أسئلة كثيرة الآن. أعد المحاولة بعد دقيقة.', 'ai-bad': 'لم يُقبل هذا السؤال. اختصره أو غيّر الصورة.', 'ai-down': 'انقطع الاتصال بالأستاذ. أعد المحاولة.', refusal: 'اعتذر الأستاذ عن هذا السؤال. اكتبه بصيغة أخرى قريبة من الدرس.', image: 'الصورة غير صالحة. استعمل صورة JPEG أو PNG.', big: 'الرسالة كبيرة جدا.',
 }
 export const say = (e: unknown) => TEXT[e instanceof ApiError ? e.code : ''] ?? 'حدث خطأ غير متوقع. أعد المحاولة.'
 
