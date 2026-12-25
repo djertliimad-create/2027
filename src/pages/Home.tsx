@@ -1,14 +1,16 @@
 import { UNITS, STREAMS, type Stream } from '../content/units'
 import { LESSONS, EXERCISES, FORMULAS, core, forStream } from '../lib/content'
+import { isDone, mins } from '../lib/coach'
+import { refTitle } from '../lib/file'
 import { day, daysTo, set, useStore } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
-import { Art, Frame, Icon, Meter } from '../ui/bits'
+import { Art, Frame, Icon, Meter, Rich } from '../ui/bits'
 import { MiniLab } from '../ui/Lab'
 
 const HERO = { h: 35.8, e: 0, pl: 0 }
 export function StreamPick() {
   const s = useStore()
-  return <div className="seg streams" role="radiogroup" aria-label="الشعبة">{(Object.keys(STREAMS) as Stream[]).map((k) => <button key={k} role="radio" aria-checked={s.stream === k} className={s.stream === k ? 'on' : ''} onClick={() => set({ stream: k })}>{STREAMS[k].name}</button>)}</div>
+  return <div className="seg streams" role="radiogroup" aria-label="الشعبة">{(Object.keys(STREAMS) as Stream[]).map((k) => <button type="button" key={k} role="radio" aria-checked={s.stream === k} className={s.stream === k ? 'on' : ''} onClick={() => set({ stream: k })}>{STREAMS[k].name}</button>)}</div>
 }
 export const useNext = () => { const s = useStore(), ls = core(forStream(LESSONS, s.stream)); return ls.find((l) => !s.done[l.id]) }
 export function UnitFrames() {
@@ -19,6 +21,11 @@ export function UnitFrames() {
       <Art n={u.n} /><h3><small>الوحدة {u.n}</small>{u.short}</h3><p>{u.blurb}</p></Frame>
       {on && <span className="cursor" aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M2 2l6 19 4-8 8-3z" fill="var(--sel)" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg><b>أنت هنا</b></span>}</a>
   })}</div>
+}
+/** عمل اليوم في سطر واحد، تحت الوحدات */
+function CoachStrip() {
+  const s = useStore(), now = day(), p = s.plan?.day === now && s.plan.stream === s.stream ? s.plan : undefined, next = p?.items.find((x) => !isDone(x, s, now)), ok = p?.items.filter((x) => isDone(x, s, now)).length ?? 0
+  return <a className="strip" href="#coach"><Icon n="coach" s={30} /><span><b>{!p ? 'أستاذك المرافق' : next ? `خطة اليوم: ${ok} من ${p.items.length}` : 'أنهيت خطة اليوم'}</b><small>{!p ? 'قل له كم من الوقت عندك اليوم، فيختار لك ما تدرسه وما تتدرب عليه، ويعلمك كيف توزع وقتك.' : next ? <>الموالي: <Rich s={next.k === 'cards' ? 'بطاقات القوانين' : next.k === 'exam' ? 'موضوع تجريبي كامل' : refTitle(`${next.k}-${next.id}`) ?? ''} />، {mins(next.min)}</> : 'استرح، أو اسأله عما لم تفهمه.'}</small></span><Icon n="next" /></a>
 }
 export default function Home() {
   const s = useStore(), next = useNext(), left = daysTo(s.examDate), ls = core(forStream(LESSONS, s.stream)), done = ls.filter((l) => s.done[l.id]).length
@@ -36,6 +43,7 @@ export default function Home() {
       <Frame on name={<><Icon n="cube" s={15} /> المخبر · قمر جيومستقر</>} pill="اسحب المشهد لتدويره" className="herolab"><MiniLab def={sim('satellite')!} start={HERO} /></Frame>
     </section>
     <section className="board"><h2>الوحدات</h2><UnitFrames /></section>
+    <CoachStrip />
     <section className="today">
       <a className="panel" href="#review"><Icon n="cards" s={24} /><h3>بطاقات القوانين</h3><b>{due}</b><p>بطاقة تنتظر المراجعة اليوم</p></a>
       <a className="panel" href="#exam"><Icon n="clock" s={24} /><h3>موضوع تجريبي</h3><b dir="ltr">{STREAMS[s.stream].hours === 3.5 ? '3h30' : '4h30'}</b><p>3 تمارين من 20 نقطة، بتوقيت الامتحان</p></a>

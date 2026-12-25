@@ -1,5 +1,5 @@
 import { bidi } from '../lib/bidi'
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, type MouseEvent, type ReactNode } from 'react'
 import type { Block } from '../lib/content'
 import { symParts } from '../lib/sym'
 import { pieces, tex } from '../lib/tex'
@@ -13,6 +13,7 @@ const PATHS: Record<string, ReactNode> = {
   eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></>, eyeoff: <path d="M3 10c2 3 5 5 9 5s7-2 9-5M6 14l-1.5 2.5M12 15v3M18 14l1.5 2.5" />,
   plus: <path d="M12 5v14M5 12h14" />, minus: <path d="M5 12h14" />, cube: <path d="m12 4 7 4v8l-7 4-7-4V8z" />, check: <path d="m5 12.5 4.5 4.5L19 7.5" />, search: <><circle cx="11" cy="11" r="6" /><path d="m15.5 15.5 5 5" /></>,
   text: <path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6" />, formula: <path d="M17 5H7l6 7-6 7h10" />, bulb: <path d="M9 18h6M10 21h4M8 14.5a6 6 0 1 1 8 0c-.7.7-1 1.3-1 2.5H9c0-1.2-.3-1.8-1-2.5z" />, warn: <path d="M12 4 3 19.5h18zM12 10v4.5M12 17v.2" />, list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.1M4.5 12h.1M4.5 18h.1" />,
+  user: <><circle cx="12" cy="8.5" r="4" /><path d="M4.5 20c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5" /></>, users: <><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 19c.8-3.4 3.4-5 6.5-5s5.700 1.600 6.500 5M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.500 14.300c2.200.6 3.500 2.200 4 4.700" /></>, coach: <><path d="M12 4 2.500 8.500 12 13l9.500-4.500z" /><path d="M6.500 10.500V16c1.600 1.500 3.500 2.200 5.500 2.200s3.900-.7 5.500-2.200v-5.500M21.500 8.500V14" /></>, send: <path d="M20 12H5M11 5.500 4.500 12l6.500 6.500" />, camera: <><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z" /><circle cx="12" cy="13" r="3.300" /></>, key: <><circle cx="8" cy="15" r="4" /><path d="m11 12 8.500-8.500M16 7l3 3" /></>, copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5.500A1.500 1.500 0 0 0 14.500 4H5.500A1.500 1.500 0 0 0 4 5.500v9A1.500 1.500 0 0 0 5.500 16H8" /></>, trash: <path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13" />, stop: <rect x="7" y="7" width="10" height="10" rx="1.500" fill="currentColor" />,
   close: <path d="m6 6 12 12M18 6 6 18" />, clock: <><circle cx="12" cy="12" r="8" /><path d="M12 7.5V12l3 2" /></>, next: <path d="M14.5 5.5 8 12l6.5 6.5" />, prev: <path d="M9.5 5.5 16 12l-6.5 6.5" />, chart: <path d="M4 4v16h16M7.5 15l4-5 3 3 5-7" />, sliders: <path d="M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4" />,
 }
 export const Icon = ({ n, s = 20 }: { n: string; s?: number }) => <svg className="ic" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{PATHS[n]}</svg>
@@ -59,3 +60,10 @@ export const UNIT_ART: Record<number, ReactNode> = {
   7: <><path d="M14 20v140" stroke="#2c3d40" strokeWidth="9" strokeLinecap="round" /><path d="M14 118h14l8-22 14 44 14-44 14 44 14-44 14 44 8-22h16" fill="none" stroke="#2c3d40" strokeWidth="6" strokeLinejoin="round" /><rect x="130" y="88" width="62" height="62" rx="9" fill="#c94b35" /><path d="M30 46c18-36 36-36 54 0s36 36 54 0 36-36 54 0 24 32 34 24" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" /></>,
 }
 export const Art = ({ n }: { n: number }) => <svg className="art" viewBox="0 0 240 166" aria-hidden="true">{UNIT_ART[n]}</svg>
+
+const framed = (() => { try { return self !== top } catch { return true } })()
+/** نموذج يعمل أيضا داخل إطار معزول يمنع إرسال النماذج: هناك نلتقط نقرة زر الإرسال، ومفتاح Enter يمر بها */
+export function Form({ className, send, children }: { className?: string; send(): unknown; children: ReactNode }) {
+  const click = (e: MouseEvent<HTMLFormElement>) => { const b = (e.target as Element).closest('button'); if (b?.type !== 'submit') return; e.preventDefault(); if (e.currentTarget.reportValidity()) send() }
+  return <form className={className} onClick={framed ? click : undefined} onSubmit={(e) => { e.preventDefault(); send() }}>{children}</form>
+}

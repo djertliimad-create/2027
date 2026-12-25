@@ -12,7 +12,10 @@ The interface borrows from the Figma editor: a canvas, a layers panel, an inspec
 | Lessons | 30 lessons in 6 units, with derivations, lab protocols, common mistakes and a quiz. 5 extra lessons are kept apart. Lessons, summaries, data and key ideas are laid out as numbered A4 sheets, on screen and on paper, with an adjustable font size |
 | 3D labs | 17 scenes driven by the real equations: change a value and the scene, the readings and the chart follow. Each lab lists its own equations, substitutes the current values step by step, checks the result a second way, and shows how a 1% measurement error changes it. Results use 3 to 6 significant digits |
 | Exercises | 237 exercises with a mark for every question: reworded bac questions, model tests and teachers' series (units 1 to 5) and original ones (all of units 6 and 7). Graphs are drawn on millimetre paper and read by counting divisions |
-| Mock exam | 3 exercises scaled to 20 points, timed for the chosen stream |
+| Teacher « أستاذي » | A plan for today from the time the student has and their weakest unit, a time map of the exam (minutes per point), tips, a « حل بالوقت » mode on every exercise with a share of time for each question, and advice after each attempt |
+| AI teacher | Explains, trains one question at a time, corrects a photo of the answer, and knows the student's level and the exercise that is open. Needs the server build and your own API key |
+| Mock exam | Two papers of 3 exercises scaled to 20 points: read both, choose one. Timed for the chosen stream, with a clock for each exercise and a review of how the time was spent |
+| Accounts | Student or teacher, by email or Algerian phone number. Teachers open classes with a join code, set homework and follow progress. Subscriptions use codes that you issue. Server build only |
 | Videos | 3256 YouTube videos and 237 playlists by Algerian teachers, sorted by unit, lesson and type (explanation, summary, exercises, past bac papers), with search. Links only: the videos belong to their authors |
 | PDF | For each unit: full course, summary and solved exercises, generated from the same content |
 | Review | Formula flashcards with spaced repetition, formula sheet, Arabic/French/English glossary |
@@ -23,7 +26,7 @@ The bac questions, model tests and series of units 1 to 5 come from the files of
 Topics outside the summary (hydrogen atom, electrolysis, oscillations) are tagged « خارج الملخص » and do not count towards progress, the mock exam or the daily cards.
 
 The stream (علوم تجريبية، رياضيات، تقني رياضي) decides which units, exercises and exam length are shown.
-Progress is stored in the browser only. After the first visit the app also works offline.
+Without the server, progress is stored in the browser only. With it, progress also follows the account from one device to another. After the first visit the app works offline, except accounts, classes and the AI teacher.
 
 ## Run it
 
@@ -33,7 +36,8 @@ Needs Node 22 or newer.
 npm install
 npm run dev      # http://localhost:5173
 npm test         # physics, content and simulation checks; recomputes every numeric equality in the text
-npm run build    # static site in dist/
+npm run build    # static site in dist/, no accounts
+npm run build:server   # the same app with accounts and the AI teacher, for Cloudflare
 npm run pdf      # after VITE_PDF=1 npm run build: PDF files in dist/pdf (needs Playwright)
 npm run build:single   # the whole app in one file, dist/majal.html, opens offline with a double click
 ```
@@ -43,12 +47,16 @@ npm run build:single   # the whole app in one file, dist/majal.html, opens offli
 `dist/` is a plain static site and works from any folder.
 For GitHub Pages: open Settings > Pages, choose **GitHub Actions** as the source, then push to `main`. The workflow in `.github/workflows/ci.yml` publishes it.
 
+Accounts, classes, subscriptions and the AI teacher need a small server: a Cloudflare Worker with a D1 database, described in `wrangler.jsonc`. `npm run deploy` publishes both from one address. Steps, settings, costs and privacy notes: [docs/server.md](docs/server.md) (Arabic).
+
 ## Edit the content
 
 - `src/content/u1.md` to `u7.md`: lessons, in the order of the summary. `exercises.md` and `x1.md` to `x7.md` (bac questions, model tests and series of units 1 to 5, original exercises of units 6 and 7), `formulas.md`, `glossary.md`, `videos.md`: the rest. Formulas are LaTeX between `$`.
 - `src/content/units.ts`: units, streams, exam durations and coefficients.
 - `src/figures/`: the drawings. `graph.tsx` draws graphs on millimetre paper, `g1.tsx` to `g5.tsx` hold their scales and data; every graph `id` with a projection also gives `id-s` for the solution.
 - `src/physics/index.ts`: the models. `src/sims/defs.ts`: each lab's parameters, readings and charts. `src/sims/calc.ts`: each lab's equations, step-by-step substitutions and checks (`tests/calc.test.ts` evaluates every substitution and compares it with the model). `src/three/scenes/`: the 3D scenes.
+- `src/lib/coach.ts`: time budgets, daily plan and advice. `src/lib/prompt.ts`: the instructions of the AI teacher. `src/lib/file.ts`: what it receives about the student and the open lesson or exercise.
+- `server/index.ts`: accounts, classes, codes. `server/tutor.ts`: the AI teacher's gateway and daily limits.
 - `node scripts/thumbs.mjs` redraws the gallery images (needs Playwright and the dev server on port 5199).
 
 ## Simplifications to know about
@@ -60,4 +68,6 @@ For GitHub Pages: open Settings > Pages, choose **GitHub Actions** as the source
 - The esterification lab uses illustrative rate constants. The equilibrium yields follow K = 4 for a primary alcohol.
 - Particle counts and sizes are symbolic, not to scale.
 - Bac questions are reworded. They are not the official papers, and the marks per question are ours.
+- The level shown for each unit is an estimate from finished lessons, quizzes and the student's own marks. The daily plan uses it.
+- The time for each question is its share of the marks, after 15 minutes of reading and 15 of checking.
 - The default exam date is an estimate and can be edited on the home page.

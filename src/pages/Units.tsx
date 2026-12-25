@@ -1,6 +1,7 @@
 import { SOURCE, unit } from '../content/units'
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { EXERCISES, INDEX, LESSONS, PART, PARTS, core, forStream, lesson, type Part } from '../lib/content'
+import { Fab } from '../ui/Chat'
 import { set, useStore } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
 import type { SimDef } from '../sims/types'
@@ -61,5 +62,5 @@ export function LessonPage({ id }: { id: string }) {
         <h2 id="quiz">اختبر نفسك</h2><Quiz key={l.id} id={l.id} qs={l.quiz} />
         <footer><button className={`btn ${s.done[l.id] ? 'ok' : ''}`} onClick={() => set((o) => { const done = { ...o.done }; if (done[l.id]) delete done[l.id]; else done[l.id] = 1; return { done } })}>{s.done[l.id] ? <><Icon n="check" /> أنهيت هذا الدرس</> : 'ضع علامة: أنهيت الدرس'}</button>
           <span>{ls[i - 1] && <a href={`#lesson-${ls[i - 1].id}`}><Icon n="prev" /> {ls[i - 1].title}</a>}{ls[i + 1] && <a href={`#lesson-${ls[i + 1].id}`}>{ls[i + 1].title} <Icon n="next" /></a>}</span></footer>
-      </div></div></div>
+      </div></div><Fab id={`lesson-${l.id}`} /></div>
 }

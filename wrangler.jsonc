@@ -1,0 +1,14 @@
+{
+  // مجال على Cloudflare: التطبيق والخادم من عنوان واحد. التشغيل: npx wrangler@4 deploy
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "majal",
+  "main": "server/index.ts",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "npm run build:server" },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // قاعدة البيانات تُنشأ عند أول نشر، والجداول عند أول طلب
+  "d1_databases": [{ "binding": "DB", "database_name": "majal" }],
+  // المتغيرات والأسرار تُضاف من لوحة Cloudflare وتبقى عند كل نشر. القائمة والقيم الافتراضية في docs/server.md
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
