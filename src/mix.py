@@ -1,12 +1,13 @@
 # clean sound track of a lesson: only the voice, one soft bell at the start, soft ticks while the pupil thinks, a soft bell with the answer
 # python src/mix.py [lesson ...] -> src/build/voice/<lesson>.wav and .json (times of every sentence, used by spoken.mjs); src/sound.sh puts it in the videos
 # needs numpy, soundfile, ffmpeg and: src/build/texts.json, src/build/audio/<lesson>.json (texts.mjs, voice.py: the times of the pictures) and the voice, either
-#   src/takes/<lesson>.mp3 + .json   one ElevenLabs recording of the whole lesson with the time of every word (voice Khaled, model eleven_v4), or
+#   src/takes/<lesson>.mp3 + .json   one ElevenLabs recording of the whole lesson with the time of every word (voice Khaled, model eleven_v4), or without word times: align.py makes the .json, or
 #   src/build/takes/<lesson>_<k>.wav   one file for each sentence from takes.py; k: 0 title, 1 opening question, 2... steps, then question and answer
 import sys,json,os,subprocess,numpy as np,soundfile as sf
 SRC=os.path.dirname(os.path.abspath(__file__))+'/'; B=SRC+'build/'; R=44100
 texts={x['id']:x for x in json.load(open(B+'texts.json'))}
 def split(g):                   # [[[char0,char1,start,end] for each phrase] for each sentence]
+    if 'phrases' in g: return g['phrases']      # found by align.py
     w=g['words']; k=0; res=[]
     for l in g['lines']:
         ws=l.split(); n=len(ws); seg=w[k:k+n]; assert [q[0] for q in seg]==ws,ws; k+=n; tot=sum(len(q)+1 for q in ws); ph=[]; c=0; st=None

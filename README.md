@@ -152,6 +152,7 @@ pip install piper-tts numpy soundfile sherpa-onnx
 node texts.mjs                                # lesson texts -> build/texts.json
 python voice.py path/to/ar_JO-kareem-medium.onnx     # narration and timing -> build/audio
 python takes.py && python mix.py              # the clean sound track: best of three takes, no music under the voice -> build/voice
+python lines.py                                  # text for the ElevenLabs recordings -> takes/lines.json; put a recording in takes/<lesson>.mp3, then python align.py <lesson> && python mix.py <lesson>
 node render.mjs shots 1 2 3                   # still pictures, to check a lesson quickly
 node render.mjs at 84 5:9 2:3.5               # one still of a chosen moment: step 5 after 9 s, step 2 after 3.5 s
 node check.mjs 1 2 3                          # goes through the whole timeline and reports script errors
