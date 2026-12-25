@@ -20,7 +20,7 @@ function Page({ r }: { r: string }) {
   const [id, sub] = r.slice(r.indexOf('-') + 1).split('/')
   if (r === 'units') return <Units />
   if (/^unit-[1-7](\/|$)/.test(r)) return <UnitPage key={id} n={+id} part={PARTS.find(([k]) => k === sub)?.[0] ?? ('lesson' satisfies Part)} />
-  if (r === 'videos') return <Suspense fallback={<p className="wait">جار تحميل الفيديوهات…</p>}><VideosPage /></Suspense>
+  if (r === 'videos') return <Suspense fallback={<p className="vwait">جار تحميل الفيديوهات…</p>}><VideosPage /></Suspense>
   if (/^print-[1-7](\/|$)/.test(r)) return <PrintPage key={r} n={+id} doc={sub} />
   if (r === 'index') return <IndexPage />
   if (r.startsWith('lesson-')) return <LessonPage key={id} id={id} />

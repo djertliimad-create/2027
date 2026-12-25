@@ -38,7 +38,7 @@ export function UnitPage({ n, part }: { n: number; part: Part }) {
     <div className="upart prose" key={part}>
       {part === 'lesson' && <><h2>دروس الوحدة</h2>{main.map(card)}{more.length > 0 && <><h2>للتوسع، خارج الملخص</h2>{more.map(card)}</>}</>}
       {part === 'labs' && <><h2>جرّب بنفسك</h2><p>غيّر المقادير وراقب المشهد والمنحنى معا، ثم قارن مع القانون في الملخص.</p><div className="grid labs">{SIMS.filter((d) => d.unit === n).map((d) => <LabCard key={d.id} d={d} />)}</div></>}
-      {part === 'videos' && <Suspense fallback={<p className="wait">جار تحميل الفيديوهات…</p>}><UnitVideos n={n} /></Suspense>}
+      {part === 'videos' && <Suspense fallback={<p className="vwait">جار تحميل الفيديوهات…</p>}><UnitVideos n={n} /></Suspense>}
       {part !== 'lesson' && part !== 'labs' && part !== 'videos' && <Blocks bs={PART[n][part]} />}
       {part === 'apps' && <><h2>تمارين شاملة محلولة بسلم التنقيط</h2><ExGroups xs={EXERCISES.filter((e) => e.unit === n)} /><h2>اختبار الوحدة</h2><Quiz key={n} id={`unit-${u.quiz}`} qs={main.flatMap((l) => l.quiz)} /></>}
       <div className="upnext">{link(i - 1, 'prev') || <span />}{link(i + 1, 'next')}</div>
