@@ -3,9 +3,10 @@ import { C, Fn, type Build } from '../kit'
 import { levelE, wavelength, wlColor } from '../../physics'
 import { fmt } from '../../lib/format'
 const Rn = (n: number) => 0.42 + n * 0.46
+// التسميات على اليسار بالتناوب، حتى لا تتراكب ولا تعترض الفوتون
 const build: Build = (k) => {
   k.ball(0.26, k.mat(C.red, { rough: 0.3 }), 0, 1, 0); const on = k.mat(C.ink), off = k.mat('#ffffff', { op: 0.9 })
-  const rings = [1, 2, 3, 4, 5, 6].map((n) => { const m = k.mesh(new THREE.TorusGeometry(Rn(n), 0.022, 10, 140), off, 0, 1, 0); m.rotation.x = Math.PI / 2; m.castShadow = false; return m }), tn = [1, 2, 3, 4, 5, 6].map((n) => k.tag().text(`n=${n}`).at(0, 1, Rn(n)))
+  const rings = [1, 2, 3, 4, 5, 6].map((n) => { const m = k.mesh(new THREE.TorusGeometry(Rn(n), 0.022, 10, 140), off, 0, 1, 0); m.rotation.x = Math.PI / 2; m.castShadow = false; return m }), tn = [1, 2, 3, 4, 5, 6].map((n) => { const a = Math.PI * (n % 2 ? 5 / 6 : 7 / 6); return k.tag().text(`n=${n}`).at(Rn(n) * Math.cos(a), 1, Rn(n) * Math.sin(a)) })
   const e = k.ball(0.15, k.mat(C.blue, { rough: 0.3, emissive: C.blue, glow: 0.3 })), pm = k.mat('#fff', { emissive: '#fff', glow: 0.9 })
   const ph = k.tube(new Fn((u) => [(u - 0.5) * 1.7, 0.17 * Math.sin(u * 12 * Math.PI) * Math.sin(u * Math.PI), 0]), 0.035, pm, 220), tag = k.tag('live')
   return (p, t, L) => {

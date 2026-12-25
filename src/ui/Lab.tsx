@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { UNITS } from '../content/units'
-import { fmt, short } from '../lib/format'
+import { fmt, full, short } from '../lib/format'
 import { defaults, type P, type Param, type SimDef } from '../sims/types'
 import type { Engine } from '../three/engine'
 import { Chart } from './Chart'
 import { Icon, Sym } from './bits'
+import { MiniCalc } from './Calc'
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** حالة المخبر: المقادير، الطبقات، الزمن. المشهد يُرسم في كل إطار والواجهة 15 مرة في الثانية. */
@@ -71,12 +72,14 @@ export function Toolbar({ s, full }: { s: Sim; full?: boolean }) {
 export function Field({ d, v, set }: { d: Param; v: number; set: (v: number) => void }) {
   const [txt, setTxt] = useState<string | null>(null), id = `p-${d.key}`
   const snap = (x: number) => +Math.max(d.min, Math.min(d.max, Math.round((x - d.min) / d.step) * d.step + d.min)).toFixed(6)
-  const commit = () => { const x = parseFloat((txt ?? '').replace(',', '.')); if (Number.isFinite(x)) set(snap(x)); setTxt(null) }
+  // القيمة المكتوبة تؤخذ كما هي (4,7 تبقى 4,7)، والمزلاج وحده يقفز بالخطوات
+  const typed = (x: number) => Math.max(d.min, Math.min(d.max, d.int ? Math.round(x) : +x.toPrecision(6)))
+  const commit = () => { const x = parseFloat((txt ?? '').replace(',', '.').replace('−', '-')); if (Number.isFinite(x)) set(typed(x)); setTxt(null) }
   if (d.options) return <div className="field"><label htmlFor={id}>{d.label} {d.sym && <Sym s={d.sym} />}</label>
     {d.options.length <= 3 ? <div className="seg" role="radiogroup" aria-label={d.label}>{d.options.map((o, i) => <button key={o} role="radio" aria-checked={v === i} className={v === i ? 'on' : ''} onClick={() => set(i)}>{o}</button>)}</div>
       : <select id={id} value={v} onChange={(e) => set(+e.target.value)}>{d.options.map((o, i) => <option key={o} value={i}>{o}</option>)}</select>}</div>
   return <div className="field num"><label htmlFor={id}>{d.label} {d.sym && <Sym s={d.sym} />}</label>
-    <span className="inp" dir="ltr"><input id={id} inputMode="decimal" value={txt ?? short(v)} onChange={(e) => setTxt(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') commit(); const k = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; if (k) { e.preventDefault(); setTxt(null); set(snap(v + k * d.step * (e.shiftKey ? 10 : 1))) } }} />{d.unit && <i>{d.unit}</i>}</span>
+    <span className="inp" dir="ltr"><input id={id} inputMode="decimal" value={txt ?? full(v)} style={{ width: `${Math.max(4.4, (txt ?? full(v)).length + 0.6)}ch` }} onChange={(e) => setTxt(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') commit(); const k = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; if (k) { e.preventDefault(); setTxt(null); set(snap(v + k * d.step * (e.shiftKey ? 10 : 1))) } }} />{d.unit && <i>{d.unit}</i>}</span>
     <input type="range" dir="ltr" id={`${id}-r`} aria-label={d.label} min={d.min} max={d.max} step={d.step} value={v} onChange={(e) => set(snap(+e.target.value))} style={{ '--v': `${(100 * (v - d.min)) / (d.max - d.min)}%` } as React.CSSProperties} /></div>
 }
 export const Readouts = ({ s, n }: { s: Sim; n?: number }) => <dl className="reads">{s.def.readouts(s.p, s.t).slice(0, n).map((r, i) => <div key={i} className={r.hot ? 'hot' : ''}><dt>{r.label} {r.sym && <Sym s={r.sym} />}</dt><dd><bdi dir="auto">{r.value}</bdi>{r.unit && <small dir="auto">{r.unit}</small>}</dd></div>)}</dl>
@@ -88,5 +91,5 @@ export function Charts({ s }: { s: Sim }) {
 /** نسخة مدمجة داخل الدرس والصفحة الرئيسية */
 export function MiniLab({ def, start, fields = 2, reads = 3 }: { def: SimDef; start?: P; fields?: number; reads?: number }) {
   const s = useSim(def, start, true), ps = useMemo(() => def.params.filter((x) => !x.options).slice(0, fields), [def, fields])
-  return <div className="mini"><Stage s={s} /><Toolbar s={s} /><div className="minirow">{(ps.length ? ps : def.params.slice(0, 1)).map((d) => <Field key={d.key} d={d} v={s.p[d.key]} set={(v) => s.change({ [d.key]: v })} />)}</div><Readouts s={s} n={reads} /></div>
+  return <div className="mini"><Stage s={s} /><Toolbar s={s} /><div className="minirow">{(ps.length ? ps : def.params.slice(0, 1)).map((d) => <Field key={d.key} d={d} v={s.p[d.key]} set={(v) => s.change({ [d.key]: v })} />)}</div><Readouts s={s} n={reads} /><MiniCalc s={s} /></div>
 }

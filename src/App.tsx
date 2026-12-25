@@ -46,7 +46,14 @@ function Finder({ close }: { close: () => void }) {
 export default function App() {
   const r = useRoute(), s = useStore(), on = section(r), [find, setFind] = useState(false), main = useRef<HTMLElement>(null), first = useRef(true)
   const page = r.split('/')[0], at = r.split('/')[1]
-  useEffect(() => { const to = at?.startsWith('h-') && document.getElementById(at); if (to) to.scrollIntoView(); else scrollTo(0, 0); if (first.current) first.current = false; else main.current?.focus({ preventScroll: true }) }, [page])
+  useEffect(() => {
+    if (first.current) first.current = false; else main.current?.focus({ preventScroll: true })
+    const to = at?.startsWith('h-') && document.getElementById(at); if (!to) { scrollTo(0, 0); return }
+    // وصول الخطوط يعيد توزيع الأوراق: نبقى على القسم المطلوب إلى أن يتحرك القارئ
+    const o = new ResizeObserver(() => to.scrollIntoView()), stop = () => o.disconnect(), ev = ['wheel', 'touchstart', 'pointerdown', 'keydown'], t = setTimeout(stop, 4000)
+    o.observe(main.current!); ev.forEach((e) => addEventListener(e, stop, { once: true, passive: true }))
+    return () => { stop(); clearTimeout(t); ev.forEach((e) => removeEventListener(e, stop)) }
+  }, [page])
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && (e.key === '/' || e.key === 'k')) { e.preventDefault(); setFind(true) } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   return <><header className="bar"><a className="brand" href="#home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1e1e1e" /><g fill="none" strokeWidth="4"><ellipse cx="32" cy="32" rx="19" ry="8" stroke="#BF9EFF" transform="rotate(-35 32 32)" /><ellipse cx="32" cy="32" rx="19" ry="8" stroke="#6FDDAF" transform="rotate(35 32 32)" /></g><circle cx="32" cy="32" r="5.5" fill="#FF8A6B" /></svg>مجال</a>
     <nav className="nav" aria-label="الأقسام">{NAV.map(([h, l, i]) => <a key={h} href={`#${h}`} className={on === h ? 'on' : ''} aria-current={on === h ? 'page' : undefined}><Icon n={i} /><span>{l}</span></a>)}</nav>

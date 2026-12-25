@@ -1,5 +1,5 @@
 /** يفصل الرموز المركبة إلى أصل ودليل سفلي: uC → u + C */
-const RE = /(uC|uR|uL|ub|vlim|vx|vz|xmax|xf|xP|zS|EC|EL|El|Ec|Epe|Epp|Em|Nd|VE|pHE|pKa|Rc|nA|nB|Qr|tf|rf|Xm)(?![A-Za-zأ-ي])/g
+const RE = /(uC|uR|uL|ub|vlim|vx|vz|xmax|xf|xP|zS|EC|EL|El|Ec|Epe|Epp|Em|Nd|VE|pHE|pKa|Rc|nA|nB|Qr|tS|tP|tf|rf|Xm)(?![A-Za-zأ-ي])/g
 const CUT: Record<string, number> = { pHE: 2, pKa: 2 }
 export function symParts(s: string): { t: string; sub?: boolean }[] {
   const out: { t: string; sub?: boolean }[] = []; let i = 0

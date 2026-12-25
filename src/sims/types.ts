@@ -1,5 +1,5 @@
 export type P = Record<string, number>
-export interface Param { key: string; label: string; sym?: string; unit?: string; min: number; max: number; step: number; def: number; options?: string[]; show?: (p: P) => boolean }
+export interface Param { key: string; label: string; sym?: string; unit?: string; min: number; max: number; step: number; def: number; /** لا يقبل إلا الأعداد الصحيحة */ int?: true; options?: string[]; show?: (p: P) => boolean }
 export interface Layer { key: string; label: string; def: boolean }
 export interface Readout { label: string; sym: string; value: string; unit?: string; hot?: boolean }
 export interface Series { name: string; sym: string; color: 1 | 2 | 3; f: (x: number) => number; dash?: boolean }

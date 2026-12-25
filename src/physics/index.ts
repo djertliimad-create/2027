@@ -75,8 +75,9 @@ export function damped(w0: number, delta: number, t: number) {
   const e = Math.exp(-delta * t)
   if (Math.abs(d) < 1e-9 * w0 * w0) return { x: e * (1 + delta * t), v: -e * w0 * w0 * t }
   if (d > 0) {
-    const w = Math.sqrt(d)
-    return { x: e * (Math.cos(w * t) + (delta / w) * Math.sin(w * t)), v: (-e * w0 * w0 * Math.sin(w * t)) / w }
+    // بقايا الحساب العشري عند المرور بالصفر تُحذف (cos(π/2) = 6×10⁻¹⁷)
+    const w = Math.sqrt(d), z = (v: number) => (Math.abs(v) < 1e-13 ? 0 : v)
+    return { x: e * z(Math.cos(w * t) + (delta / w) * Math.sin(w * t)), v: (-e * w0 * w0 * z(Math.sin(w * t))) / w }
   }
   const s = Math.sqrt(-d), a = -delta + s, b = -delta - s
   const ea = Math.exp(a * t), eb = Math.exp(b * t)

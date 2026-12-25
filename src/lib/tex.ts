@@ -10,6 +10,7 @@ export function tex(src: string, display = false, strict = false): string {
   let h = cache.get(key)
   if (!h) {
     h = katex.renderToString(prep(src), { displayMode: display, throwOnError: strict, strict: false, macros: { ...macros }, output: 'html' })
+    if (cache.size > 6000) cache.clear() // المخابر تولد تعويضات جديدة مع كل حركة
     cache.set(key, h)
   }
   return h

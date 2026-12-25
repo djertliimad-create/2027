@@ -4,7 +4,8 @@ import { EXERCISES, INDEX, LESSONS, PART, PARTS, core, forStream, lesson, type P
 import { set, useStore } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
 import type { SimDef } from '../sims/types'
-import { Extra, Frame, Icon, Rich, slug } from '../ui/bits'
+import { MAIN } from '../sims/calc'
+import { Extra, Frame, Icon, M, Rich, slug } from '../ui/bits'
 import { MiniLab } from '../ui/Lab'
 import { Quiz } from '../ui/Quiz'
 import { Pages } from '../ui/Pages'
@@ -14,7 +15,7 @@ import { StreamPick, UnitFrames } from './Home'
 export const Units = () => <><header className="top"><h1>الدروس</h1><p>{SOURCE}.</p><a className="btn ghost" href="#index"><Icon n="list" /> فهرس الملخص: أين تجد كل صفحة</a> <a className="btn ghost" href="#videos"><Icon n="play" /> فيديوهات وملخصات PDF</a><StreamPick /></header><section className="board flush"><UnitFrames /></section></>
 declare global { interface Window { /** صور مدمجة في نسخة الملف الواحد */ majalImages?: Record<string, string> } }
 const UnitVideos = lazy(() => import('./Videos').then((m) => ({ default: m.UnitVideos })))
-export const LabCard = ({ d, named }: { d: SimDef; named?: boolean }) => { const s = useStore(), u = unit(d.unit); return <a className="labcard" href={`#lab-${d.id}`}><Frame name={<><Icon n="cube" s={15} /> <bdi dir="ltr" lang="fr">{d.fr}</bdi></>} pill={s.labs[d.id] ? 'جرّبته' : undefined} style={{ '--c': u.stage } as React.CSSProperties}><img src={window.majalImages?.[d.id] ?? `./labs/${d.id}.webp`} alt="" loading="lazy" width="640" height="420" /><h3>{named && <small>{u.short}</small>}{d.title}{d.extra && <> <Extra /></>}</h3></Frame></a> }
+export const LabCard = ({ d, named }: { d: SimDef; named?: boolean }) => { const s = useStore(), u = unit(d.unit); return <a className="labcard" href={`#lab-${d.id}`}><Frame name={<><Icon n="cube" s={15} /> <bdi dir="ltr" lang="fr">{d.fr}</bdi></>} pill={s.labs[d.id] ? 'جرّبته' : undefined} style={{ '--c': u.stage } as React.CSSProperties}><img src={window.majalImages?.[d.id] ?? `./labs/${d.id}.webp`} alt="" loading="lazy" width="640" height="420" /><h3>{named && <small>{u.short}</small>}{d.title}{d.extra && <> <Extra /></>}</h3><M t={MAIN[d.id]} d /></Frame></a> }
 export function Labs() {
   const s = useStore(), xs = SIMS.filter((d) => unit(d.unit).streams.includes(s.stream)).sort((a, b) => +!!a.extra - +!!b.extra || a.unit - b.unit)
   return <><header className="top"><h1>المخبر ثلاثي الأبعاد</h1><p>غيّر المقادير بيدك وراقب المشهد والمنحنى معا. {xs.length} مخبرا.</p></header>

@@ -9,8 +9,8 @@ The interface borrows from the Figma editor: a canvas, a layers panel, an inspec
 
 | Part | Content |
 |---|---|
-| Lessons | 30 lessons in 6 units, with derivations, lab protocols, common mistakes and a quiz. 5 extra lessons are kept apart |
-| 3D labs | 17 scenes driven by the real equations: change a value and the scene, the readings and the chart follow |
+| Lessons | 30 lessons in 6 units, with derivations, lab protocols, common mistakes and a quiz. 5 extra lessons are kept apart. Lessons, summaries, data and key ideas are laid out as numbered A4 sheets, on screen and on paper, with an adjustable font size |
+| 3D labs | 17 scenes driven by the real equations: change a value and the scene, the readings and the chart follow. Each lab lists its own equations, substitutes the current values step by step, checks the result a second way, and shows how a 1% measurement error changes it. Results use 3 to 6 significant digits |
 | Exercises | 237 exercises with a mark for every question: reworded bac questions, model tests and teachers' series (units 1 to 5) and original ones (all of units 6 and 7). Graphs are drawn on millimetre paper and read by counting divisions |
 | Mock exam | 3 exercises scaled to 20 points, timed for the chosen stream |
 | Videos | 3256 YouTube videos and 237 playlists by Algerian teachers, sorted by unit, lesson and type (explanation, summary, exercises, past bac papers), with search. Links only: the videos belong to their authors |
@@ -48,7 +48,7 @@ For GitHub Pages: open Settings > Pages, choose **GitHub Actions** as the source
 - `src/content/u1.md` to `u7.md`: lessons, in the order of the summary. `exercises.md` and `x1.md` to `x7.md` (bac questions, model tests and series of units 1 to 5, original exercises of units 6 and 7), `formulas.md`, `glossary.md`, `videos.md`: the rest. Formulas are LaTeX between `$`.
 - `src/content/units.ts`: units, streams, exam durations and coefficients.
 - `src/figures/`: the drawings. `graph.tsx` draws graphs on millimetre paper, `g1.tsx` to `g5.tsx` hold their scales and data; every graph `id` with a projection also gives `id-s` for the solution.
-- `src/physics/index.ts`: the models. `src/sims/defs.ts`: each lab's parameters, readings and charts. `src/three/scenes/`: the 3D scenes.
+- `src/physics/index.ts`: the models. `src/sims/defs.ts`: each lab's parameters, readings and charts. `src/sims/calc.ts`: each lab's equations, step-by-step substitutions and checks (`tests/calc.test.ts` evaluates every substitution and compares it with the model). `src/three/scenes/`: the 3D scenes.
 - `node scripts/thumbs.mjs` redraws the gallery images (needs Playwright and the dev server on port 5199).
 
 ## Simplifications to know about
