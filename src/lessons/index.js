@@ -8,4 +8,6 @@ import g from './g.js';
 import h from './h.js';
 import i from './i.js';
 import j from './j.js';
-export const LESSONS = [...a, ...b, ...c, ...d, ...e, ...f, ...g, ...h, ...i, ...j].sort((x, y) => x.id - y.id);
+import k from './k.js';
+import l from './l.js';
+export const LESSONS = [...a, ...b, ...c, ...d, ...e, ...f, ...g, ...h, ...i, ...j, ...k, ...l].sort((x, y) => x.id - y.id);
