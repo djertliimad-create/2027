@@ -32,7 +32,7 @@ export function Entry({ mode }: { mode?: string }) {
     if (tab !== 'in') { const w = weakPassword(pw, id); if (w) { f.send(() => Promise.reject(w)); return } }
     if (await f.send(() => (tab === 'in' ? signIn(id, pw) : tab === 'new' ? signUp(id, pw, { role, name: name.trim(), stream: s.stream }) : recover(id, pw, rec)))) home(account().user?.role)
   }
-  return <div className="entry"><header className="top"><h1>أهلا بك في مجال</h1><p>من يدخل الآن؟</p></header>
+  return <div className="entry"><header className="top"><h1>أهلا بك في المسار الصحيح</h1><p>من يدخل الآن؟</p></header>
     <div className="roles" role="radiogroup" aria-label="تلميذ أو أستاذ">{ROLES.map((r) => <button key={r.k} role="radio" aria-checked={role === r.k} onClick={() => setRole(r.k)}><Frame on={role === r.k} style={{ '--c': r.c } as React.CSSProperties}><svg viewBox="0 0 256 166" aria-hidden="true">{ART[r.k]}</svg><h2>{r.t}</h2><p>{r.p}</p></Frame></button>)}</div>
     {SERVER ? <Form className="pane form" send={submit}><nav className="seg" aria-label="دخول أو حساب جديد"><a href="#entry" className={tab === 'in' ? 'on' : ''}>دخول</a><a href="#entry/new" className={tab === 'new' ? 'on' : ''}>حساب جديد</a></nav>
       {tab === 'reset' && <p>اكتب رمز الاسترجاع الذي حفظته عند إنشاء الحساب، ثم كلمة سر جديدة.</p>}

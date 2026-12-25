@@ -26,7 +26,7 @@ export function Pages({ n, tag, title, fr, bs, print }: { n: number; tag: string
       <article className="prose sheet flow" ref={flow}><header style={{ paddingTop: pg.top }}><div className="sh-t"><h1>{title}</h1>{fr && <p dir="ltr" lang="fr">{fr}</p>}</div></header><Sections bs={bs} /></article>
       {ps.map((i) => <div key={i} className="pc" aria-hidden="true">
         <div className="ph" style={{ top: at(i), height: pg.top }}><p><b dir="ltr">{i + 1}/{count}</b><span>الوحدة {u.n}: {u.title}</span><i dir="ltr">BAC</i></p></div>
-        <div className="pf0" style={{ top: at(i) + H - pg.bot + 8, height: pg.bot - 8 }}><p><span>مجال · العلوم الفيزيائية</span><span>{tag}</span></p></div>
+        <div className="pf0" style={{ top: at(i) + H - pg.bot + 8, height: pg.bot - 8 }}><p><span>المسار الصحيح · العلوم الفيزيائية</span><span>{tag}</span></p></div>
         {i + 1 < count && <div className="pgap" style={{ top: at(i) + H, height: pg.gap }} />}
         <div className="pfr" style={{ top: at(i), height: H }} /></div>)}
     </div></div>

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "مجال — فيزياء البكالوريا الجزائرية بمخابر ثلاثية الأبعاد",
+  "description": "المسار الصحيح — فيزياء البكالوريا الجزائرية بمخابر ثلاثية الأبعاد",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

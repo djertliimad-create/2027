@@ -1,4 +1,4 @@
-# مجال (Majal)
+# المسار الصحيح
 
 Physics and chemistry for the Algerian baccalaureate (3AS), in Arabic, with interactive 3D labs.
 The interface borrows from the Figma editor: a canvas, a layers panel, an inspector, selection frames and flat colour blocks. Lessons and summaries open as a written sheet: unit band, title, numbered sections, boxed formulas and ruled tables, and the PDF files use the same sheet. Colours are calm and readable: a soft sage ground, near-white panels, one petrol accent and seven unit hues of similar lightness, with a separate dark set. They are tokens at the top of `src/styles.css`; unit hues are in `src/content/units.ts` and the 3D palette in `src/three/kit.ts`.
@@ -44,7 +44,7 @@ npm test         # physics, content and simulation checks; recomputes every nume
 npm run build    # static site in dist/, no accounts
 npm run build:server   # the same app with accounts and the AI teacher, for Cloudflare
 npm run pdf      # after VITE_PDF=1 npm run build: PDF files in dist/pdf (needs Playwright)
-npm run build:single   # the whole app in one file, dist/majal.html, opens offline with a double click
+npm run build:single   # the whole app in one file, dist/almassar.html, opens offline with a double click
 ```
 
 ## Put it online

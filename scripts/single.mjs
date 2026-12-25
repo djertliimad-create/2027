@@ -1,4 +1,4 @@
-// نسخة من ملف واحد: node scripts/single.mjs  ←  dist/majal.html (تفتح بنقرتين ودون إنترنت)
+// نسخة من ملف واحد: node scripts/single.mjs  ←  dist/almassar.html (تفتح بنقرتين ودون إنترنت)
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'fs'
 import { build } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -13,5 +13,5 @@ const html = readFileSync(`${root}index.html`, 'utf8')
   .replace(/<link rel="icon"[^>]*>/, `<link rel="icon" href="data:image/svg+xml;base64,${b64(`${root}public/icon.svg`)}">`)
   .replace('</head>', () => `<style>${css.source}</style>\n</head>`)
   .replace(/<script type="module"[^>]*><\/script>/, () => `<script>window.majalImages=${JSON.stringify(img)}</script>\n<script type="module">${safe(js[0].code)}</script>`)
-mkdirSync(`${root}dist`, { recursive: true }); writeFileSync(`${root}dist/majal.html`, html)
-console.log(`dist/majal.html ${(html.length / 1e6).toFixed(1)} MB; other files: ${files.filter((f) => f !== js[0] && f !== css).map((f) => f.fileName).join(', ') || 'none'}`)
+mkdirSync(`${root}dist`, { recursive: true }); writeFileSync(`${root}dist/almassar.html`, html)
+console.log(`dist/almassar.html ${(html.length / 1e6).toFixed(1)} MB; other files: ${files.filter((f) => f !== js[0] && f !== css).map((f) => f.fileName).join(', ') || 'none'}`)

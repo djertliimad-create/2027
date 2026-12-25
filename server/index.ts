@@ -1,4 +1,4 @@
-/** خادم مجال: Cloudflare Worker مع قاعدة D1. يقدم التطبيق نفسه، والحسابات والأقسام والاشتراك تحت /api */
+/** خادم المسار الصحيح: Cloudflare Worker مع قاعدة D1. يقدم التطبيق نفسه، والحسابات والأقسام والاشتراك تحت /api */
 import { parseLogin, hex } from '../src/lib/login'
 import { tutor } from './tutor'
 

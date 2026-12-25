@@ -1,5 +1,5 @@
 {
-  // مجال على Cloudflare: التطبيق والخادم من عنوان واحد. التشغيل: npx wrangler@4 deploy
+  // المسار الصحيح على Cloudflare: التطبيق والخادم من عنوان واحد. التشغيل: npx wrangler@4 deploy
   "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
   "name": "majal",
   "main": "server/index.ts",

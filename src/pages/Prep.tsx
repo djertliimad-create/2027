@@ -53,5 +53,5 @@ function Memo({ id }: { id: string }) {
           <section><h2>أسئلة التقويم</h2><ol className="mq">{pl.quiz.map((x, i) => <li key={i}><p><Rich s={x.q} /></p><div className="sol"><Rich s={x.right} /></div></li>)}</ol></section>
           {(pl.app || home) && <section><h2>التمارين</h2><ul>{pl.app && <li>في القسم: <a href={`#ex-${pl.app.id}`}><Rich s={pl.app.title} /></a></li>}{home && <li>في المنزل: <a href={`#ex-${home.id}`}><Rich s={home.title} /></a></li>}</ul></section>}
           <section><h2>ملاحظات بعد الحصة</h2>{pr.text.notes ? <Cell label="الملاحظات" {...txt('notes', '')} /> : <><div className="dots" aria-hidden="true"><i /><i /></div><button className="mini-b np" onClick={() => txt('notes', '').on('ملاحظتي:')}>اكتب ملاحظة</button></>}</section>
-          <footer><span>مذكرة مقترحة من تطبيق «مجال»</span><span>طابقها مع التدرج السنوي الرسمي</span></footer></article></div></div></div>
+          <footer><span>مذكرة مقترحة من تطبيق «المسار الصحيح»</span><span>طابقها مع التدرج السنوي الرسمي</span></footer></article></div></div></div>
 }

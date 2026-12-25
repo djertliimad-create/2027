@@ -15,7 +15,7 @@ const faces = face('R', 'readex-pro', 'readex-pro', [400, 500, 600, 700]) + face
 mkdirSync(`${root}dist/pdf`, { recursive: true })
 const b = await chromium.launch(), foot = '<div style="width:100%;font-size:8px;color:#777;padding:0 11mm;display:flex;justify-content:space-between;font-family:sans-serif"><span><span class="pageNumber"></span> / <span class="totalPages"></span></span><span dir="rtl" class="title"></span></div>'
 const run = async () => { for (let j; (j = jobs.shift()); ) {
-  const [n, d] = j, c = await b.newContext({ serviceWorkers: 'block', viewport: { width: 760, height: 1000 }, colorScheme: 'light' }), p = await c.newPage(), f = `${root}dist/pdf/majal-u${n}-${d}.pdf`
+  const [n, d] = j, c = await b.newContext({ serviceWorkers: 'block', viewport: { width: 760, height: 1000 }, colorScheme: 'light' }), p = await c.newPage(), f = `${root}dist/pdf/almassar-u${n}-${d}.pdf`
   await p.goto(`http://localhost:${srv.address().port}/#print-${n}/${d}`); await p.waitForSelector('.print .cover'); await p.addStyleTag({ content: faces }); await p.evaluate(async () => { await Promise.all([['R', 400], ['R', 500], ['R', 600], ['R', 700], ['N', 400], ['N', 700]].flatMap(([f, w]) => ['ا', 'a'].map((c) => document.fonts.load(`${w} 16px ${f}`, c)))); await document.fonts.ready })
   await p.pdf({ path: f, preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: foot, tagged: false })
   console.log(f.replace(root, ''), (statSync(f).size / 1e6).toFixed(2), 'MB'); await c.close()

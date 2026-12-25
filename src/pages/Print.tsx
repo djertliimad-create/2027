@@ -20,7 +20,7 @@ export function PrintPage({ n, doc }: { n: number; doc: string }) {
     exercises: () => <>{page('تطبيقات مباشرة', u.kind, text(PART[n].apps))}{page('تمارين محلولة بسلم التنقيط', `${es.length} تمرينا`, es.map((e, i) => <section key={e.id} className="px"><h2><i>{i + 1}</i><span>{e.title}<small>{pts(e.pts)} نقاط{e.source && ` · ${e.source}`}</small></span></h2><div className="sb"><Blocks bs={e.intro} /><ol className="steps">{e.steps.map((q, j) => <li key={j}><p className="q"><Rich s={q.q} /> <em>{pts(q.pts)} ن</em></p></li>)}</ol><h4>الحل</h4><ol className="steps">{e.steps.map((q, j) => <li key={j}><div className="sol"><Blocks bs={q.a} /></div></li>)}</ol></div></section>))}</>,
   }
   return <div className="print"><nav className="noprint"><a className="btn ghost" href={`#unit-${n}/videos`}>رجوع</a>{FRAMED ? <small>الطباعة لا تعمل داخل هذه المعاينة. افتح التطبيق في المتصفح لحفظ الصفحة PDF.</small> : <button className="btn" onClick={() => print()}>اطبع أو احفظ PDF</button>}</nav>
-    <header className="cover" style={{ background: u.color }}><div><small>مجال · فيزياء البكالوريا · الوحدة {n} من {UNITS.length}</small><h1>{u.title}</h1><p>{d[1]}: {d[2]}</p></div><Art n={n} /></header>
+    <header className="cover" style={{ background: u.color }}><div><small>المسار الصحيح · فيزياء البكالوريا · الوحدة {n} من {UNITS.length}</small><h1>{u.title}</h1><p>{d[1]}: {d[2]}</p></div><Art n={n} /></header>
     {parts[d[0]]()}
-    <p className="pend">من تطبيق «مجال». محتوى مكتوب للتطبيق، وقد حُسبت أرقامه آليا. فيديوهات الوحدة في التطبيق، تبويب «فيديوهات و PDF».</p></div>
+    <p className="pend">من تطبيق «المسار الصحيح». محتوى مكتوب للتطبيق، وقد حُسبت أرقامه آليا. فيديوهات الوحدة في التطبيق، تبويب «فيديوهات و PDF».</p></div>
 }

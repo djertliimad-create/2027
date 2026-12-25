@@ -40,7 +40,7 @@ const Questions = ({ qs }: { qs: OwnQ[] }) => (qs.length ? <section className="p
 /** صفحة التلميذ: برابط يحمل المحاكاة كلها، أو من محاكيات هذا الجهاز */
 export function SimPage({ code }: { code: string }) {
   const s = useStore(), o = useMemo(() => (code ? (s.sims?.find((x) => x.id === code) ?? unpack(code)) : null), [code, s.sims]), key = o ? shape(o) : '', d = useMemo(() => (o ? defOf(o) : null), [key]) // eslint-disable-line
-  useEffect(() => { if (!o) return; const t = document.title; document.title = `${o.title}، مجال`; return () => { document.title = t } }, [o])
+  useEffect(() => { if (!o) return; const t = document.title; document.title = `${o.title}، المسار الصحيح`; return () => { document.title = t } }, [o])
   if (!o || !d) return <div className="narrow"><header className="top"><h1>افتح محاكاة أستاذك</h1><p>{code ? 'هذا الرمز غير كامل أو تالف. اطلب من أستاذك إرساله من جديد، والصقه كاملا.' : 'الصق الرابط أو الرمز الذي أرسله أستاذك.'}</p></header><Paste /></div>
   const mine = s.sims?.some((x) => x.id === code)
   return <div className="simpage"><header className="top"><h1>{o.title}</h1>{o.text && <p><Rich s={o.text} /></p>}{mine && <p className="np"><a className="btn ghost sm" href={`#build/${o.id}`}><Icon n="pen" s={17} /> عدّل المحاكاة</a></p>}</header>
@@ -118,5 +118,5 @@ function Sheet({ o }: { o: Own }) {
     <article className="prose exsheet print"><header><p><span>الاسم واللقب: ………………………………</span><span>القسم: ……………</span></p><h1>{o.title}</h1></header>{o.text && <p><Rich s={o.text} /></p>}
       {d && <><h2>القيم الأولى</h2><div className="scroll"><table><thead><tr><th>المقدار</th><th>القيمة</th><th>تغيّره؟</th></tr></thead><tbody>{d.params.filter((x) => !x.show || x.show(v)).map((x) => <tr key={x.key}><td>{x.label} {x.sym && <Sym s={x.sym} />}</td><td>{x.options ? x.options[v[x.key]] : <bdi dir="ltr">{full(v[x.key])} {x.unit}</bdi>}</td><td>{opens(o, x.key) ? 'نعم' : 'ثابت'}</td></tr>)}</tbody></table></div></>}
       <h2>الأسئلة</h2>{o.qs.length ? <ol className="mq">{o.qs.map((x, i) => <li key={i}><p><Rich s={x.q} /></p>{key ? <div className="sol"><Rich s={x.a || (x.v !== undefined ? `${full(x.v)} ${x.u ?? ''}` : 'لم يُكتب جواب.')} /></div> : <div className="dots" aria-hidden="true"><i /><i /><i /></div>}</li>)}</ol> : <p>لم تُكتب أسئلة بعد.</p>}
-      <footer><span>بالتوفيق</span><span>محاكاة من تطبيق «مجال»</span></footer></article></div>
+      <footer><span>بالتوفيق</span><span>محاكاة من تطبيق «المسار الصحيح»</span></footer></article></div>
 }

@@ -17,7 +17,7 @@ export function Paper({ n, tag, title, fr, link, children }: { n: number; tag: s
   return <article className="prose sheet" style={{ '--uc': u.color, '--us': u.stage, '--ud': u.deep } as CSSProperties}>
     <header><p className="sh-u"><span>الوحدة {u.n}: {u.title}</span><b>{tag}</b></p><div className="sh-t"><h1>{title}</h1>{fr && <p dir="ltr" lang="fr">{fr}</p>}</div>{u.extra && <p className="sh-x">وحدة للتوسع لشعبتي رياضيات وتقني رياضي</p>}</header>
     {children}
-    <footer className="sh-f"><span>مجال · العلوم الفيزيائية · السنة الثالثة ثانوي</span>{link}</footer>
+    <footer className="sh-f"><span>المسار الصحيح · العلوم الفيزيائية · السنة الثالثة ثانوي</span>{link}</footer>
   </article>
 }
 /** الأقسام مرقمة ومكتوبة كاملة، كل قسم بشريط عنوانه */
