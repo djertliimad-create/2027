@@ -75,6 +75,11 @@
 الجداء الشاردي للماء | Produit ionique de l'eau | Ionic product of water | جداء تركيزي شاردتي الماء | 4
 نصف التكافؤ | Demi-équivalence | Half-equivalence | نقطة يكون عندها pH = pKa | 4
 محلول موقي | Solution tampon | Buffer solution | محلول ثابت الـ pH لضبط الجهاز | 4
+فرد متذبذب (أمفوتيري) | Espèce amphotère (ampholyte) | Amphoteric species | فرد يلعب دور الحمض ودور الأساس، مثل الماء | 4
+توازن ديناميكي | Équilibre dynamique | Dynamic equilibrium | سرعتا التفاعلين المباشر والعكسي متساويتان | 4
+شاردة متفرجة | Ion spectateur | Spectator ion | شاردة موجودة في المحلول ولا تشارك في التفاعل | 4
+علاقة أندرسون | Relation de Henderson-Hasselbalch | Henderson–Hasselbalch equation | تربط الـ pH بـ pKa ونسبة المرافقين | 4
+تشرد ذاتي للماء | Autoprotolyse de l'eau | Self-ionization of water | انتقال بروتون بين جزيئتي ماء | 4
 نظائر | Isotopes | Isotopes | نفس Z واختلاف في A | 5
 نشاط إشعاعي | Activité | Activity | عدد التفككات في الثانية | 5
 نصف العمر | Demi-vie | Half-life | مدة تفكك نصف الأنوية | 5

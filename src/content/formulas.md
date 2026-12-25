@@ -103,6 +103,13 @@ k-base | ثابت توازن أساس مع الماء | K=\dfrac{[\mathrm{OH^-}]
 ph-tau | علاقة الـ pH بـ $\tau_f$ | pH=pK_a+\log\dfrac{\tau_f}{1-\tau_f} | محلول حمض ضعيف
 h-sigma | تركيز $\mathrm{H_3O^+}$ من الناقلية | [\mathrm{H_3O^+}]=\dfrac\sigma{\lambda_{H_3O^+}+\lambda_{A^-}} | بـ $\mathrm{mol/m^3}$
 4-5 | التكافؤ حمض–أساس | C_aV_a=C_bV_{bE} | تفاعل 1:1
+ph-strong | pH حمض قوي أو أساس قوي | pH=-\log C_a\qquad pH=14+\log C_b | $\tau_f=1$، والمحلول غير ممدد جدا
+tau-pka | نسبة التقدم من الـ pH و $pK_a$ | \tau_f=\dfrac1{1+10^{\,pK_a-pH}} | للأساس نعكس الأس: $pH-pK_a$
+k-pair | ثابت توازن حمض مع أساس | K=\dfrac{K_{a1}}{K_{a2}}=10^{\,pK_{a2}-pK_{a1}} | $(1)$ ثنائية الحمض المتفاعل، $(2)$ ثنائية الأساس المتفاعل
+tau-k | نسبة التقدم لمزيج متساوي الكميات | \tau_f=\dfrac{\sqrt K}{1+\sqrt K} | تفاعل $\mathrm{AH}+\mathrm B=\mathrm{A^-}+\mathrm{BH^+}$
+ph-vweak | حمض ضعيف جدا أو أساس ضعيف جدا | C_a=10^{\,pK_a-2pH}\qquad C_b=10^{\,2pH-pK_a-pK_e} | نهمل المتشرد أمام $C$
+pka-titr | $pK_a$ من نقطة قبل التكافؤ | pK_a=pH+\log\left(\dfrac{V_{bE}}{V_b}-1\right) | معايرة حمض ضعيف بأساس قوي
+ka-xf | ثابت الحموضة بدلالة $x_f$ | K_a=\dfrac{x_f^2}{V\,(C_aV-x_f)} | نفس المعنى: $\dfrac{x_{max}\,\tau_f^2}{V(1-\tau_f)}$
 @unit 5
 soddy | قانونا الانحفاظ (صودي) | A=A_1+A_2\qquad Z=Z_1+Z_2 | العدد الكتلي والعدد الشحني
 2-0 | قانون التناقص الإشعاعي | N=N_0\,e^{-\lambda t} | $\lambda$ بـ $\mathrm{s^{-1}}$، صالح لـ $A$ و $m$ و $n$
