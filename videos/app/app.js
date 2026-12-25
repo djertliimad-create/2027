@@ -1,7 +1,7 @@
 // The app: entry choice (teacher or pupil), lessons, summaries, exercises, lesson preparation and test papers.
 // index.html gives LESSONS and UNITS; the other files of this folder give the texts, the exercise bank, the drawings and the Word export.
 {
-  const { MATH, SUM, UNIT_SUM, PREP, BANK, DOCS, WORD, FIG, EXTRA } = window;
+  const { MATH, SUM, UNIT_SUM, PREP, BANK, DOCS, WORD, FIG, EXTRA, KEY } = window;
   const $ = id => document.getElementById(id), esc = MATH.esc, T = MATH.text, ALL = LESSONS.concat(EXTRA), find = id => ALL.find(l => l[0] === id), name = id => find(id)?.[3] || '';
   const ORDER = UNITS.flatMap((_, u) => LESSONS.filter(l => l[1] === u)), HOME = [$('h').textContent, $('lead').textContent], v = $('player');
   const nb = (n, one, few, many) => n === 1 ? one : n === 2 ? few[0] : `${n} ${n > 10 ? many : few[1]}`;
@@ -13,6 +13,7 @@
   const S = { role: '', head: { school: '', teacher: '', year: '', group: '', date: '' }, prep: {}, exam: blank(), saved: [], draft: {} };
   const take = o => { if (!o || typeof o !== 'object') return; Object.assign(S, o); S.exam = { ...blank(), ...o.exam }; for (const x of [S.exam, ...S.saved]) x.items = x.items.filter(i => i.own || DOCS.byId(i.id)); };
   try { take(JSON.parse(localStorage.getItem('gm-app') || '{}')); } catch { }
+  const held = S.role === 'teacher'; if (held) S.role = ''; // a teacher comes back in only after the check in start()
   const keep = () => { try { localStorage.setItem('gm-app', JSON.stringify(S)); } catch { } };
 
   // saving a file: through the host page, or straight from the browser when the page is opened from a folder
@@ -102,16 +103,32 @@
 
   // ---- entry and pages
   const MENU = { teacher: [['home', 'الدروس', /^(|home|u-\d|v-\d+)$/], ['prepu-0', 'تحضير الدروس', /^prep/], ['ex-0', 'التطبيقات', /^(ex|do)-/], ['exam', 'المواضيع والاختبارات', /^exam$/], ['sum-0', 'الملخصات', /^sum/]], pupil: [['home', 'الدروس', /^(|home|u-\d|v-\d+)$/], ['sum-0', 'الملخصات', /^sum/], ['ex-0', 'التمارين', /^(ex|do)-/]] };
-  const enter = () => { $('enter').hidden = false; $('app').hidden = true; v.pause(); if (!$('asm').innerHTML) $('asm').innerHTML = FIG.assembly(); };
+  const enter = () => { $('enter').hidden = false; $('app').hidden = true; v.pause(); if (!$('asm').innerHTML) $('asm').innerHTML = $('asm2').innerHTML = FIG.assembly(); };
   const choose = r => { S.role = r; keep(); $('enter').hidden = true; show(); scrollTo(0, 0); };
-  $('pupil').onclick = () => choose('pupil'); $('teacher').onclick = () => choose('teacher'); $('role').onclick = () => { S.role = ''; keep(); enter(); scrollTo(0, 0); };
+  const form = on => { $('pick').hidden = on; $('login').hidden = !on; $('lpass').value = $('lmsg').textContent = ''; if (on) { $('lname').value = S.head.teacher; $('lpass').focus(); } };
+  $('pupil').onclick = () => choose('pupil'); $('teacher').onclick = () => form(true); $('lback').onclick = () => { form(false); $('teacher').focus(); }; $('role').onclick = () => { S.role = ''; keep(); forget(); form(false); enter(); scrollTo(0, 0); };
+
+  // the teacher's sign-in: the password gives a token, and key.js holds the fingerprint of the right token.
+  // The token, not the password, is remembered: for this tab, or on this device if the teacher asks for it.
+  const bytes = s => new TextEncoder().encode(s), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const clean = s => s.normalize('NFKC').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[\s\-–_]/g, '').toLowerCase();
+  const token = async p => hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(KEY.salt), iterations: KEY.rounds }, await crypto.subtle.importKey('raw', bytes(clean(p)), 'PBKDF2', false, ['deriveBits']), 256));
+  const right = async t => !!t && hex(await crypto.subtle.digest('SHA-256', bytes(t))) === KEY.hash;
+  const stores = () => ['sessionStorage', 'localStorage'].flatMap(n => { try { return [window[n]]; } catch { return []; } });
+  const forget = () => stores().forEach(s => { try { s.removeItem('gm-key'); } catch { } });
+  const known = async () => { for (const s of stores()) try { if (await right(s.getItem('gm-key'))) return true; } catch { } return false; };
+  $('lshow').onclick = () => { const on = $('lpass').type === 'password'; $('lpass').type = on ? 'text' : 'password'; $('lshow').textContent = on ? 'إخفاء' : 'إظهار'; $('lshow').setAttribute('aria-pressed', on); };
+  $('login').onsubmit = async e => { e.preventDefault(); if ($('lgo').disabled) return; $('lgo').disabled = true; $('lgo').textContent = 'جاري التحقق...'; $('lmsg').textContent = '';
+    try { const t = await token($('lpass').value); if (await right(t)) { try { ($('lkeep').checked ? localStorage : sessionStorage).setItem('gm-key', t); } catch { } S.head.teacher = $('lname').value.trim(); form(false); choose('teacher'); } else { $('lmsg').textContent = 'كلمة السر غير صحيحة. تأكد منها ثم حاول مرة أخرى.'; $('lpass').select(); } }
+    catch { $('lmsg').textContent = 'هذا المتصفح لا يستطيع التحقق من كلمة السر. حدّث المتصفح أو استعمل متصفحا آخر.'; }
+    $('lgo').disabled = false; $('lgo').textContent = 'دخول'; };
   let last = null;
-  const show = () => { if (!S.role) return enter(); $('app').hidden = false; const h = decodeURIComponent(location.hash.slice(1)), m = /^([a-z]+)(?:-(.+))?$/.exec(h) || [], k = m[1] || 'home', a = m[2], n = +a, u = UNITS[n] ? n : 0, t = teacher();
-    $('menu').innerHTML = MENU[t ? 'teacher' : 'pupil'].map(([p, x, r]) => `<a href="#${p}"${r.test(h) ? ' aria-current="page"' : ''}>${x}</a>`).join(''); $('role').textContent = t ? 'أستاذ: تغيير' : 'تلميذ: تغيير';
+  const show = () => { if (!S.role) return enter(); $('enter').hidden = true; $('app').hidden = false; const h = decodeURIComponent(location.hash.slice(1)), m = /^([a-z]+)(?:-(.+))?$/.exec(h) || [], k = m[1] || 'home', a = m[2], n = +a, u = UNITS[n] ? n : 0, t = teacher();
+    $('menu').innerHTML = MENU[t ? 'teacher' : 'pupil'].map(([p, x, r]) => `<a href="#${p}"${r.test(h) ? ' aria-current="page"' : ''}>${x}</a>`).join(''); $('role').textContent = t ? 'تسجيل الخروج' : 'تلميذ: تغيير';
     if (k !== 'v') { $('stage').hidden = true; v.pause(); }
     if (k === 'v' && find(n)) lesson(find(n)); else if (k === 'sum') sums(u); else if (k === 'ex') bank(u); else if (k === 'do' && DOCS.byId(a)) exercise(a); else if (t && k === 'prepu') preps(u); else if (t && k === 'prep' && find(n)) prep(find(n)); else if (t && k === 'exam') exam(); else { colour(); home(); if (k === 'u') return $('s-' + u).scrollIntoView(); }
     if (last !== null && last !== h) scrollTo(0, 0); last = h; };
   addEventListener('hashchange', show); ready.then(() => { if (!$('app').hidden && !/^#?(|home|u-\d)$/.test(location.hash)) show(); });
   // a new version of the page reloads it: the host gives back what was on the screen
-  const hot = window.claude?.hot, start = d => { if (d?.S) take(d.S); show(); }; hot?.snapshot?.(() => ({ S })); if (hot?.ready) hot.ready(start); else start(hot?.data);
+  const hot = window.claude?.hot, start = async d => { if (d?.S) take(d.S); if (held || S.role === 'teacher') { S.role = ''; if (await known()) S.role = 'teacher'; } show(); }; hot?.snapshot?.(() => ({ S })); if (hot?.ready) hot.ready(start); else start(hot?.data);
 }

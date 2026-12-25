@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>هندسة ميكانيكية بالفيديو</title>
-<meta name="claude:search" content="Mechanical engineering course app in Arabic for final-year technical students in Algeria, with 80 short 3D animated video lessons. Pupils watch, read summaries and practise with computed corrections. Teachers prepare lessons (pupil and teacher sheets), exercise sheets, tests and training exam papers with marking schemes, saved as Word files. Bright unit colours, 3D pictures. Also known as a course library, worksheet and exam builder.">
+<meta name="claude:search" content="Mechanical engineering course app in Arabic for final-year technical students in Algeria, with 80 short 3D animated video lessons. Pupils watch, read summaries and practise with computed corrections. Teachers sign in with a password and prepare lessons (pupil and teacher sheets), exercise sheets, tests and training exam papers with marking schemes, saved as Word files. Bright unit colours, 3D pictures. Also known as a course library, worksheet and exam builder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="app/app.css">
@@ -12,10 +12,24 @@
 <div id="enter" hidden>
 <div class="in">
 <div><h1>هندسة ميكانيكية</h1><p>السنة الثالثة ثانوي تقني رياضي. كيف تدخل إلى التطبيق؟</p></div>
-<div class="pick">
-<button id="teacher"><span class="pic" id="asm"></span><span class="txt"><b>أستاذ</b>تحضير الدروس والتطبيقات والاختبارات، مع وثيقة التلميذ ووثيقة الأستاذ.</span></button>
+<div class="pick" id="pick">
+<button id="teacher"><span class="pic" id="asm"></span><span class="txt"><b>أستاذ</b>تحضير الدروس والتطبيقات والاختبارات، مع وثيقة التلميذ ووثيقة الأستاذ. الدخول بكلمة السر.</span></button>
 <button id="pupil"><span class="pic"><img src="posters/15-motoreducteur.jpg" alt=""></span><span class="txt"><b>تلميذ</b>فيديو الدرس، ملخصه، ثم تمارين مع التصحيح.</span></button>
 </div>
+<form id="login" hidden>
+<div class="fields">
+<h2>تسجيل دخول الأستاذ</h2>
+<label>اسم الأستاذ<input id="lname" autocomplete="username" aria-describedby="lhint"></label>
+<p id="lhint">اختياري. يظهر في رأس الوثائق.</p>
+<label for="lpass">كلمة السر</label>
+<div class="pass"><input id="lpass" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false" dir="ltr" aria-describedby="lmsg"><button type="button" id="lshow" aria-pressed="false">إظهار</button></div>
+<p id="lmsg" role="alert"></p>
+<label class="in-row"><input type="checkbox" id="lkeep">تذكرني على هذا الجهاز</label>
+<div class="row"><button class="main" id="lgo">دخول</button><button type="button" id="lback">رجوع</button></div>
+<p>نسيت كلمة السر؟ اطلبها من صاحب التطبيق.</p>
+</div>
+<div class="draw" id="asm2" aria-hidden="true"></div>
+</form>
 </div>
 <div class="strip" aria-hidden="true"><i style="--c:#ffd23f"></i><i style="--c:#c4520a"></i><i style="--c:#a81f3d"></i><i style="--c:#0b7a75"></i><i style="--c:#5a3a9e"></i></div>
 </div>
@@ -134,6 +148,7 @@ const LESSONS = [
 <script src="app/bank-4.js"></script>
 <script src="app/docs.js"></script>
 <script src="app/word.js"></script>
+<script src="app/key.js"></script>
 <script src="app/app.js"></script>
 </body>
 </html>
