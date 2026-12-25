@@ -21,7 +21,7 @@ export function useSim(def: SimDef, start?: P, inline = false) {
   useEffect(() => {
     let dead = false
     import('../three/engine').then(async ({ Engine, loadScene }) => {
-      const b = await loadScene(def.id); if (dead) return
+      const b = await loadScene(def); if (dead) return
       const e = new Engine(host.current!, def, inline); eng.current = e; e.build(b); draw(); setStatus('ok')
     }).catch((e) => { console.error(e); if (!dead) setStatus('fail') })
     const io = new IntersectionObserver(([x]) => (seen.current = x.isIntersecting)); io.observe(host.current!)

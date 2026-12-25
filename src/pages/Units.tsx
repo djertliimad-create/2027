@@ -21,6 +21,7 @@ export function Labs() {
   const s = useStore(), xs = SIMS.filter((d) => unit(d.unit).streams.includes(s.stream)).sort((a, b) => +!!a.extra - +!!b.extra || a.unit - b.unit)
   return <><header className="top"><h1>المخبر ثلاثي الأبعاد</h1><p>غيّر المقادير بيدك وراقب المشهد والمنحنى معا. {xs.length} مخبرا.</p></header>
     <div className="grid labs">{xs.map((d) => <LabCard key={d.id} d={d} named />)}</div>
+    <p className="aside">أرسل لك أستاذك محاكاة أنشأها؟ <a href="#sim">افتحها هنا</a></p>
     {!unit(7).streams.includes(s.stream) && <p className="aside">مخابر «التطورات المهتزة» تظهر لشعبتي رياضيات وتقني رياضي. غيّر الشعبة من الصفحة الرئيسية لفتحها.</p>}</>
 }
 export const ExRow = ({ e }: { e: (typeof EXERCISES)[number] }) => { const s = useStore(); return <a className="row" href={`#ex-${e.id}`}><i className="dot" style={{ background: unit(e.unit).color }}>{s.ex[e.id] ? <Icon n="check" s={16} /> : null}</i><span><b>{e.title}{e.extra && <> <Extra /></>}</b><small>{e.source || unit(e.unit).short} · {['سهل', 'متوسط', 'صعب'][e.level - 1]}</small></span><em>{String(e.pts).replace('.', ',')} ن</em></a> }

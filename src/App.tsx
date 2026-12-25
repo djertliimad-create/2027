@@ -7,6 +7,7 @@ import { useStore } from './lib/store'
 import { useAccount } from './lib/account'
 import { openTutor, useEngine, useSide } from './lib/tutor'
 import { AccountPage, AdminPage, Entry, Recovery, SubscribePage } from './pages/Account'
+import { BuildPage, SimPage } from './pages/Build'
 import { ClassPage } from './pages/Class'
 import { CoachPage } from './pages/Coach'
 import Home from './pages/Home'
@@ -14,6 +15,7 @@ import LabPage from './pages/LabPage'
 import { MakerPage } from './pages/Maker'
 import { ExamPage, ExercisePage, Exercises } from './pages/Practice'
 import { Cards, Formulas, Glossary } from './pages/Review'
+import { PrepPage } from './pages/Prep'
 import { PrintPage } from './pages/Print'
 import { SearchPage, askAbout, link } from './pages/Search'
 import { ToolsPage } from './pages/Tools'
@@ -24,7 +26,7 @@ import { Drawer } from './ui/Chat'
 /** قائمة الفيديوهات كبيرة: تُحمّل عند فتحها فقط */
 const VideosPage = lazy(() => import('./pages/Videos'))
 const NAV = [['home', 'الرئيسية', 'home'], ['units', 'الدروس', 'book'], ['lab', 'المخبر', 'lab'], ['exercises', 'التمارين', 'pen'], ['review', 'المراجعة', 'cards'], ['coach', 'أستاذي', 'coach']] as const
-const section = (r: string) => (/^(unit|lesson|index|videos)/.test(r) ? 'units' : r.startsWith('lab') ? 'lab' : /^ex/.test(r) ? 'exercises' : /^(review|formulas|glossary|tools)/.test(r) ? 'review' : /^(coach|class|maker)/.test(r) ? 'coach' : r === 'home' ? 'home' : '')
+const section = (r: string) => (/^(unit|lesson|index|videos)/.test(r) ? 'units' : r.startsWith('lab') ? 'lab' : /^ex/.test(r) ? 'exercises' : /^(review|formulas|glossary|tools)/.test(r) ? 'review' : /^(coach|class|maker|build|sim|prep)/.test(r) ? 'coach' : r === 'home' ? 'home' : '')
 const plainQuery = (x = '') => { try { return decodeURIComponent(x) } catch { return x } }
 function Page({ r }: { r: string }) {
   const [id, sub] = r.slice(r.indexOf('-') + 1).split('/'), [p, x, y] = r.split('/'), s = useStore()
@@ -45,6 +47,9 @@ function Page({ r }: { r: string }) {
   if (p === 'search') return <SearchPage q={plainQuery(x)} />
   if (p === 'tools') return <ToolsPage tab={x} />
   if (p === 'maker') return <MakerPage />
+  if (p === 'build') return <BuildPage id={x} sub={y} />
+  if (p === 'sim') return <SimPage code={x ?? ''} />
+  if (p === 'prep') return <PrepPage id={x} />
   if (p === 'coach') return <CoachPage tab={x} id={y} />
   if (p === 'class') return <ClassPage id={x} />
   if (p === 'account') return <AccountPage />

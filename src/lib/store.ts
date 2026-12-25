@@ -2,6 +2,8 @@ import { useSyncExternalStore } from 'react'
 import type { Stream } from '../content/units'
 import type { Plan } from './coach'
 import type { Draft } from '../pages/Maker'
+import type { Own } from './own'
+import type { Prep } from './prep'
 export interface Card { box: number; due: string }
 export interface Exam { ids: string[]; stream: Stream; start: number; end?: number; marks: Record<string, number>
   /** التمرين الجاري، ووقت بدايته، والثواني المسجلة لكل تمرين */ on?: number; since?: number; log?: number[]
@@ -16,6 +18,7 @@ export interface State {
   marks: Record<string, Mark>; exams: { d: string; m: number; t: number; s: number }[]
   /** الملف المحفوظ في الجهاز */ role?: 'student' | 'teacher'; name?: string; seen?: 1; plan?: Plan; /** صاحب التقدم المحفوظ هنا */ owner?: string
   /** آخر ورقة ألفها الأستاذ */ sheet?: Draft
+  /** محاكيات الأستاذ */ sims?: Own[]; /** مذكراته، حسب الدرس */ preps?: Record<string, Prep>; /** رأس المذكرة المشترك */ desk?: { school: string; teacher: string; cls: string }
 }
 const KEY = 'majal:v1'
 const init: State = { stream: 'SE', examDate: '2027-06-07', done: {}, quiz: {}, ex: {}, labs: {}, cards: {}, vids: {}, marks: {}, exams: [] }
@@ -66,4 +69,4 @@ export function merge(a: Synced, b: Partial<Synced>): Synced {
   const one = (x: Record<string, 1>, y?: Record<string, 1>) => ({ ...y, ...x })
   return { stream: b.stream ?? a.stream, examDate: b.examDate ?? a.examDate, done: one(a.done, b.done), ex: one(a.ex, b.ex), labs: one(a.labs, b.labs), vids: one(a.vids, b.vids), quiz: best(a.quiz, b.quiz, Math.max), marks: best(a.marks, b.marks, (p, q) => (p.d === q.d ? (p.m >= q.m ? p : q) : p.d > q.d ? p : q)), cards: best(a.cards, b.cards, (p, q) => (p.due >= q.due ? p : q)), exams: [...new Map([...(b.exams ?? []), ...a.exams].map((e) => [e.s, e])).values()].sort((x, y) => x.s - y.s).slice(-40) }
 }
-export const reset = () => set({ ...init, exam: undefined, sheet: undefined, plan: undefined, name: undefined, role: undefined, owner: undefined, seen: 1 })
+export const reset = () => set({ ...init, exam: undefined, sheet: undefined, sims: undefined, preps: undefined, desk: undefined, plan: undefined, name: undefined, role: undefined, owner: undefined, seen: 1 })
