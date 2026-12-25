@@ -1,7 +1,7 @@
 // Word export, made by hand: a document of docs.js → a .docx file with right-to-left text, native equations, tables and pictures.
 // doc = {title, blocks, page} or {title, parts: [docs]}. page.kind as in sheet.js: the lesson sheet keeps its frame and its three boxes, the summary its two columns.
 window.WORD = (() => {
-  const { MATH, DOCS } = window, esc = MATH.esc, RED = 'C1121F', BLUE = '1B4FA8', GREEN = '0A6B38', NAVY = '1F2A8A', UNIT = ['1B4FA8', 'C4520A', 'A81F3D', '0B7A75', '5A3A9E'];
+  const { MATH, DOCS } = window, esc = MATH.esc, RED = 'C1121F', BLUE = '1B4FA8', GREEN = '0A6B38', NAVY = '1F2A8A', UNIT = ['33659C', 'A05A2C', '9A4455', '2A746D', '69589F'];
   let wide = 10206, ink = {}; // text width in twentieths of a point (A4, 1.5 cm margins), colours of answers and marked words
   const tint = (c, k = .84) => [0, 2, 4].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(v + (255 - v) * k).toString(16).padStart(2, '0'); }).join('').toUpperCase();
   const props = o => `<w:rPr>${o.b ? '<w:b/><w:bCs/>' : ''}${o.c ? `<w:color w:val="${o.c}"/>` : ''}${o.s ? `<w:sz w:val="${o.s}"/><w:szCs w:val="${o.s}"/>` : ''}${o.bg ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.bg}"/>` : ''}${o.rtl ? '<w:rtl/>' : ''}</w:rPr>`;
