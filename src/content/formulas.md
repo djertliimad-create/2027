@@ -141,6 +141,11 @@ hydro | الإماهة والأسترة | K'=\dfrac1K\qquad r+r'=100\% | مزي�
 qr-pile | كسر التفاعل لعمود | Q_{ri}=\dfrac{[M_1^{n_1+}]_i^{\,n_2}}{[M_2^{n_2+}]_i^{\,n_1}} | $Q_r<K$: يشتغل ، $Q_r=K$: يتوقف
 6-0 | كمية الكهرباء | Q=I\cdot\Delta t=z\cdot x\cdot F | $F=96500\,\mathrm{C/mol}$
 6-1 | التقدم في العمود | x=\dfrac{I\,\Delta t}{z\,F} | $z$ عدد الإلكترونات المتبادلة
+yield-mass | المردود الكتلي لاصطناع أستر | r=\dfrac{m_{exp}}{m_{th}}\times100 | $m_{th}=x_{max}\,M(\text{أستر})$
+r-from-k | المردود من ثابت التوازن | r=\dfrac{\sqrt K}{1+\sqrt K} | مزيج متساوي المولات
+titr-ester | متابعة الأسترة بالمعايرة | x=n_0-C_b\,V_{bE} | لأنبوب واحد
+pile-life | مدة حياة العمود | \Delta t_{max}=\dfrac{z\,x_{max}\,F}{I} | $x_{max}$ من المتفاعل المحد
+pile-energy | الطاقة الكهربائية للعمود | W_e=E\cdot I\cdot\Delta t | جول، بإهمال المقاومة الداخلية
 faraday | الفاراداي | F=N_A\cdot e | شحنة مول من الإلكترونات
 emf | القوة المحركة لعمود | E=E^+-E^- | عمود دانيال: $1,10\,\mathrm V$
 @unit 7
@@ -149,3 +154,8 @@ emf | القوة المحركة لعمود | E=E^+-E^- | عمود دانيال: 
 7-2 | الدور الذاتي LC | T_0=2\pi\sqrt{LC} | ثانية
 7-3 | طاقة النواس المرن | E=\frac12mv^2+\frac12kx^2 | جول
 7-4 | طاقة دارة LC | E=\frac12Cu_C^2+\frac12Li^2 | جول
+x-spring | المعادلة الزمنية لمهتز | x=X_m\cos(\omega_0t+\varphi) | $\omega_0=\dfrac{2\pi}{T_0}$
+v-max | السرعة والتسارع الأعظميان | v_m=\omega_0X_m\qquad a_m=\omega_0^2X_m | عند $O$ وعند الطرفين على الترتيب
+v-pend | سرعة كرية النواس البسيط | v^2=2g\ell(\cos\theta-\cos\theta_m) | دون سرعة ابتدائية
+i-lc | الشدة الأعظمية في دارة LC | I_m=E\sqrt{\dfrac CL} | كل الطاقة في الوشيعة
+de-rlc | ضياع الطاقة في دارة RLC | \dfrac{dE}{dt}=-(R+r)\,i^2 | فعل جول

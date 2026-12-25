@@ -122,3 +122,15 @@
 تخامد | Amortissement | Damping | تناقص السعة بفعل ضياع الطاقة | 7
 شبه دوري | Pseudo-périodique | Pseudo-periodic | اهتزاز بسعة متناقصة | 7
 ثابت المرونة | Constante de raideur | Spring constant | المقدار k بـ N/m | 7
+مزيج متساوي المولات | Mélange équimolaire | Equimolar mixture | نفس كمية المادة من كل متفاعل | 6
+إزاحة التوازن | Déplacement de l'équilibre | Equilibrium shift | تطور جديد بعد إضافة أو نزع مادة | 6
+حبابة الفصل | Ampoule à décanter | Separating funnel | تفصل سائلين لا يمتزجان | 6
+نصف عمود | Demi-pile | Half-cell | صفيحة معدنية في محلول شوارده | 6
+تحليل كهربائي | Électrolyse | Electrolysis | تحول قسري يفرضه مولد خارجي | 6
+طلاء كهربائي | Galvanoplastie | Electroplating | ترسيب معدن على جسم بالتحليل الكهربائي | 6
+نبض ذاتي | Pulsation propre | Natural angular frequency | المقدار ω₀ بـ rad/s | 7
+صفحة ابتدائية | Phase à l'origine | Initial phase | الزاوية φ في المعادلة الزمنية | 7
+قوة الإرجاع | Force de rappel | Restoring force | قوة تعيد الجسم نحو وضع التوازن | 7
+تواقت | Isochronisme | Isochronism | الدور لا يتعلق بالسعة الصغيرة | 7
+لا دوري | Apériodique | Aperiodic | عودة إلى التوازن دون اهتزاز | 7
+تغذية الاهتزازات | Entretien des oscillations | Sustained oscillations | تعويض الطاقة الضائعة في كل دور | 7

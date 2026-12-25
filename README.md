@@ -11,7 +11,7 @@ The interface borrows from the Figma editor: a canvas, a layers panel, an inspec
 |---|---|
 | Lessons | 30 lessons in 6 units, with derivations, lab protocols, common mistakes and a quiz. 5 extra lessons are kept apart |
 | 3D labs | 17 scenes driven by the real equations: change a value and the scene, the readings and the chart follow |
-| Exercises | 198 exercises with a mark for every question: reworded bac questions, model tests and teachers' series (units 1 to 5) and original ones. Graphs are drawn on millimetre paper and read by counting divisions |
+| Exercises | 237 exercises with a mark for every question: reworded bac questions, model tests and teachers' series (units 1 to 5) and original ones (all of units 6 and 7). Graphs are drawn on millimetre paper and read by counting divisions |
 | Mock exam | 3 exercises scaled to 20 points, timed for the chosen stream |
 | Videos | 3256 YouTube videos and 237 playlists by Algerian teachers, sorted by unit, lesson and type (explanation, summary, exercises, past bac papers), with search. Links only: the videos belong to their authors |
 | PDF | For each unit: full course, summary and solved exercises, generated from the same content |
@@ -45,7 +45,7 @@ For GitHub Pages: open Settings > Pages, choose **GitHub Actions** as the source
 
 ## Edit the content
 
-- `src/content/u1.md` to `u7.md`: lessons, in the order of the summary. `exercises.md` and `x1.md` to `x5.md` (bac questions, model tests and series of units 1 to 5), `formulas.md`, `glossary.md`, `videos.md`: the rest. Formulas are LaTeX between `$`.
+- `src/content/u1.md` to `u7.md`: lessons, in the order of the summary. `exercises.md` and `x1.md` to `x7.md` (bac questions, model tests and series of units 1 to 5, original exercises of units 6 and 7), `formulas.md`, `glossary.md`, `videos.md`: the rest. Formulas are LaTeX between `$`.
 - `src/content/units.ts`: units, streams, exam durations and coefficients.
 - `src/figures/`: the drawings. `graph.tsx` draws graphs on millimetre paper, `g1.tsx` to `g5.tsx` hold their scales and data; every graph `id` with a projection also gives `id-s` for the solution.
 - `src/physics/index.ts`: the models. `src/sims/defs.ts`: each lab's parameters, readings and charts. `src/three/scenes/`: the 3D scenes.

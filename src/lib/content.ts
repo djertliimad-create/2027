@@ -20,6 +20,8 @@ import x2 from '../content/x2.md?raw'
 import x3 from '../content/x3.md?raw'
 import x4 from '../content/x4.md?raw'
 import x5 from '../content/x5.md?raw'
+import x6 from '../content/x6.md?raw'
+import x7 from '../content/x7.md?raw'
 import fRaw from '../content/formulas.md?raw'
 import gRaw from '../content/glossary.md?raw'
 
@@ -122,7 +124,7 @@ export type Part = (typeof PARTS)[number][0]
 const parts = (raw: string) => Object.fromEntries(raw.split(/^@/m).slice(1).map((c) => { const [h, ...ls] = c.split('\n'); return [h.trim(), parseBlocks(ls)] })) as Record<'summary' | 'data' | 'ideas' | 'apps', Block[]>
 export const PART: Record<number, ReturnType<typeof parts>> = Object.fromEntries([p1, p2, p3, p4, p5, p6, p7].map((r, i) => [i + 1, parts(r)]))
 export const LESSONS: Lesson[] = [u1, u2, u3, u4, u5, u6, u7].flatMap((r, i) => parseLessons(r, i + 1))
-export const EXERCISES: Exercise[] = split([exRaw, x1, x2, x3, x4, x5].join('\n'), '@ex').map((chunk) => {
+export const EXERCISES: Exercise[] = split([exRaw, x1, x2, x3, x4, x5, x6, x7].join('\n'), '@ex').map((chunk) => {
   const [first, ...qs] = chunk.split(/^@q /m)
   const [head, ...intro] = first.split('\n')
   const [id, title, u, st, level, sim, group = '', source = ''] = head.split('|').map((s) => s.trim())
