@@ -47,5 +47,7 @@ window.SHEET = (() => {
     const ro = new ResizeObserver(() => { if (!host.isConnected) return ro.disconnect(); if (host.clientWidth && host.clientWidth >= WIDTH[p.kind || 'plain'] !== state.wide) state.draw(); }); ro.observe(host);
     if (document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (host.isConnected && state.wide) state.draw(); });
   };
-  return { show };
+  // every page at once, without watching the width: for the PDF
+  const lay = (host, doc, answers) => { host.replaceChildren(); pages(host, doc.page || {}, DOCS.html(doc.blocks, answers)); };
+  return { show, lay };
 })();

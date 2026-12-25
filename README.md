@@ -6,18 +6,24 @@
 
 ## التطبيق
 
-عند فتح `videos/index.html` يختار المستعمل: **تلميذ** أو **أستاذ**، ثم «دخول» أو «اشتراك جديد». الحسابات محفوظة في المتصفح على نفس الجهاز فقط: لا يوجد خادم، ولا دفع، ولا قائمة مشتركين.
+عند فتح `videos/index.html` يختار المستعمل: **تلميذ** أو **أستاذ**، ثم «دخول» أو «اشتراك جديد». الاشتراك بأربع معلومات: الاسم، اللقب، البريد الإلكتروني، والرمز السري. الأستاذ يكتب أيضا كلمة سر الأساتذة مرة واحدة. الحسابات محفوظة في المتصفح على نفس الجهاز فقط: لا يوجد خادم، ولا دفع، ولا قائمة مشتركين. الاشتراك مجاني (`plan: 'free'` في كل حساب).
+
+صفحة «الدروس» ورقة بيضاء مكتوبة عليها كل الدروس حسب المحاور.
 
 **الأستاذ الذي يشرح** (صفحة «الشرح» في كل درس): سؤال ومثال من الحياة اليومية، ثم الدرس خطوة بخطوة على السبورة بصوت الفيديو، مع «أعد الشرح» و «وضح أكثر»، وفي النهاية سؤال قصير مع السبب. داخل Claude يمكن أيضا طرح أسئلة حرة على الأستاذ.
+
+**المحاكاة**: 13 محاكاة تتحرك وتحسب (وصلات، توافق، مسننات، سير، ساعد - مدورة، برغي، شد، انحناء، التواء، دافعة وموزع، غرافسات، خراطة، تفريز). الأستاذ ينشئ منها محاكاة بقيمه وسؤاله وجوابه، ويرسلها كملف HTML يعمل وحده أو كرمز يفتح داخل التطبيق.
+
+**المساعد الذكي**: محادثة مع Claude للتلميذ والأستاذ، مع صورة إن أراد. يكتب للأستاذ التمارين مع التصحيح، ويقترح المحاكاة من وصف بالكلمات. يعمل فقط عندما تفتح الصفحة داخل Claude، على حساب المستعمل.
 
 كل درس يفتح على ورقة مكتوبة: الإشكالية، التعريف، الدراسة بالصور، الرسم التقني، القوانين، تطبيق محلول، ملاحظة وتقويم. الملخص ورقة واحدة على عمودين. الفيديو والتمارين في صفحتين بجانب الورقة.
 
 - التلميذ: الأستاذ الذي يشرح، «اختبر نفسي» (عشرة أسئلة لكل محور)، متابعة التقدم، ورقة الدرس، ورقة الملخص، ملخص كل محور، الفيديو، وتمارين بأرقام جديدة مع التصحيح.
-- الأستاذ: الشرح في القسم على الشاشة الكاملة، تحضير الدرس (وثيقة التلميذ بفراغات، ووثيقة الأستاذ مع بطاقة الدرس وسير الحصة والتصحيح)، سلاسل التطبيقات، الفروض، الاختبارات، وبكالوريا تجريبية مع سلم التنقيط. كل وثيقة تحفظ في ملف Word.
+- الأستاذ: الشرح في القسم على الشاشة الكاملة، تحضير الدرس (وثيقة التلميذ بفراغات، ووثيقة الأستاذ مع بطاقة الدرس وسير الحصة والتصحيح)، سلاسل التطبيقات، الفروض، الاختبارات، وبكالوريا تجريبية مع سلم التنقيط. كل وثيقة تحفظ PDF للطباعة أو Word للتعديل. صفحات PDF صور: النص فيها لا يحدد ولا ينسخ.
 
 المواضيع للتدريب على منوال البكالوريا، وهي غير رسمية. دخول الأستاذ بكلمة سر: التطبيق يحتفظ ببصمتها فقط في `videos/app/key.js`. لتغييرها: `node src/password.mjs`.
 
-ملفات التطبيق في `videos/app`: الحسابات والدخول `account.js`، الأستاذ الذي يشرح `explain.js`، أمثلته وأسئلته `simple.js`، ما يقوله في كل خطوة وزمنه في الفيديو `spoken.js` (ينتجه `node src/spoken.mjs`)، نص الدروس `les-1.js` إلى `les-3.js`، الملخصات `sum-1.js` إلى `sum-3.js`، تحضير الدروس `prep.js` و `quiz.js`، بنك التمارين `bank-0.js` إلى `bank-4.js` (ملف لكل محور)، الرسومات `figs.js` والرسم التقني لكل درس `tech.js`، الوثائق `docs.js`، تقسيم الورقة إلى صفحات `sheet.js`، وملف Word `word.js`.
+ملفات التطبيق في `videos/app`: الحسابات والدخول `account.js`، الأستاذ الذي يشرح `explain.js`، أمثلته وأسئلته `simple.js`، ما يقوله في كل خطوة وزمنه في الفيديو `spoken.js` (ينتجه `node src/spoken.mjs`)، نص الدروس `les-1.js` إلى `les-3.js`، الملخصات `sum-1.js` إلى `sum-3.js`، تحضير الدروس `prep.js` و `quiz.js`، بنك التمارين `bank-0.js` إلى `bank-4.js` (ملف لكل محور)، الرسومات `figs.js` والرسم التقني لكل درس `tech.js`، الوثائق `docs.js`، تقسيم الورقة إلى صفحات `sheet.js`، ملف Word `word.js`، ملف PDF `pdf.js`، المحاكاة `sim.js`، والمساعد الذكي `ai.js`.
 
 ## الدروس
 
@@ -142,13 +148,15 @@ The videos are drawn frame by frame with Three.js in headless Chromium, spoken b
 ```sh
 cd src
 npm install                                   # three.js and the fonts; Playwright with Chromium must be available
-pip install piper-tts numpy
+pip install piper-tts numpy soundfile sherpa-onnx
 node texts.mjs                                # lesson texts -> build/texts.json
 python voice.py path/to/ar_JO-kareem-medium.onnx     # narration and timing -> build/audio
+python takes.py && python mix.py              # the clean sound track: best of three takes, no music under the voice -> build/voice
 node render.mjs shots 1 2 3                   # still pictures, to check a lesson quickly
 node render.mjs at 84 5:9 2:3.5               # one still of a chosen moment: step 5 after 9 s, step 2 after 3.5 s
 node check.mjs 1 2 3                          # goes through the whole timeline and reports script errors
 node render.mjs video 1 2 3                   # -> ../videos (run several processes side by side to go faster)
+bash sound.sh ../videos build/new 128k 160k 1 2 3    # the clean sound in finished videos, pictures untouched; then move them to ../videos
 node gallery.mjs                              # posters, gallery page and the table above
 node steps.mjs                                # one picture per step of a lesson, for the written sheets -> ../videos/steps
 node spoken.mjs                               # what the teacher says at each step, with its time -> ../videos/app/spoken.js
@@ -157,4 +165,4 @@ bash light.sh 1 2 3                           # -> build/light: small copies (72
 
 `src/kit.js` holds the 3D parts (shafts, bearings, gears, springs, belts, arrows), `src/player.js` the screen layout.
 
-The narration is a synthetic voice: the Piper model `ar_JO-kareem-medium`. Check that model's own licence before any commercial use.
+The narration is synthetic. Lessons 1 to 9, 31, 33 and 34: ElevenLabs (elevenlabs.io), voice Khaled, model eleven_v4, made with a free account (recordings and word times in `src/takes`); ElevenLabs asks for a paid plan before any commercial use. All other lessons: the Piper model `ar_JO-kareem-medium`; check that model's own licence before any commercial use.

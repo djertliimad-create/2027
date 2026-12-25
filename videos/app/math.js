@@ -13,6 +13,7 @@ window.MATH = (() => {
       const c = s[i];
       if (c === '{') {
         let d = 0, j = i, bar = -1; for (; j < s.length; j++) { if (s[j] === '{') d++; else if (s[j] === '}') { if (!--d) break; } else if (s[j] === '|' && d === 1) bar = j; }
+        if (bar < 0 || j >= s.length) { t += c; i++; continue; } // not a fraction
         flush(); out.push({ f: [parse(s.slice(i + 1, bar)), parse(s.slice(bar + 1, j))] }); i = j + 1;
       } else if (c === '√' || s.startsWith('^3√', i)) {
         const k = c === '√' ? i + 1 : i + 3, [a, j] = inside(s, k); flush(); out.push({ r: parse(a), n: c === '√' ? '' : '3' }); i = j;

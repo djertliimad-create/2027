@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>هندسة ميكانيكية بالفيديو</title>
-<meta name="claude:search" content="Mechanical engineering course app in Arabic for final-year technical students in Algeria. Pupils and teachers sign in or register. A drawn teacher explains 87 lessons step by step in simple words, each with a short 3D animated video, a question at the end and questions to Claude. Written lesson and summary sheets, exercises with corrections, self-tests, progress. Teachers prepare lessons, tests and training exam papers as Word files. Calm petrol and soft green colours. Also known as a tutor, course library, worksheet and exam builder.">
+<meta name="claude:search" content="Mechanical engineering course app in Arabic for final-year technical students in Algeria. Pupils and teachers sign in or register. 87 lessons listed and written on white sheets like a printed course, each with a 3D animated video and a drawn teacher who explains it step by step. Summaries, exercises with corrections, self-tests, 13 moving simulations and a Claude assistant. Teachers make lessons, tests, exam papers (PDF and Word) and their own simulations. Also known as a tutor, worksheet and exam builder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="app/app.css">
@@ -11,13 +11,13 @@
 <body>
 <div id="enter" hidden>
 <div class="in">
-<div class="wel"><div><h1>هندسة ميكانيكية</h1><p>السنة الثالثة ثانوي تقني رياضي. أستاذ يشرح لك كل درس خطوة بخطوة، وأوراق مكتوبة، وفيديوهات وتمارين.</p></div><div id="face"></div></div>
+<div class="wel"><div><h1>هندسة ميكانيكية</h1><p>السنة الثالثة ثانوي تقني رياضي. دروس مكتوبة، وأستاذ يشرح كل درس خطوة بخطوة، وفيديوهات ومحاكاة وتمارين.</p></div><div id="face"></div></div>
 <div class="pick" id="pick">
 <section class="role pu" aria-labelledby="rp"><h2 id="rp">تلميذ</h2>
-<ul><li>أستاذ يشرح الدرس بكلمات بسيطة وبالصوت</li><li>ورقة كل درس وملخصه، والفيديو ثلاثي الأبعاد</li><li>تمارين بأرقام جديدة كل مرة، مع التصحيح</li><li>اختبر نفسك في كل محور، وتابع تقدمك</li></ul>
+<ul><li>كل درس على ورقة بيضاء واضحة، مع ملخصه وفيديو ثلاثي الأبعاد</li><li>أستاذ يشرح الدرس بكلمات بسيطة وبالصوت</li><li>محاكاة تغير قيمها، وتمارين مع التصحيح، واختبار في كل محور</li><li>مساعد ذكي تسأله وترسل إليه حلك</li></ul>
 <div class="row"><button class="main" id="pupil-in">دخول</button><button id="pupil-up">اشتراك جديد</button></div></section>
 <section class="role te" aria-labelledby="rt"><h2 id="rt">أستاذ</h2>
-<ul><li>تحضير الدروس: وثيقة التلميذ ووثيقة الأستاذ</li><li>فروض واختبارات وبكالوريا تجريبية مع سلم التنقيط</li><li>كل الوثائق ملفات Word جاهزة للتعديل</li><li>شرح الدرس في القسم، وحفظ مواضيعك في حسابك</li></ul>
+<ul><li>تحضير الدروس: وثيقة التلميذ ووثيقة الأستاذ</li><li>تمارين وفروض واختبارات وبكالوريا تجريبية مع سلم التنقيط</li><li>كل الوثائق PDF للطباعة و Word للتعديل</li><li>إنشاء محاكاة بقيمك، ومساعد ذكي يكتب معك</li></ul>
 <div class="row"><button class="main" id="teacher-in">دخول</button><button id="teacher-up">اشتراك جديد</button></div></section>
 </div>
 <form id="login" hidden></form>
@@ -25,7 +25,7 @@
 </div>
 <div id="app" hidden>
 <header><div class="in">
-<div class="top"><nav id="menu" aria-label="الأقسام"></nav><button id="role">تسجيل الخروج</button></div>
+<div class="top"><button id="mb" aria-expanded="false" aria-controls="menu"><span>الأقسام</span></button><nav id="menu" aria-label="الأقسام"></nav><button id="role">تسجيل الخروج</button></div>
 <h1 id="h">هندسة ميكانيكية: 87 درسا بالفيديو ثلاثي الأبعاد</h1>
 <p id="lead">السنة الثالثة ثانوي، تقني رياضي. لكل درس ورقة مكتوبة، وملخص، وفيديو من حوالي دقيقة، وتمارين.</p>
 <nav id="parts" aria-label="صفحات الدرس" hidden></nav>
@@ -153,6 +153,9 @@ const LESSONS = [
 <script src="app/docs.js"></script>
 <script src="app/sheet.js"></script>
 <script src="app/word.js"></script>
+<script src="app/pdf.js"></script>
+<script src="app/sim.js"></script>
+<script src="app/ai.js"></script>
 <script src="app/key.js"></script>
 <script src="app/account.js"></script>
 <script src="app/explain.js"></script>
