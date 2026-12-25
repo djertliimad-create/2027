@@ -119,12 +119,19 @@ nd | الأنوية المتفككة | N_d=N_0\left(1-e^{-\lambda t}\right) | 63
 n-mass | عدد الأنوية في كتلة | N=\dfrac mM\,N_A | $N_A=6,02\times10^{23}\,\mathrm{mol^{-1}}$
 halves | بعد $n$ أنصاف أعمار | N=\dfrac{N_0}{2^n} | $t=n\,t_{1/2}$
 2-3 | التأريخ | t=\dfrac{t_{1/2}}{\ln2}\ln\dfrac{A_0}A | نفس وحدة $t_{1/2}$
+rock-age | تأريخ الصخور | t=\dfrac{t_{1/2}}{\ln2}\ln\left(1+\dfrac{N(\text{البنت})}{N(\text{الأم})}\right) | لا بنت عند $t=0$
+two-act | $\lambda$ من نشاطين | \lambda=\dfrac1{t_2-t_1}\ln\dfrac{A_1}{A_2} | دون معرفة $A_0$
+dnd | المعادلة التفاضلية لـ $N_d$ | \dfrac{dN_d}{dt}+\lambda N_d=\lambda N_0 | $\dfrac{dN}{dt}+\lambda N=0$
+m-act | كتلة عينة من نشاطها | m=\dfrac{A\,M}{\lambda\,N_A} | $\lambda$ بـ $\mathrm{s^{-1}}$
 einstein | علاقة أينشتاين | E=m\,c^2 | $1\,\mathrm u\to931,5\,\mathrm{MeV}$
 2-4 | النقص الكتلي | \Delta m=Z\,m_p+(A-Z)\,m_n-m(X) | $\mathrm u$
 2-5 | طاقة الربط | E_l=\Delta m\cdot c^2 | الاستقرار: نقارن $\dfrac{E_l}A$
 2-6 | الطاقة المحررة بالكتل | E_{lib}=\left(\sum m_{\text{قبل}}-\sum m_{\text{بعد}}\right)c^2 | $\mathrm{MeV}$ أو $\mathrm J$
 elib-l | الطاقة المحررة بطاقات الربط | E_{lib}=\sum E_l(\text{بعد})-\sum E_l(\text{قبل}) | النواتج أكثر استقرارا
 reactor | مردود مفاعل نووي | \rho=\dfrac{E_e}{E'_{lib}}\times100 | $E'_{lib}=N\cdot E_{lib}$، $P=\dfrac E{\Delta t}$
+fuel | كتلة الوقود المستهلكة | m=\dfrac{P\,\Delta t\,M}{\rho\,E_{lib}\,N_A} | $\rho$ عدد عشري، $E_{lib}$ بـ $\mathrm J$
+p-act | استطاعة مصدر مشع | P=A\cdot E_{lib} | $E_{lib}$ بـ $\mathrm J$
+m-nuc | كتلة النواة من كتلة الذرة | m(\text{نواة})=m(\text{ذرة})-Z\,m_e | $m_e=0,00055\,\mathrm u$
 @unit 6
 m-ester | الكتلة المولية لحمض كربوكسيلي أو أستر | M=14n+32 | $\mathrm{C_nH_{2n}O_2}$
 m-alcohol | الكتلة المولية لكحول | M=14n+18 | $\mathrm{C_nH_{2n+2}O}$

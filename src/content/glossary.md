@@ -93,6 +93,16 @@
 عائلة مشعة | Famille radioactive | Decay chain | أنوية ناتجة عن تفككات متتالية | 5
 تفاعل متسلسل | Réaction en chaîne | Chain reaction | انشطارات تحدثها نترونات سابقاتها | 5
 طاقة محررة | Énergie libérée | Released energy | الطاقة التي يعطيها التفاعل للوسط الخارجي | 5
+عداد جيجر–مولر | Compteur Geiger-Müller | Geiger counter | جهاز يعد الجسيمات الداخلة إليه بنبضات كهربائية | 5
+ثابت التفكك | Constante radioactive | Decay constant | احتمال تفكك نواة في وحدة الزمن | 5
+البيكرال | Becquerel | Becquerel | وحدة النشاط: تفكك واحد في الثانية | 5
+نواة شطورة | Noyau fissile | Fissile nucleus | نواة تنشطر إذا قذفت بنترون بطيء | 5
+المهدئ | Modérateur | Moderator | مادة تبطئ النترونات السريعة | 5
+قضبان التحكم | Barres de contrôle | Control rods | قضبان تمتص النترونات الزائدة | 5
+منحنى أستون | Courbe d'Aston | Aston curve | طاقة الربط لكل نكليون بإشارة سالبة بدلالة A | 5
+تحول تلقائي | Transformation spontanée | Spontaneous decay | تفكك يحدث دون تدخل خارجي | 5
+تحول مفتعل | Transformation provoquée | Induced reaction | تحول يحدث بقذف نواة أو صدمها | 5
+التأريخ | Datation | Dating | حساب عمر عينة من نشاطها أو من نسبة الأنوية | 5
 عمود | Pile | Galvanic cell | يحول الطاقة الكيميائية إلى كهربائية | 6
 مصعد / مهبط | Anode / Cathode | Anode / Cathode | مكان الأكسدة / الإرجاع | 6
 جسر ملحي | Pont salin | Salt bridge | يغلق الدارة بانتقال الشوارد | 6
