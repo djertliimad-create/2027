@@ -19,6 +19,7 @@ import x1 from '../content/x1.md?raw'
 import x2 from '../content/x2.md?raw'
 import x3 from '../content/x3.md?raw'
 import x4 from '../content/x4.md?raw'
+import vRaw from '../content/videos.md?raw'
 import fRaw from '../content/formulas.md?raw'
 import gRaw from '../content/glossary.md?raw'
 
@@ -115,8 +116,8 @@ export const strings = (bs: Block[]): { s: string; math?: boolean }[] => bs.flat
   }
 })
 export const figIds = (bs: Block[]): string[] => bs.flatMap((b) => (b.t === 'figs' ? b.figs.map((f) => f.id) : b.t === 'demo' ? figIds(b.blocks) : b.t === 'app' ? [...figIds(b.blocks), ...figIds(b.sol)] : b.t === 'laws' ? b.laws.flatMap((l) => figIds(l.blocks)) : []))
-/** أقسام الوحدة الستة. الدرس والمحاكاة من ملفاتهما، والأربعة الباقية هنا */
-export const PARTS = [['lesson', 'الدرس', 'book'], ['summary', 'ملخص الدرس', 'text'], ['data', 'البيانات', 'chart'], ['ideas', 'أهم الأفكار', 'bulb'], ['apps', 'التطبيقات', 'pen'], ['labs', 'المحاكاة', 'cube']] as const
+/** أقسام الوحدة. الدرس والمحاكاة والفيديوهات من ملفاتها، والأربعة الباقية هنا */
+export const PARTS = [['lesson', 'الدرس', 'book'], ['summary', 'ملخص الدرس', 'text'], ['data', 'البيانات', 'chart'], ['ideas', 'أهم الأفكار', 'bulb'], ['apps', 'التطبيقات', 'pen'], ['labs', 'المحاكاة', 'cube'], ['videos', 'فيديوهات و PDF', 'play']] as const
 export type Part = (typeof PARTS)[number][0]
 const parts = (raw: string) => Object.fromEntries(raw.split(/^@/m).slice(1).map((c) => { const [h, ...ls] = c.split('\n'); return [h.trim(), parseBlocks(ls)] })) as Record<'summary' | 'data' | 'ideas' | 'apps', Block[]>
 export const PART: Record<number, ReturnType<typeof parts>> = Object.fromEntries([p1, p2, p3, p4, p5, p6, p7].map((r, i) => [i + 1, parts(r)]))
@@ -136,6 +137,14 @@ export const FORMULAS: Formula[] = split(fRaw, '@unit').flatMap((c) => {
   return ls.map((l) => { const [id, name, t, note] = l.split('|').map((s) => s.trim()); return { id, unit: +n, extra: ex === 'extra' || !!unitOf(+n).extra, name, tex: t, note } })
 })
 export const TERMS: Term[] = gRaw.trim().split('\n').map((l) => { const [ar, fr, en, def, u] = l.split('|').map((s) => s.trim()); return { ar, fr, en, def, unit: +u } })
+export const VKINDS = ['قوائم تشغيل', 'شرح الدروس', 'ملخصات ومراجعة', 'تمارين محلولة', 'حلول البكالوريا'] as const
+/** فيديو على يوتيوب. الوحدة 0: البرنامج كله. other: من منهاج بلد آخر */
+export interface Video { id: string; title: string; unit: number; kind: (typeof VKINDS)[number]; other: boolean }
+export const VIDEOS: Video[] = split(vRaw, '@unit').flatMap((c) => {
+  const [n, ...ls] = c.trim().split('\n'); let kind = VKINDS[0] as Video['kind']; const xs: Video[] = []
+  for (const l of ls) { if (l.startsWith('@')) { kind = l.slice(1) as Video['kind']; continue } const [id, title, o] = l.split(' | '); xs.push({ id, title, unit: +n, kind, other: !!o }) }
+  return xs
+})
 /** فهرس صفحات الملخص المرجعي: كل صفحة وأين توجد في التطبيق */
 export interface Page { n: number; title: string; at: { lesson: string; h: number; title: string }[] }
 export const INDEX: Page[] = iRaw.trim().split('\n').map((l) => {

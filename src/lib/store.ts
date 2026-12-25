@@ -5,10 +5,10 @@ export interface Exam { ids: string[]; stream: Stream; start: number; end?: numb
 export interface State {
   exam?: Exam
   stream: Stream; examDate: string
-  done: Record<string, 1>; quiz: Record<string, number>; ex: Record<string, 1>; labs: Record<string, 1>; cards: Record<string, Card>
+  done: Record<string, 1>; quiz: Record<string, number>; ex: Record<string, 1>; labs: Record<string, 1>; cards: Record<string, Card>; vids: Record<string, 1>
 }
 const KEY = 'majal:v1'
-const init: State = { stream: 'SE', examDate: '2027-06-07', done: {}, quiz: {}, ex: {}, labs: {}, cards: {} }
+const init: State = { stream: 'SE', examDate: '2027-06-07', done: {}, quiz: {}, ex: {}, labs: {}, cards: {}, vids: {} }
 let state: State = init
 try { state = { ...init, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { /* التخزين غير متاح: نواصل دون حفظ */ }
 const subs = new Set<() => void>()

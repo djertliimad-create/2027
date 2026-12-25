@@ -7,16 +7,20 @@ import Home from './pages/Home'
 import LabPage from './pages/LabPage'
 import { ExamPage, ExercisePage, Exercises } from './pages/Practice'
 import { Cards, Formulas, Glossary } from './pages/Review'
+import { PrintPage } from './pages/Print'
+import { VideosPage } from './pages/Videos'
 import { IndexPage, Labs, LessonPage, UnitPage, Units } from './pages/Units'
 import { SIMS } from './sims/defs'
 import { Icon, Rich } from './ui/bits'
 
 const NAV = [['home', 'الرئيسية', 'home'], ['units', 'الدروس', 'book'], ['lab', 'المخبر', 'lab'], ['exercises', 'التمارين', 'pen'], ['review', 'المراجعة', 'cards']] as const
-const section = (r: string) => (/^(unit|lesson|index)/.test(r) ? 'units' : r.startsWith('lab') ? 'lab' : /^ex/.test(r) ? 'exercises' : /^(review|formulas|glossary)/.test(r) ? 'review' : 'home')
+const section = (r: string) => (/^(unit|lesson|index|videos)/.test(r) ? 'units' : r.startsWith('lab') ? 'lab' : /^ex/.test(r) ? 'exercises' : /^(review|formulas|glossary)/.test(r) ? 'review' : 'home')
 function Page({ r }: { r: string }) {
   const [id, sub] = r.slice(r.indexOf('-') + 1).split('/')
   if (r === 'units') return <Units />
   if (/^unit-[1-7](\/|$)/.test(r)) return <UnitPage key={id} n={+id} part={PARTS.find(([k]) => k === sub)?.[0] ?? ('lesson' satisfies Part)} />
+  if (r === 'videos') return <VideosPage />
+  if (/^print-[1-7](\/|$)/.test(r)) return <PrintPage key={r} n={+id} doc={sub} />
   if (r === 'index') return <IndexPage />
   if (r.startsWith('lesson-')) return <LessonPage key={id} id={id} />
   if (r === 'lab') return <Labs />
@@ -33,7 +37,7 @@ const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u
 function Finder({ close }: { close: () => void }) {
   const s = useStore(), [q, setQ] = useState(''), [k, setK] = useState(0), ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current!.showModal() }, [])
-  const all = [...LESSONS.map((l) => ({ h: `lesson-${l.id}`, t: l.title, k: 'درس', x: l.fr })), ...SIMS.map((d) => ({ h: `lab-${d.id}`, t: d.title, k: 'مخبر', x: d.fr })), ...forStream(EXERCISES, s.stream).map((e) => ({ h: `ex-${e.id}`, t: e.title, k: 'تمرين', x: '' })), ...UNITS.map((u) => ({ h: `unit-${u.n}`, t: u.title, k: 'وحدة', x: u.fr })), ...UNITS.flatMap((u) => PARTS.slice(1).map(([k, l]) => ({ h: `unit-${u.n}/${k}`, t: `${l}: ${u.short}`, k: 'قسم', x: '' }))), { h: 'index', t: 'فهرس الملخص، 59 صفحة', k: 'فهرس', x: '' }, ...FORMULAS.map((f) => ({ h: 'formulas', t: f.name, k: 'قانون', x: '' })), ...TERMS.map((t) => ({ h: 'glossary', t: t.ar, k: 'مصطلح', x: `${t.fr} ${t.en}` }))]
+  const all = [...LESSONS.map((l) => ({ h: `lesson-${l.id}`, t: l.title, k: 'درس', x: l.fr })), ...SIMS.map((d) => ({ h: `lab-${d.id}`, t: d.title, k: 'مخبر', x: d.fr })), ...forStream(EXERCISES, s.stream).map((e) => ({ h: `ex-${e.id}`, t: e.title, k: 'تمرين', x: '' })), ...UNITS.map((u) => ({ h: `unit-${u.n}`, t: u.title, k: 'وحدة', x: u.fr })), ...UNITS.flatMap((u) => PARTS.slice(1).map(([k, l]) => ({ h: `unit-${u.n}/${k}`, t: `${l}: ${u.short}`, k: 'قسم', x: '' }))), { h: 'index', t: 'فهرس الملخص، 59 صفحة', k: 'فهرس', x: '' }, { h: 'videos', t: 'فيديوهات وملخصات PDF', k: 'صفحة', x: '' }, ...FORMULAS.map((f) => ({ h: 'formulas', t: f.name, k: 'قانون', x: '' })), ...TERMS.map((t) => ({ h: 'glossary', t: t.ar, k: 'مصطلح', x: `${t.fr} ${t.en}` }))]
   const xs = (q ? all.filter((a) => norm(a.t + ' ' + a.x).includes(norm(q))) : all.slice(0, LESSONS.length)).slice(0, 9), pick = (h: string) => { close(); go(h) }
   return <dialog ref={ref} className="finder" onClose={close} onClick={(e) => e.target === ref.current && close()}><div><label className="srow"><Icon n="search" /><input id="finder" autoFocus placeholder="ابحث في الدروس والمخابر والقوانين" aria-label="بحث" value={q} onChange={(e) => { setQ(e.target.value); setK(0) }} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setK(Math.min(xs.length - 1, k + 1)) } if (e.key === 'ArrowUp') { e.preventDefault(); setK(Math.max(0, k - 1)) } if (e.key === 'Enter' && xs[k]) pick(xs[k].h) }} /></label>
     {xs.map((a, i) => <button key={a.k + a.t} className={i === k ? 'on' : ''} onClick={() => pick(a.h)} onPointerMove={() => setK(i)}><b><Rich s={a.t} /></b><small dir="auto">{a.x}</small><em>{a.k}</em></button>)}{!xs.length && <p>لا نتائج لـ «{q}».</p>}</div></dialog>

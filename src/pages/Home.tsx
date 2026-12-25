@@ -30,7 +30,7 @@ export default function Home() {
         <p>كل برنامج السنة الثالثة ثانوي: {ls.length} درسا، {SIMS.filter((x) => UNITS[x.unit - 1].streams.includes(s.stream)).length} مخبرا ثلاثي الأبعاد، وتمارين محلولة بسلم التنقيط.</p>
         <StreamPick />
         {next ? <a className="btn" href={`#lesson-${next.id}`}>{done ? 'واصل' : 'ابدأ'}: {next.title}</a> : <a className="btn" href="#exam">أنهيت كل الدروس. جرّب موضوعا كاملا</a>}
-        <a className="btn ghost" href="#lab">كل المخابر</a>
+        <a className="btn ghost" href="#lab">كل المخابر</a> <a className="btn ghost" href="#videos"><Icon n="play" /> فيديوهات وملخصات PDF</a>
         <div className="overall"><Meter v={done} n={ls.length} /><span>{done} من {ls.length} درسا</span></div>
       </div>
       <Frame on name={<><Icon n="cube" s={15} /> المخبر · قمر جيومستقر</>} pill="اسحب المشهد لتدويره" className="herolab"><MiniLab def={sim('satellite')!} start={HERO} /></Frame>

@@ -43,7 +43,7 @@ describe('المحتوى', () => {
   })
   it('تمارين تكفي لموضوع تجريبي لكل شعبة', () => { for (const s of ['SE', 'M', 'TM'] as const) expect(EXERCISES.filter((e) => e.streams.includes(s)).length).toBeGreaterThanOrEqual(10) })
   it('كل وحدة لها الأقسام الستة مملوءة', () => {
-    expect(PARTS.map((p) => p[1])).toEqual(['الدرس', 'ملخص الدرس', 'البيانات', 'أهم الأفكار', 'التطبيقات', 'المحاكاة'])
+    expect(PARTS.map((p) => p[1])).toEqual(['الدرس', 'ملخص الدرس', 'البيانات', 'أهم الأفكار', 'التطبيقات', 'المحاكاة', 'فيديوهات و PDF'])
     UNITS.forEach((u) => {
       const p = PART[u.n], apps = p.apps.filter((b) => b.t === 'app')
       for (const k of ['summary', 'data', 'ideas', 'apps'] as const) expect(p[k].length, `${u.n}/${k}`).toBeGreaterThan(u.extra ? 1 : 7)
