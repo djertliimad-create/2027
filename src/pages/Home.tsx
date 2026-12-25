@@ -17,7 +17,7 @@ export function UnitFrames() {
     const own = forStream(LESSONS, s.stream).filter((l) => l.unit === u.n), ls = u.extra ? own : core(own), d = ls.filter((l) => s.done[l.id]).length, on = next?.unit === u.n
     return <a key={u.n} href={`#unit-${u.n}`} className={`ulink u${u.n}`}><Frame on={on} name={<>{u.kind} · {u.fr}</>} pill={u.extra ? <>خارج الملخص · {d} / {ls.length}</> : <>{d} / {ls.length} دروس</>} style={{ '--c': u.color } as React.CSSProperties}>
       <Art n={u.n} /><h3><small>الوحدة {u.n}</small>{u.short}</h3><p>{u.blurb}</p></Frame>
-      {on && <span className="cursor" aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M2 2l6 19 4-8 8-3z" fill="#7b3ff2" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg><b>أنت هنا</b></span>}</a>
+      {on && <span className="cursor" aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M2 2l6 19 4-8 8-3z" fill="var(--sel)" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg><b>أنت هنا</b></span>}</a>
   })}</div>
 }
 export default function Home() {

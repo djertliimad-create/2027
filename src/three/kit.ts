@@ -5,7 +5,7 @@ import { symParts } from '../lib/sym'
 import { tex } from '../lib/tex'
 import type { P } from '../sims/types'
 
-export const C = { ink: '#1e1e1e', white: '#ffffff', red: '#f24822', blue: '#1f5bff', green: '#14ae5c', yellow: '#ffc700', purple: '#7b3ff2', grey: '#c9ccd3', copper: '#c46a37', zinc: '#98a2ad', sky: '#4db8ff' }
+export const C = { ink: '#2c3d40', white: '#ffffff', red: '#c94b35', blue: '#2f6dbd', green: '#23855c', yellow: '#e8b93f', purple: '#7356bb', grey: '#c6cfd1', copper: '#c0734a', zinc: '#9aa7ad', sky: '#66b2d4' }
 export type Layers = Record<string, boolean>
 export type Update = (p: P, t: number, L: Layers) => void
 export type Build = (k: Kit) => Update

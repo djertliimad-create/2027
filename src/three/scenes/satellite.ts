@@ -15,7 +15,7 @@ function skin(id: number) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d')!, r = rng(id + 3)
   const fill = (s: string) => { g.fillStyle = s; g.fillRect(0, 0, 1024, 512) }
   if (id === 0) {
-    fill('#2f6bff'); LAND.forEach((l, i) => { g.fillStyle = g.strokeStyle = i === 4 || i === 6 ? '#fff' : '#5fd08a'; g.lineWidth = 10; g.lineJoin = 'round'; g.beginPath(); for (let j = 0; j < l.length; j += 2) g.lineTo(((l[j] + 180) / 360) * 1024, ((90 - l[j + 1]) / 180) * 512); g.closePath(); g.fill(); g.stroke() })
+    fill('#4a8fc9'); LAND.forEach((l, i) => { g.fillStyle = g.strokeStyle = i === 4 || i === 6 ? '#fff' : '#74bd8e'; g.lineWidth = 10; g.lineJoin = 'round'; g.beginPath(); for (let j = 0; j < l.length; j += 2) g.lineTo(((l[j] + 180) / 360) * 1024, ((90 - l[j + 1]) / 180) * 512); g.closePath(); g.fill(); g.stroke() })
   } else if (id === 3) ['#e9cfae', '#c98f63', '#f0dfc6', '#b8764b', '#ecd3b4', '#d2a077', '#f3e4cf', '#c48457', '#e6c9a6'].forEach((s, i) => { g.fillStyle = s; g.fillRect(0, (i * 512) / 9, 1024, 60) })
   else { fill(id === 1 ? '#d5d7dc' : '#e0693a'); for (let i = 0; i < 70; i++) { g.fillStyle = id === 1 ? '#b4b8c0' : '#c2522a'; g.beginPath(); g.ellipse(r() * 1024, 60 + r() * 390, 6 + r() * 26, 5 + r() * 18, 0, 0, 7); g.fill() } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t
@@ -23,7 +23,7 @@ function skin(id: number) {
 const build: Build = (k) => {
   const planet = k.add(new THREE.Group()), mat = k.mat('#ffffff', { rough: 0.7 }); planet.position.y = 1; const globe = k.ball(1, mat, 0, 0, 0, planet)
   const spot = k.ball(0.055, k.mat(C.red, { emissive: C.red, glow: 0.6 }), 1, 0, 0, planet)
-  const sat = k.add(new THREE.Group()); k.box(0.2, 0.2, 0.24, k.mat(C.white, { rough: 0.3 }), 0, 0, 0, 0.03, sat); for (const s of [-1, 1]) k.box(0.4, 0.02, 0.2, k.mat('#2340c9', { metal: 0.3, rough: 0.3 }), s * 0.34, 0, 0, 0.008, sat)
+  const sat = k.add(new THREE.Group()); k.box(0.2, 0.2, 0.24, k.mat(C.white, { rough: 0.3 }), 0, 0, 0, 0.03, sat); for (const s of [-1, 1]) k.box(0.4, 0.02, 0.2, k.mat('#3f62b3', { metal: 0.3, rough: 0.3 }), s * 0.34, 0, 0, 0.008, sat)
   const v = k.arrow(C.ink, '\\vec v'), F = k.arrow(C.red, '\\vec F'), tag = k.tag('live'), dz = k.tag().text('الجزائر')
   const once = memo(), skinOnce = memo(), dyn = k.add(new THREE.Group()), lineM = k.mat(C.ink, { rough: 0.6 }), sec = [k.mat(C.purple, { op: 0.4, side: THREE.DoubleSide }), k.mat(C.white, { op: 0.55, side: THREE.DoubleSide })]
   let path: THREE.Mesh, areas: THREE.Mesh[] = []

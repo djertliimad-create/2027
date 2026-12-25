@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { UNITS } from '../content/units'
+import { UNITS, tint } from '../content/units'
 import { fmt, full, short } from '../lib/format'
 import { defaults, type P, type Param, type SimDef } from '../sims/types'
 import type { Engine } from '../three/engine'
@@ -52,7 +52,7 @@ export function useSim(def: SimDef, start?: P, inline = false) {
 export type Sim = ReturnType<typeof useSim>
 
 export function Stage({ s, children }: { s: Sim; children?: React.ReactNode }) {
-  return <div className="stage" style={{ background: UNITS[s.def.unit - 1].stage }}>
+  return <div className="stage" style={tint(UNITS[s.def.unit - 1])}>
     <div className="view" ref={s.host} />
     {s.status === 'load' && <p className="wait">جار تجهيز المشهد…</p>}
     {s.status === 'fail' && <p className="wait">تعذر عرض المشهد ثلاثي الأبعاد على هذا الجهاز (WebGL غير متاح). القراءات والمنحنيات تعمل كالعادة.</p>}

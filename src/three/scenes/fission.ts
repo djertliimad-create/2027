@@ -3,7 +3,7 @@ import { FGEN, fissions } from '../../sims/defs'
 const node = (g: number, j: number): V3 => { const n = 2 ** g, r = 0.3 * Math.sqrt(j + 0.5) * (n > 1 ? 1 : 0), a = j * 2.39996; return [-3.7 + g * 1.4, 1.9 + r * Math.cos(a), r * Math.sin(a)] }
 const mix = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]
 const build: Build = (k) => {
-  const U = k.many(0.21, k.mat('#5c8a00', { rough: 0.4 }), 64, 22), a = k.many(0.15, k.mat(C.red), 64), b = k.many(0.13, k.mat(C.purple), 64), N = k.many(0.07, k.mat(C.ink), 200)
+  const U = k.many(0.21, k.mat('#7d9440', { rough: 0.4 }), 64, 22), a = k.many(0.15, k.mat(C.red), 64), b = k.many(0.13, k.mat(C.purple), 64), N = k.many(0.07, k.mat(C.ink), 200)
   const tag = k.tag('live'), t0 = k.tag().text('نترون').at(-4.9, 2.35, 0), t1 = k.tag().text('يورانيوم 235').at(-3.7, 2.4, 0), once = memo()
   let gen: { hit: Set<number>; list: { j: number; parent: number }[] }[] = []
   return (p, t, L) => {

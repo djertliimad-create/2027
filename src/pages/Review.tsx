@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { UNITS, unit } from '../content/units'
+import { UNITS, unit, tint } from '../content/units'
 import { FORMULAS, TERMS, core } from '../lib/content'
 import { day, nextCard, set, useStore } from '../lib/store'
 import { Extra, M, Rich } from '../ui/bits'
@@ -15,7 +15,7 @@ export function Cards() {
   const ans = (ok: boolean) => { setFlip(false); setSeen(seen + 1); set((o) => ({ cards: { ...o.cards, [f.id]: nextCard(o.cards[f.id], ok) } })) }
   const known = deck.filter((x) => (s.cards[x.id]?.box ?? 0) >= 3).length
   return <><header className="top"><h1>المراجعة</h1><Tabs on="review" /></header><div className="wrap"><Chips u={u} setU={(v) => { setU(v); setFlip(false) }} />
-    {f ? <div className="flash"><button className="card" style={{ background: unit(f.unit).color }} onClick={() => setFlip(!flip)} aria-label={flip ? 'أخفِ القانون' : 'أظهر القانون'}><small>{unit(f.unit).short}</small>{flip ? <><M t={f.tex} d /><p><Rich s={f.note} /></p></> : <><h2><Rich s={f.name} /></h2><p>اكتب القانون على ورقة، ثم انقر للتحقق</p></>}</button>
+    {f ? <div className="flash"><button className="card" style={tint(unit(f.unit))} onClick={() => setFlip(!flip)} aria-label={flip ? 'أخفِ القانون' : 'أظهر القانون'}><small>{unit(f.unit).short}</small>{flip ? <><M t={f.tex} d /><p><Rich s={f.note} /></p></> : <><h2><Rich s={f.name} /></h2><p>اكتب القانون على ورقة، ثم انقر للتحقق</p></>}</button>
       <div className="ans">{flip ? <><button className="btn ghost" onClick={() => ans(false)}>لم أتذكره</button><button className="btn" onClick={() => ans(true)}>تذكرته</button></> : <button className="btn" onClick={() => setFlip(true)}>أظهر القانون</button>}</div></div>
       : <div className="flash done"><h2>لا بطاقات متبقية اليوم</h2><p>راجعت {seen} بطاقة. تعود كل بطاقة بعد 1 ثم 2 ثم 4 ثم 8 ثم 16 يوما ما دمت تتذكرها.</p></div>}
     <p className="muted center-t">{due.length} للمراجعة اليوم · {known} من {deck.length} محفوظة جيدا</p></div></>

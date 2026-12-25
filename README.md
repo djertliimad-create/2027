@@ -1,7 +1,7 @@
 # مجال (Majal)
 
 Physics and chemistry for the Algerian baccalaureate (3AS), in Arabic, with interactive 3D labs.
-The interface borrows from the Figma editor: a canvas, a layers panel, an inspector, selection frames and flat colour blocks. Lessons and summaries open as a written sheet: unit band, title, numbered sections, boxed formulas and ruled tables, and the PDF files use the same sheet.
+The interface borrows from the Figma editor: a canvas, a layers panel, an inspector, selection frames and flat colour blocks. Lessons and summaries open as a written sheet: unit band, title, numbered sections, boxed formulas and ruled tables, and the PDF files use the same sheet. Colours are calm and readable: a soft sage ground, near-white panels, one petrol accent and seven unit hues of similar lightness, with a separate dark set. They are tokens at the top of `src/styles.css`; unit hues are in `src/content/units.ts` and the 3D palette in `src/three/kit.ts`.
 
 ![RC circuit lab](public/labs/rc.webp)
 
