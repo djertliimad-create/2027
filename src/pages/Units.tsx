@@ -7,6 +7,7 @@ import type { SimDef } from '../sims/types'
 import { Extra, Frame, Icon, Rich, slug } from '../ui/bits'
 import { MiniLab } from '../ui/Lab'
 import { Quiz } from '../ui/Quiz'
+import { Pages } from '../ui/Pages'
 import { Contents, HeadList, Near, Sheet, heads } from '../ui/Sheet'
 import { StreamPick, UnitFrames } from './Home'
 
@@ -36,7 +37,7 @@ export function UnitPage({ n, part }: { n: number; part: Part }) {
   return <div className={doc ? 'doc' : 'doc wide'}>
     {doc && <Contents label={`محتوى الصفحة: ${title}`}><b>{title}</b><HeadList hs={heads(bs)} /></Contents>}
     <div className="dmain"><UnitTabs n={n} on={part} />
-      {bs.length > 0 ? <Sheet key={part} n={n} tag={u.kind} title={title} fr={u.fr} bs={bs} print={part === 'apps' ? 'exercises' : 'summary'} /> : <header className="phead"><small>الوحدة {n}: {u.title}</small><h1>{title}</h1></header>}
+      {doc ? <Pages key={'p-' + part} n={n} tag={title} title={title} fr={u.fr} bs={bs} print="summary" /> : bs.length > 0 ? <Sheet key={'p-' + part} n={n} tag={u.kind} title={title} fr={u.fr} bs={bs} print="exercises" /> : <header className="phead"><small>الوحدة {n}: {u.title}</small><h1>{title}</h1></header>}
       <div className="upart prose" key={part}>
         {part === 'labs' && <><p>غيّر المقادير وراقب المشهد والمنحنى معا، ثم قارن مع القانون في الملخص.</p><div className="grid labs">{SIMS.filter((d) => d.unit === n).map((d) => <LabCard key={d.id} d={d} />)}</div></>}
         {part === 'videos' && <Suspense fallback={<p className="vwait">جار تحميل الفيديوهات…</p>}><UnitVideos n={n} /></Suspense>}
@@ -53,7 +54,7 @@ export function LessonPage({ id }: { id: string }) {
   return <div className="doc">
     <Contents label={`الدرس ${k} من ${unitLs.length}: ${l.title}`}><b>دروس الوحدة {u.n}</b><ol className="ls">{unitLs.map((x, j) => <li key={x.id} className={x === l ? 'on' : ''}><a href={`#lesson-${x.id}`} aria-current={x === l ? 'page' : undefined}><i>{s.done[x.id] ? <Icon n="check" s={14} /> : j + 1}</i><span>{x.title}{x.extra && !u.extra && <> <Extra /></>}</span></a>{x === l && <HeadList hs={[...hs, { id: 'quiz', n: '', s: 'اختبر نفسك' }]} />}</li>)}</ol></Contents>
     <div className="dmain"><UnitTabs n={u.n} on="lesson" />
-      <Sheet n={u.n} tag={`الدرس ${k} من ${unitLs.length}`} title={l.title} fr={l.fr} bs={l.blocks} print="course" />
+      <Pages n={u.n} tag={`الدرس ${k} من ${unitLs.length}`} title={l.title} fr={l.fr} bs={l.blocks} print="course" />
       <div className="upart prose">
         {d && <><h2>جرّب بنفسك: {d.title}</h2><section className="embed"><Near><MiniLab key={d.id} def={d} fields={2} /></Near><a className="btn ghost" href={`#lab-${d.id}`}>افتح المخبر كاملا</a></section></>}
         <h2 id="quiz">اختبر نفسك</h2><Quiz key={l.id} id={l.id} qs={l.quiz} />

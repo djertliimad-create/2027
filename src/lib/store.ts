@@ -6,6 +6,7 @@ export interface State {
   exam?: Exam
   stream: Stream; examDate: string
   done: Record<string, 1>; quiz: Record<string, number>; ex: Record<string, 1>; labs: Record<string, 1>; cards: Record<string, Card>; vids: Record<string, 1>
+  /** حجم خط الورقة */ zoom?: number; /** عدد الأرقام المعنوية في حسابات المخابر */ sig?: number
 }
 const KEY = 'majal:v1'
 const init: State = { stream: 'SE', examDate: '2027-06-07', done: {}, quiz: {}, ex: {}, labs: {}, cards: {}, vids: {} }
