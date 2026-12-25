@@ -1,0 +1,51 @@
+# فيديوهات تسويقية لتطبيق مجال
+
+ثلاثة فيديوهات: `main` أفقي 1920×1080، و`student` و`teacher` عموديان 1080×1920. شاشات التطبيق مصوّرة منه مباشرة. المقدّمة امرأة حقيقية تُصوَّر ثم تُركَّب بصوتها، وإن لم يوجد تصوير تظهر شخصية مرسومة بالكود.
+
+| الملف | دوره |
+|---|---|
+| `web/script.js` | النصوص، وترتيب المشاهد، وحركة الفم واليدين |
+| `web/woman.js` | رسم المقدّمة ووضعياتها |
+| `web/stage.html` | تركيب المشهد: `seek(t)` ترسم الثانية `t` |
+| `cap.mjs` | يصوّر لقطات التطبيق |
+| `music.mjs` | يؤلف الموسيقى الخلفية: أصلية بلا حقوق لأحد |
+| `real.mjs` | يقطّع تصوير المقدّمة جملة جملة ويجهّز صوتها |
+| `sheet.mjs` | يخرج ورقة التصوير PDF: النصوص مشكولة وتعليمات التصوير |
+| `voice.mjs` | للشخصية المرسومة: يضبط الفم والتوقيت على ملفات الصوت |
+| `render.mjs` | يصيّر الفيديو النهائي `r/majal-<v>.mp4` |
+
+## الخطوات
+
+من هذا المجلد، مع Playwright وffmpeg:
+
+```bash
+mkdir -p f r web/fonts web/voice && ln -sfn ../f web/f
+cp ../node_modules/@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2 web/fonts/ar.woff2
+cp ../node_modules/@fontsource-variable/readex-pro/files/readex-pro-latin-wght-normal.woff2 web/fonts/la.woff2
+(cd .. && npm run build && npx vite preview --port 5198 --strictPort) &   # التطبيق
+(cd web && python3 -m http.server 5191 --bind 127.0.0.1) &                # المسرح
+node cap.mjs home:d lesson:d sat:d ex:d search:d maker:d chat:p lesson:p sat:p exam:p maker:p search:p proj:p
+for d in f/*; do ls $d | grep -c jpg > $d/n.txt; done
+node render.mjs main
+```
+
+## المقدّمة الحقيقية
+
+```bash
+node sheet.mjs ورقة-التصوير.pdf            # تُعطى للمقدّمة قبل التصوير
+node real.mjs teacher تصوير.mp4            # كل الجمل في ملف واحد، بينها سكوت ثانيتين
+node real.mjs teacher تصوير.mp4 2=إعادة.mp4 # استبدال الجملة رقم 2 (العد من 0)
+node real.mjs teacher مجلد/                # أو جملة في كل ملف: 0.mp4, 1.mp4 ...
+node render.mjs teacher
+```
+
+- إن كانت الخلفية خضراء تُزال وتقف المقدّمة داخل المشهد. غير ذلك تظهر داخل إطار، ويضبط `FX` و`FY` و`ZOOM` مكان الوجه.
+- النص على الشاشة ومدة كل مشهد يتبعان كلامها. يُعاد السكوت ذهابا وإيابا قبل الكلام وبعده فلا تتجمد الصورة.
+- يقبل تصوير الهاتف المدوّر وHEVC.
+- موافقة المقدّمة المكتوبة لازمة قبل النشر. إن كانت مقدّمة مولّدة بالذكاء الاصطناعي فاذكر ذلك حيث تطلبه المنصة.
+
+## الشخصية المرسومة
+
+ضع جملة في كل ملف: `web/voice/main/0.wav` ثم `1.wav` وهكذا، ثم `node voice.mjs main` و`node render.mjs main`. دون ملفات صوت يخرج الفيديو بالموسيقى والكتابة فقط. لحذف مقدّمة حقيقية والرجوع إليها احذف `web/voice/<v>.json` و`web/voice/<v>.wav`.
+
+جواب الأستاذ الذكي في اللقطة مثال مكتوب، وهذا مذكور على الشاشة.
