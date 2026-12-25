@@ -20,7 +20,6 @@ import x2 from '../content/x2.md?raw'
 import x3 from '../content/x3.md?raw'
 import x4 from '../content/x4.md?raw'
 import x5 from '../content/x5.md?raw'
-import vRaw from '../content/videos.md?raw'
 import fRaw from '../content/formulas.md?raw'
 import gRaw from '../content/glossary.md?raw'
 
@@ -138,14 +137,6 @@ export const FORMULAS: Formula[] = split(fRaw, '@unit').flatMap((c) => {
   return ls.map((l) => { const [id, name, t, note] = l.split('|').map((s) => s.trim()); return { id, unit: +n, extra: ex === 'extra' || !!unitOf(+n).extra, name, tex: t, note } })
 })
 export const TERMS: Term[] = gRaw.trim().split('\n').map((l) => { const [ar, fr, en, def, u] = l.split('|').map((s) => s.trim()); return { ar, fr, en, def, unit: +u } })
-export const VKINDS = ['قوائم تشغيل', 'شرح الدروس', 'ملخصات ومراجعة', 'تمارين محلولة', 'حلول البكالوريا'] as const
-/** فيديو على يوتيوب. الوحدة 0: البرنامج كله. other: من منهاج بلد آخر */
-export interface Video { id: string; title: string; unit: number; kind: (typeof VKINDS)[number]; other: boolean }
-export const VIDEOS: Video[] = split(vRaw, '@unit').flatMap((c) => {
-  const [n, ...ls] = c.trim().split('\n'); let kind = VKINDS[0] as Video['kind']; const xs: Video[] = []
-  for (const l of ls) { if (l.startsWith('@')) { kind = l.slice(1) as Video['kind']; continue } const [id, title, o] = l.split(' | '); xs.push({ id, title, unit: +n, kind, other: !!o }) }
-  return xs
-})
 /** فهرس صفحات الملخص المرجعي: كل صفحة وأين توجد في التطبيق */
 export interface Page { n: number; title: string; at: { lesson: string; h: number; title: string }[] }
 export const INDEX: Page[] = iRaw.trim().split('\n').map((l) => {

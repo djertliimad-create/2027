@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { SOURCE, STREAMS, UNITS } from './content/units'
 import { EXERCISES, FORMULAS, LESSONS, PARTS, TERMS, forStream, type Part } from './lib/content'
 import { go, useRoute } from './lib/route'
@@ -8,18 +8,19 @@ import LabPage from './pages/LabPage'
 import { ExamPage, ExercisePage, Exercises } from './pages/Practice'
 import { Cards, Formulas, Glossary } from './pages/Review'
 import { PrintPage } from './pages/Print'
-import { VideosPage } from './pages/Videos'
 import { IndexPage, Labs, LessonPage, UnitPage, Units } from './pages/Units'
 import { SIMS } from './sims/defs'
 import { Icon, Rich } from './ui/bits'
 
+/** قائمة الفيديوهات كبيرة: تُحمّل عند فتحها فقط */
+const VideosPage = lazy(() => import('./pages/Videos'))
 const NAV = [['home', 'الرئيسية', 'home'], ['units', 'الدروس', 'book'], ['lab', 'المخبر', 'lab'], ['exercises', 'التمارين', 'pen'], ['review', 'المراجعة', 'cards']] as const
 const section = (r: string) => (/^(unit|lesson|index|videos)/.test(r) ? 'units' : r.startsWith('lab') ? 'lab' : /^ex/.test(r) ? 'exercises' : /^(review|formulas|glossary)/.test(r) ? 'review' : 'home')
 function Page({ r }: { r: string }) {
   const [id, sub] = r.slice(r.indexOf('-') + 1).split('/')
   if (r === 'units') return <Units />
   if (/^unit-[1-7](\/|$)/.test(r)) return <UnitPage key={id} n={+id} part={PARTS.find(([k]) => k === sub)?.[0] ?? ('lesson' satisfies Part)} />
-  if (r === 'videos') return <VideosPage />
+  if (r === 'videos') return <Suspense fallback={<p className="wait">جار تحميل الفيديوهات…</p>}><VideosPage /></Suspense>
   if (/^print-[1-7](\/|$)/.test(r)) return <PrintPage key={r} n={+id} doc={sub} />
   if (r === 'index') return <IndexPage />
   if (r.startsWith('lesson-')) return <LessonPage key={id} id={id} />

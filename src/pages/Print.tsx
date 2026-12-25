@@ -1,8 +1,8 @@
 import { useEffect, type ReactNode } from 'react'
 import { UNITS, unit } from '../content/units'
-import { EXERCISES, FORMULAS, LESSONS, PART, VIDEOS, core, type Block } from '../lib/content'
+import { EXERCISES, FORMULAS, LESSONS, PART, core, type Block } from '../lib/content'
 import { Art, Blocks, M, Rich } from '../ui/bits'
-import { DOCS } from './Videos'
+import { DOCS } from '../ui/docs'
 
 const pts = (v: number) => String(+v.toFixed(2)).replace('.', ',')
 /** الصفحة المطبوعة: كل حل مكشوف، ولا شيء يحتاج إلى نقر */
@@ -18,5 +18,5 @@ export function PrintPage({ n, doc }: { n: number; doc: string }) {
   return <article className="prose print"><nav className="noprint"><a className="btn ghost" href={`#unit-${n}/videos`}>رجوع</a><button className="btn" onClick={() => print()}>اطبع أو احفظ PDF</button></nav>
     <header className="cover" style={{ background: u.color }}><div><small>مجال · فيزياء البكالوريا · الوحدة {n} من {UNITS.length}</small><h1>{u.title}</h1><p>{d[1]}: {d[2]}</p></div><Art n={n} /></header>
     {parts[d[0]]()}
-    <p className="pend">من تطبيق «مجال». محتوى مكتوب للتطبيق، وقد حُسبت أرقامه آليا. {VIDEOS.filter((v) => v.unit === n).length} فيديو لهذه الوحدة داخل التطبيق.</p></article>
+    <p className="pend">من تطبيق «مجال». محتوى مكتوب للتطبيق، وقد حُسبت أرقامه آليا. فيديوهات الوحدة في التطبيق، تبويب «فيديوهات و PDF».</p></article>
 }

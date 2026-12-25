@@ -1,5 +1,5 @@
 import { SOURCE, unit } from '../content/units'
-import { useEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { EXERCISES, INDEX, LESSONS, PART, PARTS, core, forStream, lesson, type Part } from '../lib/content'
 import { set, useStore } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
@@ -8,10 +8,10 @@ import { Art, Blocks, Extra, Frame, Icon, Rich, slug } from '../ui/bits'
 import { MiniLab } from '../ui/Lab'
 import { Quiz } from '../ui/Quiz'
 import { StreamPick, UnitFrames } from './Home'
-import { UnitVideos } from './Videos'
 
 export const Units = () => <><header className="top"><h1>الدروس</h1><p>{SOURCE}.</p><a className="btn ghost" href="#index"><Icon n="list" /> فهرس الملخص: أين تجد كل صفحة</a> <a className="btn ghost" href="#videos"><Icon n="play" /> فيديوهات وملخصات PDF</a><StreamPick /></header><section className="board flush"><UnitFrames /></section></>
 declare global { interface Window { /** صور مدمجة في نسخة الملف الواحد */ majalImages?: Record<string, string> } }
+const UnitVideos = lazy(() => import('./Videos').then((m) => ({ default: m.UnitVideos })))
 export const LabCard = ({ d, named }: { d: SimDef; named?: boolean }) => { const s = useStore(), u = unit(d.unit); return <a className="labcard" href={`#lab-${d.id}`}><Frame name={<><Icon n="cube" s={15} /> <bdi dir="ltr" lang="fr">{d.fr}</bdi></>} pill={s.labs[d.id] ? 'جرّبته' : undefined} style={{ '--c': u.stage } as React.CSSProperties}><img src={window.majalImages?.[d.id] ?? `./labs/${d.id}.webp`} alt="" loading="lazy" width="640" height="420" /><h3>{named && <small>{u.short}</small>}{d.title}{d.extra && <> <Extra /></>}</h3></Frame></a> }
 export function Labs() {
   const s = useStore(), xs = SIMS.filter((d) => unit(d.unit).streams.includes(s.stream)).sort((a, b) => +!!a.extra - +!!b.extra || a.unit - b.unit)
@@ -38,7 +38,7 @@ export function UnitPage({ n, part }: { n: number; part: Part }) {
     <div className="upart prose" key={part}>
       {part === 'lesson' && <><h2>دروس الوحدة</h2>{main.map(card)}{more.length > 0 && <><h2>للتوسع، خارج الملخص</h2>{more.map(card)}</>}</>}
       {part === 'labs' && <><h2>جرّب بنفسك</h2><p>غيّر المقادير وراقب المشهد والمنحنى معا، ثم قارن مع القانون في الملخص.</p><div className="grid labs">{SIMS.filter((d) => d.unit === n).map((d) => <LabCard key={d.id} d={d} />)}</div></>}
-      {part === 'videos' && <UnitVideos n={n} />}
+      {part === 'videos' && <Suspense fallback={<p className="wait">جار تحميل الفيديوهات…</p>}><UnitVideos n={n} /></Suspense>}
       {part !== 'lesson' && part !== 'labs' && part !== 'videos' && <Blocks bs={PART[n][part]} />}
       {part === 'apps' && <><h2>تمارين شاملة محلولة بسلم التنقيط</h2><ExGroups xs={EXERCISES.filter((e) => e.unit === n)} /><h2>اختبار الوحدة</h2><Quiz key={n} id={`unit-${u.quiz}`} qs={main.flatMap((l) => l.quiz)} /></>}
       <div className="upnext">{link(i - 1, 'prev') || <span />}{link(i + 1, 'next')}</div>

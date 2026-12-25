@@ -119,7 +119,7 @@ nd | الأنوية المتفككة | N_d=N_0\left(1-e^{-\lambda t}\right) | 63
 n-mass | عدد الأنوية في كتلة | N=\dfrac mM\,N_A | $N_A=6,02\times10^{23}\,\mathrm{mol^{-1}}$
 halves | بعد $n$ أنصاف أعمار | N=\dfrac{N_0}{2^n} | $t=n\,t_{1/2}$
 2-3 | التأريخ | t=\dfrac{t_{1/2}}{\ln2}\ln\dfrac{A_0}A | نفس وحدة $t_{1/2}$
-rock-age | تأريخ الصخور | t=\dfrac{t_{1/2}}{\ln2}\ln\left(1+\dfrac{N(\text{البنت})}{N(\text{الأم})}\right) | لا بنت عند $t=0$
+rock-age | تأريخ الصخور | t=\dfrac{t_{1/2}}{\ln2}\ln\left(1+\dfrac{N(\text{البنت})}{\rule{0pt}{1.15em}N(\text{الأم})}\right) | لا بنت عند $t=0$
 two-act | $\lambda$ من نشاطين | \lambda=\dfrac1{t_2-t_1}\ln\dfrac{A_1}{A_2} | دون معرفة $A_0$
 dnd | المعادلة التفاضلية لـ $N_d$ | \dfrac{dN_d}{dt}+\lambda N_d=\lambda N_0 | $\dfrac{dN}{dt}+\lambda N=0$
 m-act | كتلة عينة من نشاطها | m=\dfrac{A\,M}{\lambda\,N_A} | $\lambda$ بـ $\mathrm{s^{-1}}$
