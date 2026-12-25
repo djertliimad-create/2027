@@ -1,10 +1,11 @@
 // node gallery.mjs -> fills the lesson list of ../videos/index.html, writes the poster pictures and the table of ../README.md
 import fs from 'node:fs'; import { execFile } from 'node:child_process'; import { promisify } from 'node:util'; import { LESSONS } from './lessons/index.js'; import { UNITS } from './units.js';
 const run = promisify(execFile), V = '../videos/', mmss = s => (s = Math.round(s), `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); fs.mkdirSync(V + 'posters', { recursive: true });
+const LOW = [81, 82, 83, 87]; // posters where the caption has two lines: a slightly smaller part of the picture
 const rows = [], one = async (l, i) => {
   const n = String(l.id).padStart(2, '0') + '-' + l.slug, d = +(await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', V + n + '.mp4'])).stdout, tl = JSON.parse(fs.readFileSync(`build/audio/${l.id}.json`)), k = Math.min(l.poster ?? 3, tl.steps.length), at = tl.steps[k - 1][1] - .8;
   const pic = (s, vf, out) => run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(s), '-i', V + n + '.mp4', '-frames:v', '1', '-update', '1', '-vf', vf, '-q:v', '4', `${V}posters/${n}${out}.jpg`]);
-  await pic(at, 'crop=1300:960:0:0,scale=520:384:flags=lanczos', ''); await pic(tl.hook[1] - .4, 'scale=960:540:flags=lanczos', '-title'); rows[i] = [l.id, l.unit, n, l.title, l.fr, mmss(d), l.steps.map(s => s.p)];
+  await pic(at, (LOW.includes(l.id) ? 'crop=1266:935:17:0' : 'crop=1300:960:0:0') + ',scale=520:384:flags=lanczos', ''); await pic(tl.hook[1] - .4, 'scale=960:540:flags=lanczos', '-title'); rows[i] = [l.id, l.unit, n, l.title, l.fr, mmss(d), l.steps.map(s => s.p)];
 };
 let k = 0; await Promise.all([1, 2, 3].map(async () => { while (k < LESSONS.length) { const i = k++; await one(LESSONS[i], i); } }));
 const h = fs.readFileSync(V + 'index.html', 'utf8'); fs.writeFileSync(V + 'index.html', h.replace(/\d+ درسا بالفيديو/, rows.length + ' درسا بالفيديو').replace(/\d+ lessons step/, rows.length + ' lessons step').replace(/(const LESSONS = \[\n)[\s\S]*?(\n\];)/, (_, a, b) => a + rows.map(r => JSON.stringify(r)).join(',\n') + b));

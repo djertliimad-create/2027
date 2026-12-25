@@ -1,6 +1,6 @@
 # هندسة ميكانيكية بالفيديو
 
-80 فيديو ثلاثي الأبعاد باللغة العربية، للسنة الثالثة ثانوي تقني رياضي. كل فيديو مدته حوالي دقيقة: شرح بسيط بالصوت والكتابة، ثم سؤال للمراجعة.
+87 فيديو ثلاثي الأبعاد باللغة العربية، للسنة الثالثة ثانوي تقني رياضي. كل فيديو مدته حوالي دقيقة: شرح بسيط بالصوت والكتابة، ثم سؤال للمراجعة.
 
 للمشاهدة بدون إنترنت: حمّل المجلد `videos` ثم افتح `videos/index.html`.
 
@@ -44,6 +44,11 @@
 | 37 | [مخروط مورس](videos/37-cone-morse.mp4) | Cône Morse | 1:02 |
 | 38 | [الصامولة المحززة وحلقة الكبح](videos/38-ecrou-a-encoches.mp4) | Écrou à encoches et rondelle frein | 1:05 |
 | 39 | [التشحيم والتزييت](videos/39-lubrification.mp4) | Lubrification | 1:03 |
+| 81 | [العلبة A-0 والمخطط التجميعي](videos/81-actigramme-a0.mp4) | Actigramme A-0 et diagramme des interacteurs | 1:22 |
+| 82 | [مخطط الوظائف التقنية FAST](videos/82-diagramme-fast.mp4) | Diagramme FAST | 1:24 |
+| 83 | [تعيين المواد](videos/83-designation-materiaux.mp4) | Désignation des matériaux | 1:24 |
+| 84 | [الدراسة التصميمية الجزئية](videos/84-etude-conception.mp4) | Étude graphique de conception | 1:23 |
+| 85 | [الدراسة التعريفية الجزئية](videos/85-etude-definition.mp4) | Étude de définition partielle | 1:20 |
 
 ### نقل وتحويل الحركة
 
@@ -126,6 +131,8 @@
 | 78 | [أبعاد الصنع: Cm و Co و Ca](videos/78-cotes-fabrication.mp4) | Cotes de fabrication | 1:18 |
 | 79 | [التحكم العددي](videos/79-commande-numerique.mp4) | Commande numérique (CNC) | 1:19 |
 | 80 | [مراحل الصنع وعقد المرحلة](videos/80-gamme-usinage.mp4) | Gamme d'usinage et contrat de phase | 1:19 |
+| 86 | [الحصول على الخام](videos/86-obtention-brut.mp4) | Obtention des bruts | 1:22 |
+| 87 | [المواصفات الهندسية](videos/87-specifications-geometriques.mp4) | Spécifications géométriques | 1:30 |
 <!-- end -->
 
 ## Rebuilding the videos

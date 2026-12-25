@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>هندسة ميكانيكية بالفيديو</title>
-<meta name="claude:search" content="Mechanical engineering course app in Arabic for final-year technical students in Algeria. Pupils and teachers sign in or register. A drawn teacher explains 87 lessons step by step in simple words with 80 short 3D animated videos, a question at the end and questions to Claude. Written lesson and summary sheets, exercises with corrections, self-tests, progress. Teachers prepare lessons, tests and training exam papers as Word files. Calm petrol and soft green colours. Also known as a tutor, course library, worksheet and exam builder.">
+<meta name="claude:search" content="Mechanical engineering course app in Arabic for final-year technical students in Algeria. Pupils and teachers sign in or register. A drawn teacher explains 87 lessons step by step in simple words, each with a short 3D animated video, a question at the end and questions to Claude. Written lesson and summary sheets, exercises with corrections, self-tests, progress. Teachers prepare lessons, tests and training exam papers as Word files. Calm petrol and soft green colours. Also known as a tutor, course library, worksheet and exam builder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="app/app.css">
@@ -26,7 +26,7 @@
 <div id="app" hidden>
 <header><div class="in">
 <div class="top"><nav id="menu" aria-label="الأقسام"></nav><button id="role">تسجيل الخروج</button></div>
-<h1 id="h">هندسة ميكانيكية: 80 درسا بالفيديو ثلاثي الأبعاد</h1>
+<h1 id="h">هندسة ميكانيكية: 87 درسا بالفيديو ثلاثي الأبعاد</h1>
 <p id="lead">السنة الثالثة ثانوي، تقني رياضي. لكل درس ورقة مكتوبة، وملخص، وفيديو من حوالي دقيقة، وتمارين.</p>
 <nav id="parts" aria-label="صفحات الدرس" hidden></nav>
 <div class="stage" id="stage" hidden>
@@ -121,7 +121,14 @@ const LESSONS = [
 [77,4,"77-calibres-comparateur","المعايير والمقارن","Calibres et comparateur","1:09",["TL: طرف أدنى + طرف أقصى","Min: يجب أن يدخل","Max: يجب ألا يدخل","دخل الأقصى؟ مرفوضة","المقارن: ‎20 + 0.1 = 20.1"]],
 [78,4,"78-cotes-fabrication","أبعاد الصنع: Cm و Co و Ca","Cotes de fabrication","1:18",["ماكنة، أداة أو جهاز","Co: تعطيه الأداة","Cm: من السطح المرجعي","Ca: يعطيه جهاز التثقيب","لكل بعد لون"]],
 [79,4,"79-commande-numerique","التحكم العددي","Commande numérique (CNC)","1:19",["ثلاثة محاور: X، Y، Z","Op صفر القطعة، OM صفر الآلة","G00 سريع، G01 قطع مستقيم","G02 و G03 للأقواس","كل سطر = حركة"]],
-[80,4,"80-gamme-usinage","مراحل الصنع وعقد المرحلة","Gamme d'usinage et contrat de phase","1:19",["الخامة: قولبة + سمك إضافي","المرحلة = منصب عمل واحد","استقراب ← نصف إنهاء ← إنهاء","عقد المرحلة: وثيقة العامل","المراقبة النهائية"]]
+[80,4,"80-gamme-usinage","مراحل الصنع وعقد المرحلة","Gamme d'usinage et contrat de phase","1:19",["الخامة: قولبة + سمك إضافي","المرحلة = منصب عمل واحد","استقراب ← نصف إنهاء ← إنهاء","عقد المرحلة: وثيقة العامل","المراقبة النهائية"]],
+[81,0,"81-actigramme-a0","العلبة A-0 والمخطط التجميعي","Actigramme A-0 et diagramme des interacteurs","1:22",["القيمة المضافة: الثقب","داخل العلبة: الفعل","المرغمات: W و R و E و C","المخطط التجميعي: الجهاز في الوسط","FP: عنصران، FC: عنصر واحد"]],
+[82,0,"82-diagramme-fast","مخطط الوظائف التقنية FAST","Diagramme FAST","1:24",["وظيفة الخدمة: لماذا صنع الجهاز","نسأل: كيف؟","الحل: قطعة برقمها","في الاتجاه المعاكس: لماذا؟","الدورة الوظيفية: طريق الحركة"]],
+[83,0,"83-designation-materiaux","تعيين المواد","Désignation des matériaux","1:24",["غير ممزوج: C ثم الكربون × 100","ضعيف المزج: نقسم على المعامل","قوي المزج: X والنسب حقيقية","الزهر: GJL أو GJS ثم المقاومة","البرونز ينزلق، والألمنيوم خفيف"]],
+[84,0,"84-etude-conception","الدراسة التصميمية الجزئية","Étude graphique de conception","1:23",["أولا: من يدور؟","BC: أربعة على العمود، واثنان في الجوف","KB: اثنان واثنان + صفائح الضبط","الفاصل، الخابور، العجلة","التوافقات، ثم إمكانية التركيب"]],
+[85,0,"85-etude-definition","الدراسة التعريفية الجزئية","Étude de définition partielle","1:20",["نبحث عن القطع الملامسة","السطح الوظيفي: قطر + سماح","التمحور بين المقعدين A و B","التعامد: الكتف مع المحور","المقطع A-A: تناظر المجرى"]],
+[86,4,"86-obtention-brut","الحصول على الخام","Obtention des bruts","1:22",["القولبة: النواة تعطي الثقب","الحدادة: تسخين ثم ضرب","الدرفلة: أرق وأطول","القضيب: تقطيع بالمنشار","سمك إضافي على كل سطح مشغل"]],
+[87,4,"87-specifications-geometriques","المواصفات الهندسية","Spécifications géométriques","1:30",["البعد وحده لا يكفي","الإطار: رمز، مجال، مرجع","الشكل: بدون مرجع","التوجيه والوضع: مع مرجع","الخفقان: مقارن وقطعة تدور"]]
 ];
 </script>
 <script src="app/math.js"></script>

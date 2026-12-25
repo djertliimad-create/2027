@@ -34,8 +34,8 @@ window.EXPLAIN = (() => {
     catch (e) { if (e?.code === 'not_granted' || e?.code === 'unavailable') { tts = null; } } if (k === talk) { loud = false; face(false); } };
 
   let X = null, L = null, P = null, at = 0, raf = 0, slow = false; // X: what app.js gives, L: lesson, P: step being played, at: page of the explanation
-  const steps = l => l[2] ? SPOKEN[l[0]].slice(1).map(([a, b, x], i) => ({ a, b, x, h: TEXT[l[0]][i][0], more: bare(TEXT[l[0]][i][1]) })) : TEXT[l[0]].map(([h, x, f]) => ({ h, x: bare(x), f, k: [...x.matchAll(/\*([^*]+)\*/g)].map(m => m[1]) }));
-  const hook = l => l[2] ? SPOKEN[l[0]][0] : `ما الفكرة في درس «${l[3]}»؟`;
+  const steps = l => SPOKEN[l[0]].slice(1).map(([a, b, x], i) => { const [h, more, f] = TEXT[l[0]][i]; return { a, b, x, h, more: bare(more), f }; });
+  const hook = l => SPOKEN[l[0]][0];
   const mix = (a, r = Math.random) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // one question with three answers; done(true/false) after the first try, right() when the good one is found
@@ -60,7 +60,7 @@ window.EXPLAIN = (() => {
     v.play().catch(e => { if (P === s && e?.name !== 'AbortError') { halt(); $('bd').classList.remove('on'); mark(); if (e?.name !== 'NotAllowedError') say(s.x); } }); raf = requestAnimationFrame(tick); };
 
   const board = i => { const S = steps(L), s = S[i - 1], b = $('bd'), v = $('xv'); b.classList.remove('on', 'end'); let h = '';
-    if (!i) h = chalk(hook(L), 'سؤال الدرس'); else if (i > S.length) h = chalk(SIMPLE[L[0]][1], 'الفكرة في جملة واحدة'); else if (L[2]) h = still(L, i - 1); else if (s.f) h = `<div class="sheetlet">${s.f(true)}</div>`; else { const k = s.k.filter(x => /[\u0600-\u06ff]/.test(x)); h = k.length ? chalk(k, s.h) : chalk(s.h); }
+    if (!i) h = chalk(hook(L), 'سؤال الدرس'); else if (i > S.length) h = chalk(SIMPLE[L[0]][1], 'الفكرة في جملة واحدة'); else h = still(L, i - 1);
     $('pic').innerHTML = h; b.classList.toggle('vid', !!(v && s)); $('pp').hidden = !(v && s); };
 
   // ---- one page of the explanation: 0 the question and the example, 1..n the steps, n+1 the idea and the test
@@ -69,7 +69,7 @@ window.EXPLAIN = (() => {
     const read = voice() ? '<button id="xr">استمع</button>' : '', back = i ? '<button id="xb">السابق</button>' : '';
     if (!i) { $('bub').innerHTML = `<h2>${X.name ? `مرحبا ${esc(X.name)}` : 'مرحبا'}</h2><p>فكر في السؤال المكتوب على السبورة. سنجيب عنه معا خطوة بخطوة.</p><p><b>مثال من الحياة.</b> ${T(E[0])}</p>`; $('act').innerHTML = `<button class="main" id="xn">ابدأ الشرح</button>${read}`; if ($('xr')) $('xr').onclick = () => say(`${hook(L)} ${E[0]}`); }
     else if (!last) { $('bub').innerHTML = `<h2>${T(s.h)}</h2><p class="big">${T(s.x)}</p><div id="more" hidden></div>`; $('act').innerHTML = `<button class="main" id="xn">فهمت، أكمل</button><button id="xa">أعد الشرح</button>${s.more ? '<button id="xm" aria-expanded="false">وضح أكثر</button>' : ''}${back}`;
-      $('xa').onclick = () => { const v = $('xv'); if (v && s.b) v.currentTime = s.a; play(s); }; if ($('xm')) $('xm').onclick = () => { const o = $('more').hidden; $('more').hidden = !o; $('xm').setAttribute('aria-expanded', o); if (o) { $('more').innerHTML = `<p>${T(s.more)}</p>`; halt(); mark(); say(s.more); } else hush(); }; if (run) play(s); }
+      const b = $('bd'); $('xa').onclick = () => { const v = $('xv'); if (v && s.b) v.currentTime = s.a; play(s); }; if ($('xm')) $('xm').onclick = () => { const o = $('more').hidden; $('more').hidden = !o; $('xm').setAttribute('aria-expanded', o); if (o) { $('more').innerHTML = `<p>${T(s.more)}</p>`; halt(); mark(); say(s.more); if (s.f) { b.classList.remove('on', 'end'); $('pic').innerHTML = `<div class="sheetlet">${s.f(true)}</div>`; const g = $('pic').querySelector('svg'); if (g.viewBox.baseVal.width < 420) g.style.minWidth = 0; } } else { hush(); if (s.f) $('pic').innerHTML = still(L, i - 1); } }; if (run) play(s); }
     else { $('bub').innerHTML = '<h2>هل فهمت؟ أجب عن هذا السؤال</h2><div id="qz"></div>'; $('act').innerHTML = `${back}<button id="xs">أعد الدرس من البداية</button>`; $('xs').onclick = () => page(0); const k = X.next(L);
       ask($('qz'), L[0], { right: (_, why) => { X.done(L[0]); say('صحيح. أحسنت! ' + why); $('act').innerHTML = `${k ? `<a class="btn main" href="#explain-${k[0]}">الدرس التالي: ${esc(k[3])}</a>` : ''}<a class="btn" href="#task-${L[0]}">تمارين الدرس</a><button id="xs">أعد الدرس من البداية</button>`; $('xs').onclick = () => page(0); } }); if (run) say(`${E[1]} ${E[2]}`); }
     if ($('xn')) $('xn').onclick = () => page(at + 1, true); if ($('xb')) $('xb').onclick = () => page(at - 1, true); mark(); hints(); };
@@ -93,8 +93,8 @@ ${s ? `التلميذ يقرأ الآن الخطوة: ${s.h}.` : ''}
     hints(); $('hint').onclick = e => { const b = e.target.closest('button'); if (b) send(b.textContent); }; $('af').onsubmit = e => { e.preventDefault(); send($('aq').value); }; };
 
   const open = (l, host, ctx, from = 0) => { stop(); X = ctx; L = l; talkLog = []; ctl?.abort(); const n = steps(l).length; slow = false;
-    host.innerHTML = `<div class="ex" id="ex"><div class="tab"><div class="board" id="bd"><div id="pic"></div>${l[2] ? `<video id="xv" src="${l[2]}.mp4" playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>` : ''}<button id="pp" hidden></button></div>
-<div class="row small">${l[2] || voice() ? `<button id="xq" aria-pressed="${mute}">${mute ? 'الصوت متوقف' : 'الصوت يعمل'}</button>` : ''}${l[2] ? '<button id="xw" aria-pressed="false">أبطأ</button>' : ''}${document.fullscreenEnabled ? '<button id="xf">شاشة كاملة</button>' : ''}</div></div>
+    host.innerHTML = `<div class="ex" id="ex"><div class="tab"><div class="board" id="bd"><div id="pic"></div><video id="xv" src="${l[2]}.mp4" playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video><button id="pp" hidden></button></div>
+<div class="row small"><button id="xq" aria-pressed="${mute}">${mute ? 'الصوت متوقف' : 'الصوت يعمل'}</button><button id="xw" aria-pressed="false">أبطأ</button>${document.fullscreenEnabled ? '<button id="xf">شاشة كاملة</button>' : ''}</div></div>
 <div class="talk"><div class="prog"><span id="pos"></span><div id="bar" aria-hidden="true"></div></div><div class="bub" id="bub" aria-live="polite"></div>${FACE}<div class="row" id="act"></div></div></div><section class="ask" id="ask" hidden></section>`;
     const v = $('xv'); if (v) { v.onplay = v.onpause = v.onseeked = mark; v.ontimeupdate = () => { if (P && v.currentTime >= P.b + .3) tick(); }; $('pp').onclick = () => { const s = steps(L)[at - 1]; if (!v.paused) { v.pause(); return; } if (P) v.play().catch(() => { }); else if (s) play(s); }; }
     if ($('xq')) $('xq').onclick = () => { mute = !mute; if (v) v.muted = mute; if (mute) hush(); $('xq').setAttribute('aria-pressed', mute); $('xq').textContent = mute ? 'الصوت متوقف' : 'الصوت يعمل'; mark(); };
