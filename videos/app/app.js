@@ -1,9 +1,9 @@
 // The app: entry choice (teacher or pupil), lessons, summaries, exercises, lesson preparation and test papers.
 // index.html gives LESSONS and UNITS; the other files of this folder give the texts, the exercise bank, the drawings and the Word export.
 {
-  const { MATH, SUM, UNIT_SUM, PREP, BANK, DOCS, WORD, FIG, EXTRA, KEY } = window;
+  const { MATH, SUM, UNIT_SUM, PREP, BANK, DOCS, WORD, FIG, EXTRA, KEY, SHEET } = window;
   const $ = id => document.getElementById(id), esc = MATH.esc, T = MATH.text, ALL = LESSONS.concat(EXTRA), find = id => ALL.find(l => l[0] === id), name = id => find(id)?.[3] || '';
-  const ORDER = UNITS.flatMap((_, u) => LESSONS.filter(l => l[1] === u)), HOME = [$('h').textContent, $('lead').textContent], v = $('player');
+  const ORDER = UNITS.flatMap((_, u) => LESSONS.filter(l => l[1] === u)), FULL = UNITS.flatMap((_, u) => ALL.filter(l => l[1] === u)), HOME = [$('h').textContent, $('lead').textContent], v = $('player');
   const nb = (n, one, few, many) => n === 1 ? one : n === 2 ? few[0] : `${n} ${n > 10 ? many : few[1]}`;
   const seed = () => 1 + Math.floor(Math.random() * 99999), num = l => l[0] > 100 ? '' : l[0] + '. ';
 
@@ -21,7 +21,7 @@
   const canSave = () => dl || local;
   const save = async (filename, data) => { if (dl) return dl.save({ filename, data }); const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
   const run = async (b, note, work, done) => { const l = b.textContent; b.disabled = true; note.textContent = 'جاري التحضير...'; try { await work(); note.textContent = done; } catch (e) { note.textContent = e?.code === 'declined' ? '' : e?.code === 'rate_limited' ? 'طلبات كثيرة متتالية. انتظر قليلا ثم حاول مرة أخرى.' : 'لم يتم الحفظ. حاول مرة أخرى بعد قليل.'; } b.disabled = false; b.textContent = l; };
-  const word = (b, note, doc, show, file) => run(b, note, async () => { const d = doc(); await save(file + '.docx', await WORD.build(d.blocks, show, d.title)); }, 'تم حفظ ملف Word.');
+  const word = (b, note, doc, show, file) => run(b, note, async () => { const d = doc(); await save(file + '.docx', await WORD.build(d, show)); }, 'تم حفظ ملف Word.');
 
   const go = h => { if (location.hash === '#' + h) show(); else location.hash = h; };
   const top = (t, p) => { $('h').textContent = t; $('lead').textContent = p || ''; $('h').hidden = $('lead').hidden = false; };
@@ -30,27 +30,34 @@
   const exLink = e => `<li><a href="#do-${e.id}">${esc(e.title)}<small>${esc(e.l.slice(0, 3).map(name).join('، '))}</small></a></li>`;
 
   // ---- lessons
-  const home = () => { top(...HOME); $('view').innerHTML = `<div class="find"><input id="q" type="search" placeholder="ابحث عن درس" aria-label="ابحث عن درس بالعربية أو بالفرنسية">${chips('u')}</div><p id="none" hidden>لا يوجد درس بهذا الاسم.</p><div id="list">${UNITS.map(([n, c], u) => { const L = LESSONS.filter(l => l[1] === u), X = EXTRA.filter(l => l[1] === u); return `<section id="s-${u}" style="--c:${c}"><h2>${n} <span>${L.length} ${L.length > 10 ? 'درسا' : 'دروس'}</span></h2><div class="grid">${L.map(l => `<a href="#v-${l[0]}" data-id="${l[0]}"><img src="posters/${l[2]}.jpg" alt="" loading="lazy" width="520" height="384"><b>${l[0]}. ${esc(l[3])}</b><small><bdi>${esc(l[4])}</bdi><bdi>${l[5]}</bdi></small></a>`).join('')}</div>${X.length ? `<div class="extra"><h3>ملخصات بدون فيديو</h3><ul class="list">${X.map(l => `<li data-id="${l[0]}"><a href="#v-${l[0]}">${esc(l[3])}<small><bdi>${esc(l[4])}</bdi></small></a></li>`).join('')}</ul></div>` : ''}</section>`; }).join('')}</div>`;
+  const home = () => { top(...HOME); $('view').innerHTML = `<div class="find"><input id="q" type="search" placeholder="ابحث عن درس" aria-label="ابحث عن درس بالعربية أو بالفرنسية">${chips('u')}</div><p id="none" hidden>لا يوجد درس بهذا الاسم.</p><div id="list">${UNITS.map(([n, c], u) => { const L = LESSONS.filter(l => l[1] === u), X = EXTRA.filter(l => l[1] === u); return `<section id="s-${u}" style="--c:${c}"><h2>${n} <span>${L.length} ${L.length > 10 ? 'درسا' : 'دروس'}</span></h2><div class="grid">${L.map(l => card(l, 'v')).join('')}</div>${X.length ? `<div class="extra"><h3>دروس بدون فيديو</h3><ul class="list">${X.map(l => `<li data-id="${l[0]}"><a href="#v-${l[0]}">${esc(l[3])}<small><bdi>${esc(l[4])}</bdi></small></a></li>`).join('')}</ul></div>` : ''}</section>`; }).join('')}</div>`;
     const plain = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0655]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'), text = new Map(ALL.map(l => [l[0], plain([l[0], l[3], l[4], ...l[6], SUM[l[0]].d, ...SUM[l[0]].p].join(' '))]));
     $('q').oninput = () => { const w = plain($('q').value).split(/\s+/).filter(Boolean); let any = false; document.querySelectorAll('#list section').forEach(s => { let n = 0; s.querySelectorAll('[data-id]').forEach(a => { a.hidden = !w.every(q => text.get(+a.dataset.id).includes(q)); if (!a.hidden) n++; }); s.querySelectorAll('.extra').forEach(x => x.hidden = ![...x.querySelectorAll('li')].some(a => !a.hidden)); s.hidden = !n; any ||= n > 0; }); $('none').hidden = any; };
   };
 
-  const sumHtml = l => { const s = SUM[l[0]], q = QUIZ[l[0]], R = x => DOCS.rich(x, true), tab = rows => `<div class="tw"><table>${rows.map((r, i) => `<tr>${r.map(c => i ? `<td>${T(c)}</td>` : `<th>${T(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;
-    return `<h2>ملخص الدرس</h2><p class="def">${T(s.d)}</p><h3>أهم النقاط</h3><ul>${s.p.map(x => `<li>${T(x)}</li>`).join('')}</ul>${s.t ? `<h3>جدول الدرس</h3>${tab(s.t)}` : ''}${s.f?.length ? `<h3>القوانين</h3>${tab([['القانون', 'المعنى والوحدات'], ...s.f.map(([f, m]) => [`$${f}$`, m])])}` : ''}<h3>مثال محلول</h3><p>${T(s.x[0])}</p><details${S.role === 'teacher' ? ' open' : ''}><summary>الحل</summary>${s.x[1].map(x => `<p>${T(x)}</p>`).join('')}</details><p class="warn"><b>خطأ شائع</b>${T(s.e)}</p><p class="warn"><b>في البكالوريا</b>${T(s.b)}</p><h3>سؤال للمراجعة</h3><details><summary>${T(q[0])}</summary><p>${T(q[1])}</p></details>`; };
+  // one lesson has four pages: the written sheet, the summary sheet, the video, the exercises
+  const PARTS = [['v', 'الدرس'], ['note', 'الملخص'], ['film', 'الفيديو'], ['task', 'التمارين']], unit = l => UNITS[l[1]][0], info = l => DOCS.lessonInfo(l);
+  const parts = (l, on) => { $('parts').hidden = !l; $('parts').innerHTML = !l ? '' : [...PARTS.filter(([k]) => k !== 'film' || l[2]), ...(S.role === 'teacher' ? [['prep', 'تحضير الدرس']] : [])].map(([k, n]) => `<a href="#${k}-${l[0]}"${k === on ? ' aria-current="page"' : ''}>${n}</a>`).join(''); };
+  const lessonTop = (l, k) => { colour(l[1]); top(num(l) + l[3], unit(l)); parts(l, k); };
+  const paper = (l, k) => { lessonTop(l, k); const i = FULL.indexOf(l), to = (d, t) => FULL[i + d] ? `<a class="btn" href="#${k}-${FULL[i + d][0]}">${t}: ${esc(FULL[i + d][3])}</a>` : '', doc = () => k === 'v' ? DOCS.read(info(l), { ...S.head, unit: unit(l) }) : DOCS.summaryDoc(info(l), unit(l), name);
+    $('view').innerHTML = `<div id="pv" class="book"></div>${canSave() ? `<div class="row ends"><button id="w">تحميل ${k === 'v' ? 'الدرس' : 'الملخص'} Word</button></div>` : ''}<p class="note mid" id="note" role="status"></p><nav class="row ends" aria-label="الدروس المجاورة">${to(-1, 'السابق')}${to(1, 'التالي')}</nav>`; SHEET.show($('pv'), doc(), true);
+    if ($('w')) $('w').onclick = () => word($('w'), $('note'), doc, true, `${k === 'v' ? 'lesson' : 'summary'}-${l[0]}`); };
+  const tasks = l => { lessonTop(l, 'task'); $('view').innerHTML = `<div class="view"><h2>تمارين الدرس</h2><ul class="list">${DOCS.forLesson(l[0]).map(exLink).join('')}</ul></div>`; };
+  const card = (l, k) => `<a href="#${k}-${l[0]}" data-id="${l[0]}"><img src="posters/${l[2]}.jpg" alt="" loading="lazy" width="520" height="384"><b>${l[0]}. ${esc(l[3])}</b><small><bdi>${esc(l[4])}</bdi><bdi>${l[5]}</bdi></small></a>`;
   let cur = null;
-  const lesson = l => { const vid = !!l[2]; $('stage').hidden = false; $('h').hidden = $('lead').hidden = true; $('stage').classList.toggle('flat', !vid); colour(l[1]);
-    if (cur !== l) { cur = l; if (vid) { v.poster = `posters/${l[2]}-title.jpg`; v.src = `${l[2]}.mp4`; } else { v.pause(); v.removeAttribute('src'); } $('msg').textContent = ''; }
-    $('t').textContent = num(l) + l[3]; $('f').textContent = l[4]; $('k').replaceChildren(...l[6].map(p => { const e = document.createElement('li'); e.textContent = p; return e; }));
-    const i = ORDER.indexOf(l); $('prev').hidden = $('next').hidden = !vid; $('prev').disabled = i === 0; $('next').disabled = i === ORDER.length - 1; $('save').hidden = !vid || !canSave(); $('toprep').hidden = S.role !== 'teacher'; $('toprep').href = '#prep-' + l[0];
-    const ex = DOCS.forLesson(l[0]); $('view').innerHTML = `<div class="sum">${sumHtml(l)}<h3>تمارين الدرس</h3><ul class="list">${ex.map(exLink).join('')}</ul></div>`; };
-  const step = d => { const l = ORDER[ORDER.indexOf(cur) + d]; if (l) { go('v-' + l[0]); v.play().catch(() => { }); } };
+  const film = l => { lessonTop(l, 'film'); $('stage').hidden = false;
+    if (cur !== l) { cur = l; v.poster = `posters/${l[2]}-title.jpg`; v.src = `${l[2]}.mp4`; $('msg').textContent = ''; }
+    $('f').textContent = l[4]; $('k').replaceChildren(...l[6].map(p => { const e = document.createElement('li'); e.textContent = p; return e; }));
+    const i = ORDER.indexOf(l); $('prev').disabled = i === 0; $('next').disabled = i === ORDER.length - 1; $('save').hidden = !canSave();
+    $('view').innerHTML = `<div class="view"><h2>فيديوهات محور ${unit(l)}</h2><div class="grid">${ORDER.filter(x => x[1] === l[1] && x !== l).map(x => card(x, 'film')).join('')}</div></div>`; };
+  const step = d => { const l = ORDER[ORDER.indexOf(cur) + d]; if (l) { go('film-' + l[0]); v.play().catch(() => { }); } };
   $('next').onclick = () => step(1); $('prev').onclick = () => step(-1);
   $('save').onclick = () => { const l = cur; run($('save'), $('msg'), async () => { const r = await fetch(`${l[2]}.mp4`); if (!r.ok) throw 0; await save(`${l[2]}.mp4`, await r.blob()); }, 'تم حفظ الفيديو.'); };
 
-  // ---- summaries of the five units
-  const sums = u => { colour(u); top('الملخصات', 'اختر المحور. كل محور: خريطة الدروس، منهجية الحل، أسئلة للمراجعة، ثم ملخص كل درس.'); const x = UNIT_SUM[u], L = ALL.filter(l => l[1] === u);
-    $('view').innerHTML = `${chips('sum', u)}<div class="sum view" style="margin-top:26px"><h2>${UNITS[u][0]}</h2><p class="def">${T(x.i)}</p><div class="row"><button id="w">تحميل ملخص المحور Word</button></div><p class="note" id="note" role="status"></p><h3>خريطة المحور</h3><div class="tw"><table><tr><th>ماذا أدرس؟</th><th>الدروس</th><th>ما يجب معرفته</th></tr>${x.g.map(([a, ids, c]) => `<tr><td>${T(a)}</td><td><span class="lsn">${ids.map(i => `<a href="#v-${i}">${esc(name(i))}</a>`).join('')}</span></td><td>${T(c)}</td></tr>`).join('')}</table></div><h3>منهجية الحل</h3><ol>${x.m.map(s => `<li>${T(s)}</li>`).join('')}</ol><h3>أسئلة للمراجعة</h3>${x.q.map(([a, b]) => `<details><summary>${T(a)}</summary><p>${T(b)}</p></details>`).join('')}<h3>ملخصات الدروس</h3><ul class="list">${L.map(l => `<li><a href="#v-${l[0]}">${num(l)}${esc(l[3])}<small>${T(SUM[l[0]].d)}</small></a></li>`).join('')}</ul></div>`;
-    $('w').hidden = !canSave(); $('w').onclick = () => word($('w'), $('note'), () => ({ title: 'ملخص محور ' + UNITS[u][0], blocks: [{ h: 0, x: 'ملخص محور ' + UNITS[u][0], sub: 'السنة الثالثة ثانوي تقني رياضي' }, x.i, { h: 1, x: 'منهجية الحل' }, { u: x.m }, { h: 1, x: 'أسئلة للمراجعة' }, { h: 1, t: [['السؤال', 'الجواب'], ...x.q] }, { br: 1 }, ...L.flatMap(l => DOCS.summary({ id: l[0], t: l[3], fr: l[4] }))] }), true, `summary-unit-${u + 1}`); };
+  // ---- summaries of the five units: a sheet with the contents, the method and the questions, then one sheet for each lesson
+  const sums = u => { colour(u); top('الملخصات', 'اختر المحور، ثم اضغط على عنوان الدرس في الورقة لفتح ملخصه.'); const n = UNITS[u][0], L = FULL.filter(l => l[1] === u), doc = DOCS.unitDoc(u, n, UNIT_SUM[u], L.map((l, i) => [i + 1, l[3], 'note-' + l[0]]), name);
+    $('view').innerHTML = `${chips('sum', u)}<div class="row ends" style="margin-top:22px"><button id="w">تحميل كل ملخصات المحور Word</button></div><p class="note mid" id="note" role="status"></p><div id="pv" class="book"></div>`; SHEET.show($('pv'), doc, true);
+    $('w').hidden = !canSave(); $('w').onclick = () => word($('w'), $('note'), () => ({ title: doc.title, parts: [doc, ...L.map(l => DOCS.summaryDoc(info(l), n, name))] }), true, `summary-unit-${u + 1}`); };
 
   // ---- exercises
   const teacher = () => S.role === 'teacher';
@@ -70,12 +77,12 @@
   const headOn = again => $('view').querySelectorAll('[data-h]').forEach(i => i.oninput = () => { S.head[i.dataset.h] = i.value; keep(); again(); });
   const tabs = (a, b, on) => `<div class="seg" id="tabs"><button data-t="0" aria-pressed="${!on}">${a}</button><button data-t="1" aria-pressed="${!!on}">${b}</button></div>`;
   let side = 0;
-  const sheet = (doc, labels, file) => { const w = $('sheet'), draw = () => { const d = doc(); $('pv').innerHTML = DOCS.html(d.blocks, !!side); }; w.innerHTML = `${tabs(...labels, side)}${canSave() ? `<div class="row" style="margin-top:12px"><button class="main" id="ws">Word: ${labels[0]}</button><button class="main" id="wt">Word: ${labels[1]}</button></div>` : ''}<p class="note" id="note" role="status"></p><article class="paper" id="pv"></article>`;
+  const sheet = (doc, labels, file) => { const w = $('sheet'), draw = () => SHEET.show($('pv'), doc(), !!side); w.innerHTML = `${tabs(...labels, side)}${canSave() ? `<div class="row" style="margin-top:12px"><button class="main" id="ws">Word: ${labels[0]}</button><button class="main" id="wt">Word: ${labels[1]}</button></div>` : ''}<p class="note" id="note" role="status"></p><div class="book" id="pv"></div>`;
     $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; side = +b.dataset.t; $('tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }; if ($('ws')) { $('ws').onclick = () => word($('ws'), $('note'), doc, false, file() + '-student'); $('wt').onclick = () => word($('wt'), $('note'), doc, true, file() + '-teacher'); } draw(); return draw; };
   const preps = u => { colour(u); top('تحضير الدروس', 'اختر الدرس. تحصل على وثيقة التلميذ بفراغات، ووثيقة الأستاذ مع بطاقة الدرس وسير الحصة والتصحيح.'); $('view').innerHTML = `${chips('prepu', u)}<div class="view" style="margin-top:26px"><h2>${UNITS[u][0]}</h2><ul class="list">${ALL.filter(l => l[1] === u).map(l => `<li><a href="#prep-${l[0]}">${num(l)}${esc(l[3])}<small>الهدف: ${T(PREP[l[0]][0])}</small></a></li>`).join('')}</ul></div>`; };
-  const prep = l => { colour(l[1]); top('تحضير الدرس: ' + l[3], UNITS[l[1]][0]); const o = S.prep[l[0]] ||= { min: 60, ex: DOCS.forLesson(l[0])[0]?.id || '', seed: seed(), note: '' }, X = DOCS.forLesson(l[0]);
-    $('view').innerHTML = `<div class="work"><div class="set"><label>مدة الحصة<select id="min">${[60, 90, 120].map(m => `<option value="${m}"${m === o.min ? ' selected' : ''}>${m} دقيقة</option>`).join('')}</select></label><label>تمرين الوثيقة<select id="px"><option value="">بدون تمرين</option>${X.map(e => `<option value="${e.id}"${e.id === o.ex ? ' selected' : ''}>${esc(e.title)}</option>`).join('')}</select></label><button id="n">أرقام جديدة للتمرين</button><label>ملاحظة خاصة بالحصة<textarea id="nt" placeholder="تظهر في وثيقة الأستاذ فقط">${esc(o.note)}</textarea></label>${headForm()}<div class="row"><a class="btn" href="#v-${l[0]}">فيديو الدرس وملخصه</a><a class="btn" href="#prepu-${l[1]}">درس آخر</a></div></div><div id="sheet"></div></div>`;
-    const doc = () => DOCS.lesson(DOCS.lessonInfo(l), { ...S.head, ...o, unit: UNITS[l[1]][0], poster: x => `posters/${x.file}.jpg` }, name), draw = sheet(doc, ['وثيقة التلميذ', 'وثيقة الأستاذ'], () => `lesson-${l[0]}`), up = () => { keep(); draw(); };
+  const prep = l => { lessonTop(l, 'prep'); const o = S.prep[l[0]] ||= { min: 60, ex: DOCS.forLesson(l[0])[0]?.id || '', seed: seed(), note: '' }, X = DOCS.forLesson(l[0]);
+    $('view').innerHTML = `<div class="work"><div class="set"><label>مدة الحصة<select id="min">${[60, 90, 120].map(m => `<option value="${m}"${m === o.min ? ' selected' : ''}>${m} دقيقة</option>`).join('')}</select></label><label>تمرين الوثيقة<select id="px"><option value="">بدون تمرين</option>${X.map(e => `<option value="${e.id}"${e.id === o.ex ? ' selected' : ''}>${esc(e.title)}</option>`).join('')}</select></label><button id="n">أرقام جديدة للتمرين</button><label>ملاحظة خاصة بالحصة<textarea id="nt" placeholder="تظهر في وثيقة الأستاذ فقط">${esc(o.note)}</textarea></label>${headForm()}<div class="row"><a class="btn" href="#prepu-${l[1]}">درس آخر</a></div></div><div id="sheet"></div></div>`;
+    const doc = () => DOCS.lesson(info(l), { ...S.head, ...o, unit: unit(l) }, name), draw = sheet(doc, ['وثيقة التلميذ', 'وثيقة الأستاذ'], () => `lesson-${l[0]}`), up = () => { keep(); draw(); };
     $('min').onchange = () => { o.min = +$('min').value; up(); }; $('px').onchange = () => { o.ex = $('px').value; $('n').disabled = !o.ex; up(); }; $('n').disabled = !o.ex; $('n').onclick = () => { o.seed = seed(); up(); }; $('nt').oninput = () => { o.note = $('nt').value.trim(); up(); }; headOn(draw); };
 
   // ---- tests and exercise sheets
@@ -102,7 +109,7 @@
     $('sv').onclick = () => { S.saved.unshift(JSON.parse(JSON.stringify(x))); gone = null; keep(); saved(); }; $('sl').onclick = e => { const d = e.target.dataset; if (d.o) { S.exam = JSON.parse(JSON.stringify(S.saved[d.o])); all(); scrollTo(0, 0); } else if (d.d) { gone = [+d.d, S.saved.splice(+d.d, 1)[0]]; keep(); saved(); } else if (d.r) { S.saved.splice(gone[0], 0, gone[1]); gone = null; keep(); saved(); } }; headOn(draw); };
 
   // ---- entry and pages
-  const MENU = { teacher: [['home', 'الدروس', /^(|home|u-\d|v-\d+)$/], ['prepu-0', 'تحضير الدروس', /^prep/], ['ex-0', 'التطبيقات', /^(ex|do)-/], ['exam', 'المواضيع والاختبارات', /^exam$/], ['sum-0', 'الملخصات', /^sum/]], pupil: [['home', 'الدروس', /^(|home|u-\d|v-\d+)$/], ['sum-0', 'الملخصات', /^sum/], ['ex-0', 'التمارين', /^(ex|do)-/]] };
+  const MENU = { teacher: [['home', 'الدروس', /^(|home|u-\d|(v|note|film|task)-\d+)$/], ['prepu-0', 'تحضير الدروس', /^prep/], ['ex-0', 'التطبيقات', /^(ex|do)-/], ['exam', 'المواضيع والاختبارات', /^exam$/], ['sum-0', 'الملخصات', /^sum/]], pupil: [['home', 'الدروس', /^(|home|u-\d|(v|note|film|task)-\d+)$/], ['sum-0', 'الملخصات', /^sum/], ['ex-0', 'التمارين', /^(ex|do)-/]] };
   const enter = () => { $('enter').hidden = false; $('app').hidden = true; v.pause(); if (!$('asm').innerHTML) $('asm').innerHTML = $('asm2').innerHTML = FIG.assembly(); };
   const choose = r => { S.role = r; keep(); $('enter').hidden = true; show(); scrollTo(0, 0); };
   const form = on => { $('pick').hidden = on; $('login').hidden = !on; $('lpass').value = $('lmsg').textContent = ''; if (on) { $('lname').value = S.head.teacher; $('lpass').focus(); } };
@@ -125,8 +132,9 @@
   let last = null;
   const show = () => { if (!S.role) return enter(); $('enter').hidden = true; $('app').hidden = false; const h = decodeURIComponent(location.hash.slice(1)), m = /^([a-z]+)(?:-(.+))?$/.exec(h) || [], k = m[1] || 'home', a = m[2], n = +a, u = UNITS[n] ? n : 0, t = teacher();
     $('menu').innerHTML = MENU[t ? 'teacher' : 'pupil'].map(([p, x, r]) => `<a href="#${p}"${r.test(h) ? ' aria-current="page"' : ''}>${x}</a>`).join(''); $('role').textContent = t ? 'تسجيل الخروج' : 'تلميذ: تغيير';
-    if (k !== 'v') { $('stage').hidden = true; v.pause(); }
-    if (k === 'v' && find(n)) lesson(find(n)); else if (k === 'sum') sums(u); else if (k === 'ex') bank(u); else if (k === 'do' && DOCS.byId(a)) exercise(a); else if (t && k === 'prepu') preps(u); else if (t && k === 'prep' && find(n)) prep(find(n)); else if (t && k === 'exam') exam(); else { colour(); home(); if (k === 'u') return $('s-' + u).scrollIntoView(); }
+    if (k !== 'film') { $('stage').hidden = true; v.pause(); } parts();
+    const l = find(n);
+    if (l && (k === 'v' || k === 'note' || k === 'film' && !l[2])) paper(l, k === 'note' ? k : 'v'); else if (l && k === 'film') film(l); else if (l && k === 'task') tasks(l); else if (k === 'sum') sums(u); else if (k === 'ex') bank(u); else if (k === 'do' && DOCS.byId(a)) exercise(a); else if (t && k === 'prepu') preps(u); else if (t && k === 'prep' && find(n)) prep(find(n)); else if (t && k === 'exam') exam(); else { colour(); home(); if (k === 'u') return $('s-' + u).scrollIntoView(); }
     if (last !== null && last !== h) scrollTo(0, 0); last = h; };
   addEventListener('hashchange', show); ready.then(() => { if (!$('app').hidden && !/^#?(|home|u-\d)$/.test(location.hash)) show(); });
   // a new version of the page reloads it: the host gives back what was on the screen

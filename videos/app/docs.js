@@ -1,7 +1,9 @@
 // Documents. A document is one list of blocks; the student copy and the teacher copy come from the same list.
 // Blocks: 'text' | {h:level,x:text} | {u:[bullets]} | {t:rows,h:1,w:'ltr'} | {f:svg or show=>svg} | {a:[lines],n:answer lines} | {img,alt} | {q,p} question with marks | {only:'t'|'s',b:[blocks]} | {br:1} page break | {box:[rows of cells]} header table | {end:text}
+// and, for the sheets of lessons and summaries: {duo:{h,x},still} text beside a picture, still = {src,i,n}: picture i of a column of n | {pill,i} section title of a summary | {note,b} framed remark | {toc:rows}
+// ‹word› is a key term, ‹:word› a label.
 window.DOCS = (() => {
-  const { MATH, BANK, LAB, SUM, PREP, QUIZ } = window, N = LAB.N;
+  const { MATH, BANK, LAB, SUM, PREP, QUIZ, TEXT, TECH } = window, N = LAB.N;
   const byId = id => BANK.find(e => e.id === id);
   const forLesson = id => BANK.filter(e => e.l.includes(id)).sort((a, b) => a.l.indexOf(id) - b.l.indexOf(id) || a.l.length - b.l.length);
   // marks: spread a total over questions in quarter points, in proportion to their first values
@@ -17,16 +19,25 @@ window.DOCS = (() => {
   const gap = f => { const m = /^(.*?) (=|≤|≥) (.*)$/s.exec(f), d = m && m[1].split('{').length === m[1].split('}').length; return `[[$${f}$||${d ? `$${m[1]} ${m[2]} ${'.'.repeat(24)}$` : '.'.repeat(36)}]]`; };
   const tools = [['رسم تجميعي وملف الموارد', 'عينات: مدحرجات، وسادات، خوابير، حلقات مرنة'], ['رسم تخطيطي حركي', 'عينات: مسننات، سير، مخفض مفتوح إن وجد'], ['آلة حاسبة', 'مسطرة لرسم المخططات'], ['مخطط النظام الآلي', 'دافعات وموزعات أو برنامج محاكاة إن وجد'], ['الرسم التعريفي للقطعة', 'أدوات قطع ووسائل قياس من الورشة']];
   const lessonInfo = l => ({ id: l[0], u: l[1], file: l[2], t: l[3], fr: l[4], d: l[5] });
-  // student sheet (and its corrected copy) for one lesson
-  const sheet = (L, o = {}) => { const s = SUM[L.id], p = PREP[L.id], keys = p[2].split('|'), q = QUIZ[L.id], ex = forLesson(L.id), b = []; let n = 0; const H = x => b.push({ h: 2, x: `${++n}. ${x}` });
-    H('وضعية الانطلاق'); b.push(p[1], { a: ['الجواب المنتظر بعد المناقشة: ' + s.d], n: 3 });
-    H('التعريف'); if (o.poster && L.file) b.push({ img: o.poster(L), alt: L.t }); b.push(fill(s.d, keys));
-    H('أهم النقاط'); let left = keys.filter(k => !s.d.includes(k)); b.push({ u: s.p.map(x => { const mine = left.filter(k => x.includes(k)); left = left.filter(k => !mine.includes(k)); return fill(x, mine); }) });
-    if (s.t) { H('جدول الدرس'); const two = s.t[0].length === 2; b.push({ h: 1, t: s.t.map((r, i) => i ? r.map((c, j) => j && c && (two || (i + j) % 2) ? `[[${c}]]` : c) : r) }); }
-    if (s.f?.length) { H('القوانين'); b.push({ t: [['القانون', 'المعنى والوحدات'], ...s.f.map(([f, m]) => [gap(f), m])], h: 1 }); }
+  // key terms are written *word* in les-*.js
+  const terms = (t, read) => t.replace(/\*([^*]+)\*/g, read ? '‹$1›' : '[[$1]]'), still = (L, i) => ({ src: `steps/${L.file}.webp`, i, n: TEXT[L.id].length });
+  // mark key terms in a text that has none marked yet, outside formulas and other marks
+  const mark = (s, keys) => { for (const k of keys) { let done = false; s = s.split(/(\$[^$]*\$|‹[^›]*›)/).map(p => { if (done || /^[$‹]/.test(p) || !p.includes(k)) return p; done = true; return p.replace(k, () => `‹${k}›`); }).join(''); } return s; };
+  // the sheet of one lesson. o.read: the complete lesson, to read; otherwise the pupil's copy with blanks, and its corrected copy
+  const sheet = (L, o = {}) => { const s = SUM[L.id], p = PREP[L.id], keys = p[2].split('|'), q = QUIZ[L.id], ex = forLesson(L.id), read = o.read, b = []; let n = 0; const H = x => b.push({ h: 1, x: `${++n}. ${x}` });
+    H('الإشكالية'); b.push(p[1]); if (!read) b.push({ a: ['الجواب المنتظر بعد المناقشة: ' + s.d], n: 3 });
+    H('تعريف'); b.push(read ? mark(s.d, keys) : fill(s.d, keys));
+    H('الدراسة'); TEXT[L.id].forEach(([h, x, f], i) => { h = `${n}.${i + 1} ${h}`; x = terms(x, read); if (L.file) b.push({ duo: { h, x }, still: still(L, i), alt: h }); else b.push({ h: 2, x: h }, x, ...(f ? [{ f }] : [])); });
+    if (TECH[L.id]) { H('الرسم التقني: ' + TECH[L.id][0]); b.push({ f: TECH[L.id][1] }); }
+    if (s.t) { H('جدول الدرس'); const two = s.t[0].length === 2; b.push({ h: 1, t: read ? s.t : s.t.map((r, i) => i ? r.map((c, j) => j && c && (two || (i + j) % 2) ? `[[${c}]]` : c) : r) }); }
+    if (s.f?.length) { H('القوانين'); b.push({ t: [['القانون', 'المعنى والوحدات'], ...s.f.map(([f, m]) => [read ? `$${f}$` : gap(f), m])], h: 1, law: 1 }); }
     H('تطبيق'); b.push(s.x[0], { a: s.x[1], n: Math.max(3, s.x[1].length + 1) });
-    if (o.ex !== '' && ex.length) { const e = byId(o.ex) || ex[0]; H('تمرين: ' + e.title); b.push(...exercise(e.id, o.seed || 1, { lines: o.lines })); }
+    if (!read && o.ex !== '' && ex.length) { const e = byId(o.ex) || ex[0]; H('تمرين: ' + e.title); b.push(...exercise(e.id, o.seed || 1, { lines: o.lines })); }
+    if (read) b.push({ note: 'ملاحظة', b: ['‹:خطأ شائع:› ' + s.e, '‹:في البكالوريا:› ' + s.b] });
     H('تقويم'); b.push(q[0], { a: [q[1]], n: 2 }); return b; };
+  // the frame around it: three boxes at the top, unit and page number at the foot
+  const page = (L, o) => ({ kind: 'lesson', u: L.u, top: { r: [...(o.school ? [['المؤسسة', o.school]] : []), ['المادة', 'تكنولوجيا'], ['الفرع', 'هندسة ميكانيكية']], t: L.t, sub: L.fr, l: [['القسم', o.group || 'الثالثة تقني رياضي'], ['التاريخ', o.date || '..............'], ...(o.year ? [['السنة الدراسية', o.year]] : [])] }, foot: ['جزء: ' + o.unit, o.teacher ? 'الأستاذ: ' + o.teacher : L.id > 100 ? 'السنة الثالثة ثانوي' : 'الدرس رقم ' + L.id] });
+  const read = (L, o) => ({ title: L.t, page: page(L, o), blocks: sheet(L, { read: 1 }) });
   // times of the session: shares of the chosen duration, rounded to 5 minutes
   const times = (min, parts) => { const s = parts.reduce((a, b) => a + b, 0), t = parts.map(p => Math.max(5, Math.round(min * p / s / 5) * 5)); t[t.indexOf(Math.max(...t))] += min - t.reduce((a, b) => a + b, 0); return t; };
   const plan = (L, o, names) => { const s = SUM[L.id], p = PREP[L.id], e = o.ex === '' ? null : byId(o.ex) || forLesson(L.id)[0], min = o.min || 60, calc = s.f?.length, T = times(min, [10, 10, 15, calc ? 15 : 10, 10]); const pre = p[3].map(i => names(i)).filter(Boolean);
@@ -39,9 +50,16 @@ window.DOCS = (() => {
         ['التطبيق', `${T[3]} د`, `يقدم التطبيق: ${s.x[0]} ينبه إلى الخطأ الشائع: ${s.e}`, calc ? 'يكتب القانون، يعوض بالأعداد مع الوحدات، ثم يستنتج.' : 'ينجز التطبيق فرديا ثم يصحح على السبورة.', 'تصحيح جماعي.'],
         ['التقويم والواجب', `${T[4]} د`, `يطرح سؤال التقويم${e ? ` ثم يقدم التمرين «${e.title}»` : ''}.`, `يجيب كتابيا${e ? '، ويكمل التمرين في المنزل' : ''}.`, 'جمع بعض الوثائق للتقييم.']] },
       { h: 2, x: 'ملاحظات للأستاذ' }, { u: ['خطأ شائع: ' + s.e, 'في البكالوريا: ' + s.b, ...(o.note ? [o.note] : [])] }]; };
-  const lesson = (L, o, names) => ({ title: L.t, sub: `${o.unit} - الدرس ${L.id > 100 ? 'بدون فيديو' : L.id}`, blocks: [HEAD(o), { h: 0, x: L.t, sub: L.fr }, { only: 't', b: [...plan(L, o, names), { br: 1 }, { h: 0, x: 'وثيقة التلميذ مصححة' }] }, NAME, ...sheet(L, o)] });
-  // summaries
-  const summary = L => { const s = SUM[L.id]; return [{ h: 1, x: L.t, sub: L.fr }, s.d, { u: s.p }, ...(s.t ? [{ h: 1, t: s.t }] : []), ...(s.f?.length ? [{ h: 1, t: [['القانون', 'المعنى والوحدات'], ...s.f.map(([f, m]) => [`$${f}$`, m])] }] : []), { h: 3, x: 'مثال محلول' }, s.x[0], { a: s.x[1], n: 0 }, 'خطأ شائع: ' + s.e, 'في البكالوريا: ' + s.b]; };
+  const lesson = (L, o, names) => ({ title: L.t, page: page(L, o), blocks: [{ only: 't', b: [...plan(L, o, names), { br: 1 }, { h: 0, x: 'وثيقة التلميذ مصححة' }] }, NAME, ...sheet(L, o)] });
+  // summary sheets, in two columns
+  const label = s => s.replace(/^([^:$]{2,36}:)(?=\s)/, '‹:$1›'), points = (list, keys) => { let left = keys; return list.map(x => { const mine = left.filter(k => x.includes(k)); left = left.filter(k => !mine.includes(k)); return mark(label(x), mine); }); };
+  const summary = (L, names) => { const s = SUM[L.id], p = PREP[L.id], q = QUIZ[L.id], keys = p[2].split('|'), pre = p[3].map(i => names(i)).filter(Boolean);
+    return [...(pre.length ? [{ pill: 'مكتسبات قبلية', i: 'pre' }, { u: pre }] : []), { pill: 'تعريف', i: 'def' }, mark(s.d, keys), ...(L.file ? [{ img: `posters/${L.file}.jpg`, alt: L.t }] : []), { pill: 'النقاط المهمة في الدرس', i: 'key' }, { u: points(s.p, keys.filter(k => !s.d.includes(k))) }, ...(s.t ? [{ pill: 'جدول الدرس', i: 'tab' }, { h: 1, t: s.t }] : []), ...(s.f?.length ? [{ pill: 'القوانين', i: 'law' }, { h: 1, law: 1, t: [['القانون', 'المعنى والوحدات'], ...s.f.map(([f, m]) => [`$${f}$`, m])] }] : []),
+      { pill: 'مثال محلول', i: 'ex' }, s.x[0], { a: s.x[1], n: 0 }, { pill: 'ملاحظات وتوجيهات', i: 'note' }, { note: '', b: ['‹:خطأ شائع:› ' + s.e, '‹:في البكالوريا:› ' + s.b] }, { pill: 'سؤال شائع', i: 'ask' }, q[0], { a: [q[1]], n: 0 }]; };
+  const sumPage = (u, unit, title, sub, no) => ({ kind: 'sum', u, title, sub, foot: ['محور ' + unit, no] });
+  const summaryDoc = (L, unit, names) => ({ title: 'ملخص: ' + L.t, page: sumPage(L.u, unit, L.t, L.fr, L.id > 100 ? 'ملخص الدرس' : 'ملخص الدرس ' + L.id), blocks: summary(L, names) });
+  // the sheet of a unit: contents, method, questions. list: [number, title, page]
+  const unitDoc = (u, unit, X, list, names) => ({ title: 'ملخص محور ' + unit, page: sumPage(u, unit, 'ملخص محور ' + unit, 'السنة الثالثة ثانوي تقني رياضي', 'ملخص المحور'), blocks: [{ pill: 'تقديم المحور', i: 'def' }, X.i, { pill: 'محتوى المحور', i: 'key' }, { toc: list }, { pill: 'خريطة المحور', i: 'tab' }, { h: 1, c: [1.5, 2, 2], t: [['ماذا أدرس؟', 'الدروس', 'ما يجب معرفته'], ...X.g.map(([a, ids, c]) => [a, ids.map(names).join('، '), c])] }, { pill: 'منهجية الحل', i: 'ex' }, { u: X.m.map(label), num: 1 }, { pill: 'أسئلة مقترحة وشائعة', i: 'ask' }, ...X.q.flatMap(([a, b]) => [{ q: a }, { a: [b], n: 0 }])] });
 
   // full training subject: one automated system, one geared motor, one part; every question uses the same data
   const bac = seed => { const r = LAB.rng(seed), sys = r.p(window.SYS), m = r.p([1.5, 2, 2.5]), z1 = r.p([18, 20, 24]), z9 = z1 * r.p([2.5, 3, 3.5]), d15 = r.p([60, 80, 100]), dr = d15 * r.p([1.5, 2, 2.5]), Pm = r.p([.75, 1.1, 1.5, 2.2]), Nm = r.p([750, 1000, 1500]), eta = r.p([.75, .8, .85]), e9 = .97, Ns = Math.round(Nm * z1 / z9 * 10) / 10, kind = r.p(['BC', 'X', 'BC', 'O']), pk = r.p(['cover', 'wheel', 'shaft']), giv = r.p([['m', 'z1', 'a'], ['m', 'a', 'r'], ['m', 'd1', 'r']]);
@@ -64,14 +82,20 @@ window.DOCS = (() => {
   const bacPaper = m => { const x = bac(m.seed); const box = [...HEAD(m).box.slice(0, 2), [['المستوى', 'السنة الثالثة ثانوي تقني رياضي'], ['المدة', m.dur]]]; return { title: m.title, blocks: [{ box }, { h: 0, x: m.title, sub: 'موضوع تدريبي على منوال البكالوريا، غير رسمي' }, ...x.blocks, { end: 'انتهى الموضوع' }] }; };
 
   // blocks → page
-  const T = MATH.text, answer = p => p.slice(2, -2).split('||'), rich = (s, show) => String(s).split(/(\[\[[\s\S]*?\]\])/).map(p => p.startsWith('[[') ? show ? answer(p)[0].trim() ? `<em class="an">${T(answer(p)[0])}</em>` : '' : answer(p)[1] ? T(answer(p)[1]) : `<span class="gap">${'.'.repeat(Math.min(44, Math.max(8, Math.round(MATH.parse(p.replace(/[[\]$]/g, '')).length * 3 + p.length * .7))))}</span>` : T(p)).join('').replace(/\n/g, '<br>');
+  const T = MATH.text, answer = p => p.slice(2, -2).split('||'), marked = p => p.split(/(‹[^›]+›)/).map(x => x[0] !== '‹' ? T(x) : x[1] === ':' ? `<b class="lb">${T(x.slice(2, -1))}</b>` : `<b class="kw">${T(x.slice(1, -1))}</b>`).join(''), rich = (s, show) => String(s).split(/(\[\[[\s\S]*?\]\])/).map(p => p.startsWith('[[') ? show ? answer(p)[0].trim() ? `<em class="an">${T(answer(p)[0])}</em>` : '' : answer(p)[1] ? T(answer(p)[1]) : `<span class="gap">${'.'.repeat(Math.min(44, Math.max(8, Math.round(MATH.parse(p.replace(/[[\]$]/g, '')).length * 3 + p.length * .7))))}</span>` : marked(p)).join('').replace(/\n/g, '<br>');
   const pts = p => p ? ` <span class="pt">(${T(pt(p))})</span>` : '';
+  const ICON = { pre: 'M12 3a9 9 0 1 0 9 9M12 7.5a4.5 4.5 0 1 0 4.5 4.5M12 12l8-8M16.5 4v3.5H20', def: 'M4 5.5c3-1 6-1 8 1c2-2 5-2 8-1v13c-3-1-6-1-8 1c-2-2-5-2-8-1zM12 6.5v13', key: 'M10 6h10M10 12h10M10 18h10M4 6l1.5 1.5L8 4.5M4 12l1.5 1.5L8 10.5M4 18l1.5 1.5L8 16.5', tab: 'M4 5h16v14H4zM4 10h16M10 5v14', law: 'M18 8V5H6l7 7-7 7h12v-3', ex: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', note: 'M9 18h6M10 21h4M9 15.5a6 6 0 1 1 6 0V18H9z', ask: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M9.5 9.7a2.5 2.5 0 1 1 3.7 2.2c-.9.5-1.2.9-1.2 1.8M12 17v.1' };
+  const picture = (s, alt) => `<div class="still" role="img" aria-label="${MATH.esc(alt || '')}" style="background-image:url(${s.src});background-size:100% ${s.n * 100}%;background-position:0 ${s.n > 1 ? s.i / (s.n - 1) * 100 : 0}%"></div>`;
   const html = (bs, show) => bs.map(b => { if (typeof b === 'string') return `<p>${rich(b, show)}</p>`; if (b.only) return (b.only === 't') === show ? html(b.b, show) : '';
+    if (b.duo) return `<div class="duo"><div><h4 class="h2">${T(b.duo.h)}</h4><p>${rich(b.duo.x, show)}</p></div>${picture(b.still, b.alt)}</div>`;
+    if (b.pill) return `<h3 class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[b.i]}"/></svg><span>${T(b.pill)}</span></h3>`;
+    if ('note' in b) return `<div class="note-box">${b.note ? `<b class="nt">${T(b.note)}</b>` : ''}${html(b.b, show)}</div>`;
+    if (b.toc) return `<ul class="toc">${b.toc.map(([n, t, h]) => `<li><a href="#${h}"><span>${T(t)}</span><b>${n}</b></a></li>`).join('')}</ul>`;
     if (b.box) return `<table class="hd">${b.box.map(r => `<tr>${r.map(([k, v]) => `<td><b>${T(k)}:</b> ${v ? T(v) : '<span class="gap">....................</span>'}</td>`).join('')}</tr>`).join('')}</table>`;
     if (b.x) { const k = Math.min(b.h + 2, 5); return `<h${k} class="h${b.h}">${T(b.x)}${pts(b.p)}</h${k}>${b.sub ? `<p class="sub">${T(b.sub)}</p>` : ''}`; }
-    if (b.q) return `<p class="q">${rich(b.q, show)}${pts(b.p)}</p>`; if (b.u) return `<ul>${b.u.map(x => `<li>${rich(x, show)}</li>`).join('')}</ul>`;
-    if (b.t) return `<div class="tw"><table${b.w ? ' dir="ltr"' : ''}>${b.t.map((r, i) => `<tr>${r.map(c => { const t = b.h && !i ? 'th' : 'td'; return `<${t}>${typeof c === 'string' ? rich(c, show) : c.f && (!c.k || show) ? c.f : ''}</${t}>`; }).join('')}</tr>`).join('')}</table></div>`;
+    if (b.q) return `<p class="q">${rich(b.q, show)}${pts(b.p)}</p>`; if (b.u) return `<${b.num ? 'ol' : 'ul'}>${b.u.map(x => `<li>${rich(x, show)}</li>`).join('')}</${b.num ? 'ol' : 'ul'}>`;
+    if (b.t) return `<div class="tw${b.law ? ' law' : ''}"><table${b.w ? ' dir="ltr"' : ''}>${b.t.map((r, i) => `<tr>${r.map(c => { const t = b.h && !i ? 'th' : 'td'; return `<${t}>${typeof c === 'string' ? rich(c, show) : c.f && (!c.k || show) ? c.f : ''}</${t}>`; }).join('')}</tr>`).join('')}</table></div>`;
     if (b.f) return `<div class="fig">${typeof b.f === 'function' ? b.f(show) : b.f}</div>`; if (b.a) return show ? b.a.map(x => `<p class="an">${rich(x, show)}</p>`).join('') : '<div class="ln"></div>'.repeat(b.n || 0);
     if (b.img) return `<div class="fig"><img src="${b.img}" alt="${MATH.esc(b.alt || '')}" loading="lazy"></div>`; if (b.br) return '<hr>'; if (b.end) return `<p class="end">${T(b.end)}</p>`; return ''; }).join('');
-  return { answer, byId, forLesson, make, spread, pt, exercise, lesson, sheet, summary, paper, bac, bacPaper, html, rich, lessonInfo };
+  return { answer, byId, forLesson, make, spread, pt, exercise, lesson, read, sheet, summary, summaryDoc, unitDoc, paper, bac, bacPaper, html, rich, lessonInfo };
 })();

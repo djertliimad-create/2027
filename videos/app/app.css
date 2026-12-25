@@ -61,7 +61,7 @@ button:disabled{opacity:.45;cursor:default}
 /* video stage */
 .stage{display:grid;gap:clamp(16px,2.4vw,32px);align-items:start}
 video{display:block;width:100%;aspect-ratio:16/9;background:#0b0e13;border-radius:10px}
-.now h1{font-size:clamp(22px,2.6vw,32px)}
+.now h2{margin:0;font-size:clamp(22px,2.6vw,32px)}
 .now .lat{margin:0 0 10px;direction:ltr;text-align:right}
 .now ul{margin:0 0 18px;padding:0 20px 0 0}.now li{margin:4px 0}.now li::marker{color:#ffd23f}
 .stage.flat{grid-template-columns:minmax(0,1fr)!important}.stage.flat video{display:none}
@@ -138,30 +138,105 @@ textarea{min-height:96px;resize:vertical}
 .total{font-weight:700;margin:0}
 
 /* the sheet is paper: white in both themes */
-.paper{color-scheme:light;background:#fff;color:#141b26;border:1px solid #cfd5de;border-radius:10px;padding:clamp(14px,3.4vw,44px);max-width:860px;line-height:1.75}
-.paper table{border-collapse:collapse;width:100%}
-.paper td,.paper th{border:1px solid #444;padding:5px 8px;text-align:right;vertical-align:middle}
-.paper [dir=ltr] td,.paper [dir=ltr] th{text-align:center}
-.paper th{background:#e6ecf5;font-weight:700}
-.paper svg,.paper img{display:block;max-width:100%;height:auto;margin:auto}
-.paper .fig{margin:10px 0;text-align:center}.paper .fig img{width:min(100%,380px);border-radius:8px}
-.paper .hd{margin:0 0 14px}
-.paper h2,.paper h3,.paper h4,.paper h5{line-height:1.45;margin:20px 0 8px;font-weight:900}
-.paper .h0{text-align:center;font-size:26px;margin:18px 0 2px}
-.paper .h1{font-size:21px;color:#1b4fa8;border-bottom:2px solid #1b4fa8;padding-bottom:2px}
-.paper .h2{font-size:18px;color:#1b4fa8}
-.paper .h3{font-size:17px}
-.paper .sub{text-align:center;color:#4b5563}
-.paper .q{font-weight:700;margin:14px 0 6px}
-.paper .pt{white-space:nowrap}
-.paper .an{color:#b3101c;font-style:normal;font-weight:700}
-.paper p.an{font-weight:500}
-.paper .gap{letter-spacing:1px;color:#5b6472;overflow-wrap:anywhere}
-.paper .ln{border-bottom:2px dotted #8a93a1;height:34px}
-.paper ul{margin:0 0 12px;padding:0 22px 0 0}
-.paper hr{border:0;border-top:2px dashed #cfd5de;margin:28px 0}
-.paper .end{text-align:center;font-weight:700;margin-top:22px}
+.paper,.leaf{color-scheme:light;background:#fff;color:#141b26;border:1px solid #cfd5de;line-height:1.75}
+.paper{border-radius:10px;padding:clamp(14px,3.4vw,44px);max-width:860px}
+:is(.paper,.leaf) table{border-collapse:collapse;width:100%}
+:is(.paper,.leaf) td,:is(.paper,.leaf) th{border:1px solid #444;padding:5px 8px;text-align:right;vertical-align:middle}
+:is(.paper,.leaf) [dir=ltr] td,:is(.paper,.leaf) [dir=ltr] th{text-align:center}
+:is(.paper,.leaf) th{background:#e6ecf5;font-weight:700}
+:is(.paper,.leaf) svg,:is(.paper,.leaf) img{display:block;max-width:100%;height:auto;margin:auto}
+:is(.paper,.leaf) .fig{margin:10px 0;text-align:center}:is(.paper,.leaf) .fig img{width:min(100%,380px);border-radius:8px}
+:is(.paper,.leaf) .hd{margin:0 0 14px}
+:is(.paper,.leaf) h2,:is(.paper,.leaf) h3,:is(.paper,.leaf) h4,:is(.paper,.leaf) h5{line-height:1.45;margin:20px 0 8px;font-weight:900}
+:is(.paper,.leaf) .h0{text-align:center;font-size:26px;margin:18px 0 2px}
+:is(.paper,.leaf) .h1{font-size:21px;color:#1b4fa8;border-bottom:2px solid #1b4fa8;padding-bottom:2px}
+:is(.paper,.leaf) .h2{font-size:18px;color:#1b4fa8}
+:is(.paper,.leaf) .h3{font-size:17px}
+:is(.paper,.leaf) .sub{text-align:center;color:#4b5563}
+:is(.paper,.leaf) .q{font-weight:700;margin:14px 0 6px}
+:is(.paper,.leaf) .pt{white-space:nowrap}
+:is(.paper,.leaf) .an{color:#b3101c;font-style:normal;font-weight:700}
+:is(.paper,.leaf) p.an{font-weight:500}
+:is(.paper,.leaf) .gap{letter-spacing:1px;color:#5b6472;overflow-wrap:anywhere}
+:is(.paper,.leaf) .ln{border-bottom:2px dotted #8a93a1;height:34px}
+:is(.paper,.leaf) ul{margin:0 0 12px;padding:0 22px 0 0}
+:is(.paper,.leaf) hr{border:0;border-top:2px dashed #cfd5de;margin:28px 0}
+:is(.paper,.leaf) .end{text-align:center;font-weight:700;margin-top:22px}
+
+
+/* sheets of A4 paper (sheet.js); .flow is the same sheet in one piece, for narrow screens */
+.book{display:grid;gap:26px;justify-items:center}
+.leaf{--ink:#1f2a8a;--k:#1f2a8a;display:flex;flex-direction:column;width:840px;height:1188px;padding:34px 40px 22px;box-shadow:0 2px 14px #0003;font-size:15.5px;line-height:1.7}
+.leaf.plain{color:#141b26;font-size:16px}
+.leaf .frame{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
+.leaf .col{overflow:hidden;min-width:0}
+.leaf .frame .col>:first-child{margin-top:0}.leaf .frame .col>.duo:first-child{border:0;padding-top:0}
+.leaf.tall{height:auto;min-height:1188px}.leaf.tall .col{overflow:visible}
+.leaf.flow{width:100%;max-width:840px;height:auto;padding:14px}
+.leaf.flow .col{overflow:visible}
+.leaf p{margin:0 0 8px}
+.leaf .tw{margin:6px 0 12px}
+.leaf .fig{margin:8px 0 12px}
+.leaf .tw{overflow:visible}.leaf.flow .tw{overflow-x:auto}
+.leaf .foot{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:14px;line-height:1.5}
+.leaf .foot span{flex:1}.leaf .foot span:last-child{text-align:left}
+.leaf.plain .foot span{display:none}.leaf.plain .foot{justify-content:center}
+.leaf .kw{color:var(--k)}.leaf .lb{color:#1b4fa8}
+.leaf.t1{font-size:15px;line-height:1.62}.leaf.t1 .duo{grid-template-columns:minmax(0,1fr) 214px;padding:6px 0}.leaf.t1 .frame{padding-block:10px}
+.leaf.t2{font-size:14.5px;line-height:1.55;padding-block:26px 16px}.leaf.t2 .duo{grid-template-columns:minmax(0,1fr) 188px;padding:5px 0}.leaf.t2 .frame{padding-block:8px}.leaf.t2 .h1{margin:9px 0 4px;font-size:17px}.leaf.t2 td,.leaf.t2 th{padding-block:2px}.leaf.t2:not(.big) .fig svg{max-height:230px}
+.leaf.sum.t1{font-size:14.3px}.leaf.sum.t2{font-size:13.6px;line-height:1.5}.leaf.sum.t1 .fig img{width:200px}.leaf.sum.t2 .fig img{width:170px}.leaf.sum:is(.t1,.t2) .pill{margin:8px 0 4px}
+.still{aspect-ratio:560/414;background-repeat:no-repeat;border-radius:4px}
+
+/* lesson sheet: three boxes, a navy frame, red headings */
+.leaf.lesson{color:#1c2558;--k:#1257d6}
+.leaf.lesson .tri{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;margin-bottom:12px}
+.leaf.lesson .tri>div{border:2px solid #1f2a8a;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;font-size:15px;line-height:1.7}
+.leaf.lesson .ti{text-align:center;color:#d0101c}.leaf.lesson .ti h2{margin:0;font-size:22px;line-height:1.4}.leaf.lesson .ti>bdi{font-size:14px}
+.leaf.lesson .frame{border:2px solid #1f2a8a;padding:12px 18px}
+.leaf.lesson .foot{color:#1b4fa8;font-weight:700;padding-top:6px}
+.leaf.lesson .h0{color:#d0101c;font-size:22px;margin:0 0 8px}
+.leaf.lesson .h1{border:0;padding:0;font-size:18px;color:#d0101c;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px;margin:14px 0 6px}
+.leaf.lesson .h2{font-size:16.5px;color:#1257d6;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;margin:0 0 4px}
+.leaf.lesson .h3{font-size:16px;margin:10px 0 4px}
+.leaf.lesson .law td,.leaf.lesson .law th{border-color:#d0101c}.leaf.lesson .law th{background:#fdecee}
+.leaf.lesson td,.leaf.lesson th{border-color:#1f2a8a}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) 246px;gap:16px;align-items:start;padding:8px 0;border-top:1px solid #c5cbe8}
+.duo p{margin:0}.duo .still{border:1px solid #c5cbe8;align-self:start}
+.h1+.duo{border-top:0}
+.note-box{border:2px solid var(--b,#d0101c);padding:8px 14px;margin:12px 0}
+.note-box .nt{display:block;color:var(--b,#d0101c);text-decoration:underline;text-underline-offset:5px}
+.note-box p:last-child{margin:0}
+
+/* summary sheet: coloured title, two columns; --u is the colour of the unit */
+.leaf.sum{width:1160px;max-width:none;height:820px;padding:26px 38px 20px;font-size:15px;color:#141b26;--k:#d0101c;--s:color-mix(in srgb,var(--u) 15%,#fff);--b:var(--u)}
+.leaf.sum .cap{display:flex;align-items:center;gap:14px;background:var(--s);border-radius:999px;padding:4px 10px;margin:0 auto 14px;min-width:560px;max-width:100%}
+.leaf.sum .cap h2{flex:1;margin:0;text-align:center;font-size:22px;line-height:1.5}.leaf.sum .cap>bdi{color:#3f4a5a;font-size:14px;padding-left:14px}
+.leaf.sum .cap svg{width:46px;height:46px;flex:none;fill:none;stroke:var(--u);stroke-width:1.8;margin:0}
+.leaf.sum .frame{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:41px;background:linear-gradient(#9aa4b2,#9aa4b2) center/1px 100% no-repeat}
+.leaf.sum .foot{background:var(--s);border-radius:999px;padding:3px 22px;margin-top:12px;font-weight:700}
+.leaf .pill{display:flex;align-items:center;gap:8px;width:fit-content;margin:12px 0 6px;font-size:16.5px;line-height:1.5}
+.leaf .pill span{background:var(--s);border-radius:999px;padding:3px 22px}
+.leaf .pill svg{width:30px;height:30px;margin:0;fill:none;stroke:var(--u);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.leaf.sum .fig img{width:230px;aspect-ratio:520/384;border:1px solid var(--s)}
+.leaf.sum .an{color:#0a6b38}
+.leaf.sum li{margin:2px 0}.leaf.sum li::marker{color:var(--u)}.leaf ol{margin:0 0 12px;padding:0 24px 0 0}
+.leaf.sum td,.leaf.sum th{border-color:var(--u);padding:3px 8px}.leaf.sum th{background:var(--s)}
+.leaf .toc{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:3px}
+.leaf .toc a{display:flex;align-items:center;gap:10px;min-height:32px;padding:1px 18px;border-radius:999px;background:var(--s);color:#141b26;text-decoration:none;font-weight:700;line-height:1.45}
+.leaf .toc span{flex:1}.leaf .toc a:hover{background:var(--u);color:#fff}
+.leaf.sum.flow{width:100%;height:auto;padding:14px;font-size:16px}
+.leaf.sum.flow .frame{grid-template-columns:minmax(0,1fr);background:none}
+.leaf.sum.flow .cap{min-width:0;width:100%;flex-wrap:wrap;border-radius:26px}.leaf.sum.flow .cap h2{font-size:20px}.leaf.sum.flow .cap>bdi{width:100%;text-align:center;padding:0}
+.leaf.flow .toc a{min-height:44px}
+.leaf.flow .foot{padding-top:8px;border-radius:14px}
+
+/* pages of one lesson */
+#parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#parts[hidden]{display:none}
+#parts a{display:flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;border:2px solid #ffffff8c;color:#fff;text-decoration:none;font-weight:700}
+#parts a[aria-current]{background:#ffd23f;border-color:#ffd23f;color:#141b26}
+.stage{margin-top:18px}
+.ends{justify-content:center;margin-top:22px}.ends .btn{text-align:center}.mid{text-align:center}
 
 @media(min-width:1000px){.stage{grid-template-columns:minmax(0,2.35fr) minmax(0,1fr)}.work{grid-template-columns:minmax(300px,380px) minmax(0,1fr)}}
-@media(max-width:560px){.paper td,.paper th{padding:4px 6px;font-size:15px}.paper .tw table{min-width:440px}#menu a{padding:0 11px}}
+@media(max-width:560px){:is(.paper,.leaf) td,:is(.paper,.leaf) th{padding:4px 6px;font-size:14.5px}:is(.paper,.leaf) .tw table{min-width:440px}.leaf .tw table:not(:has(tr>:nth-child(3))){min-width:0}.leaf.lesson .tri{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.leaf.lesson .ti{grid-column:1/-1;order:-1}.leaf.lesson .tri>div{padding:6px 8px;font-size:14px}.leaf.lesson .frame{padding:10px}.duo{grid-template-columns:minmax(0,1fr)}.duo .still{max-width:340px;width:100%;justify-self:center}#parts a{padding:0 14px}#menu a{padding:0 11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

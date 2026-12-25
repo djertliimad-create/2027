@@ -8,12 +8,14 @@
 
 عند فتح `videos/index.html` يختار المستعمل: **تلميذ** أو **أستاذ**.
 
-- التلميذ: فيديو الدرس، ملخص الدرس، ملخص كل محور، وتمارين بأرقام جديدة مع التصحيح.
+كل درس يفتح على ورقة مكتوبة: الإشكالية، التعريف، الدراسة بالصور، الرسم التقني، القوانين، تطبيق محلول، ملاحظة وتقويم. الملخص ورقة واحدة على عمودين. الفيديو والتمارين في صفحتين بجانب الورقة.
+
+- التلميذ: ورقة الدرس، ورقة الملخص، ملخص كل محور، الفيديو، وتمارين بأرقام جديدة مع التصحيح.
 - الأستاذ: تحضير الدرس (وثيقة التلميذ بفراغات، ووثيقة الأستاذ مع بطاقة الدرس وسير الحصة والتصحيح)، سلاسل التطبيقات، الفروض، الاختبارات، وبكالوريا تجريبية مع سلم التنقيط. كل وثيقة تحفظ في ملف Word.
 
 المواضيع للتدريب على منوال البكالوريا، وهي غير رسمية. دخول الأستاذ بكلمة سر: التطبيق يحتفظ ببصمتها فقط في `videos/app/key.js`. لتغييرها: `node src/password.mjs`.
 
-ملفات التطبيق في `videos/app`: الملخصات `sum-1.js` إلى `sum-3.js`، تحضير الدروس `prep.js` و `quiz.js`، بنك التمارين `bank-0.js` إلى `bank-4.js` (ملف لكل محور)، الرسومات `figs.js`، الوثائق `docs.js`، وملف Word `word.js`.
+ملفات التطبيق في `videos/app`: نص الدروس `les-1.js` إلى `les-3.js`، الملخصات `sum-1.js` إلى `sum-3.js`، تحضير الدروس `prep.js` و `quiz.js`، بنك التمارين `bank-0.js` إلى `bank-4.js` (ملف لكل محور)، الرسومات `figs.js` والرسم التقني لكل درس `tech.js`، الوثائق `docs.js`، تقسيم الورقة إلى صفحات `sheet.js`، وملف Word `word.js`.
 
 ## الدروس
 
@@ -138,6 +140,7 @@ node render.mjs shots 1 2 3                   # still pictures, to check a lesso
 node check.mjs 1 2 3                          # goes through the whole timeline and reports script errors
 node render.mjs video 1 2 3                   # -> ../videos (run several processes side by side to go faster)
 node gallery.mjs                              # posters, gallery page and the table above
+node steps.mjs                                # one picture per step of a lesson, for the written sheets -> ../videos/steps
 bash light.sh 1 2 3                           # -> build/light: small copies (720p, about 3 MB) for phones and the web
 ```
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>هندسة ميكانيكية بالفيديو</title>
-<meta name="claude:search" content="Mechanical engineering course app in Arabic for final-year technical students in Algeria, with 80 short 3D animated video lessons. Pupils watch, read summaries and practise with computed corrections. Teachers sign in with a password and prepare lessons (pupil and teacher sheets), exercise sheets, tests and training exam papers with marking schemes, saved as Word files. Bright unit colours, 3D pictures. Also known as a course library, worksheet and exam builder.">
+<meta name="claude:search" content="Mechanical engineering course app in Arabic for final-year technical students in Algeria, with 80 short 3D animated video lessons. Each lesson opens as a written A4 sheet, with a summary sheet, the video and exercises. Teachers sign in with a password and prepare lessons (pupil and teacher sheets), exercise sheets, tests and training exam papers with marking schemes, saved as Word files. Bright unit colours, 3D pictures. Also known as a course library, worksheet and exam builder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="app/app.css">
@@ -14,7 +14,7 @@
 <div><h1>هندسة ميكانيكية</h1><p>السنة الثالثة ثانوي تقني رياضي. كيف تدخل إلى التطبيق؟</p></div>
 <div class="pick" id="pick">
 <button id="teacher"><span class="pic" id="asm"></span><span class="txt"><b>أستاذ</b>تحضير الدروس والتطبيقات والاختبارات، مع وثيقة التلميذ ووثيقة الأستاذ. الدخول بكلمة السر.</span></button>
-<button id="pupil"><span class="pic"><img src="posters/15-motoreducteur.jpg" alt=""></span><span class="txt"><b>تلميذ</b>فيديو الدرس، ملخصه، ثم تمارين مع التصحيح.</span></button>
+<button id="pupil"><span class="pic"><img src="posters/15-motoreducteur.jpg" alt=""></span><span class="txt"><b>تلميذ</b>ورقة الدرس، ملخصه، الفيديو، ثم تمارين مع التصحيح.</span></button>
 </div>
 <form id="login" hidden>
 <div class="fields">
@@ -37,12 +37,13 @@
 <header><div class="in">
 <div class="top"><nav id="menu" aria-label="الأقسام"></nav><button id="role"></button></div>
 <h1 id="h">هندسة ميكانيكية: 80 درسا بالفيديو ثلاثي الأبعاد</h1>
-<p id="lead">السنة الثالثة ثانوي، تقني رياضي. لكل درس فيديو من حوالي دقيقة، وملخص، وتمارين.</p>
+<p id="lead">السنة الثالثة ثانوي، تقني رياضي. لكل درس ورقة مكتوبة، وملخص، وفيديو من حوالي دقيقة، وتمارين.</p>
+<nav id="parts" aria-label="صفحات الدرس" hidden></nav>
 <div class="stage" id="stage" hidden>
 <video id="player" controls playsinline preload="metadata"></video>
 <div class="now">
-<h1 id="t"></h1><p class="lat" id="f"></p><ul id="k"></ul>
-<div class="row"><button id="next" class="main">الدرس التالي</button><button id="prev">السابق</button><a id="toprep" class="btn" hidden>تحضير الدرس</a><button id="save" hidden>تحميل الفيديو</button></div>
+<h2>النقاط الرئيسية</h2><p class="lat" id="f"></p><ul id="k"></ul>
+<div class="row"><button id="next" class="main">الفيديو التالي</button><button id="prev">السابق</button><button id="save" hidden>تحميل الفيديو</button></div>
 <p id="msg" class="note" role="status"></p>
 </div></div></div></header>
 <main><div class="in" id="view"></div></main>
@@ -139,6 +140,9 @@ const LESSONS = [
 <script src="app/sum-3.js"></script>
 <script src="app/quiz.js"></script>
 <script src="app/prep.js"></script>
+<script src="app/les-1.js"></script>
+<script src="app/les-2.js"></script>
+<script src="app/les-3.js"></script>
 <script src="app/draw.js"></script>
 <script src="app/figs.js"></script>
 <script src="app/bank-0.js"></script>
@@ -146,7 +150,9 @@ const LESSONS = [
 <script src="app/bank-2.js"></script>
 <script src="app/bank-3.js"></script>
 <script src="app/bank-4.js"></script>
+<script src="app/tech.js"></script>
 <script src="app/docs.js"></script>
+<script src="app/sheet.js"></script>
 <script src="app/word.js"></script>
 <script src="app/key.js"></script>
 <script src="app/app.js"></script>
