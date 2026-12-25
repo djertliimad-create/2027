@@ -3,66 +3,37 @@
 <head>
 <meta charset="utf-8">
 <title>هندسة ميكانيكية بالفيديو</title>
-<meta name="claude:search" content="Video lesson gallery in Arabic: 80 short 3D animated lessons on mechanical engineering for final-year technical students (bearings, gears, strength of materials, pneumatics, machining). A person picks a lesson card, watches it in the large player, reads its key points and moves to the next one. The top band takes the colour of the current unit. Also known as a course playlist or video library.">
+<meta name="claude:search" content="Mechanical engineering course app in Arabic for final-year technical students in Algeria, with 80 short 3D animated video lessons. Pupils watch, read summaries and practise with computed corrections. Teachers prepare lessons (pupil and teacher sheets), exercise sheets, tests and training exam papers with marking schemes, saved as Word files. Bright unit colours, 3D pictures. Also known as a course library, worksheet and exam builder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14171c);--ink:light-dark(#141b26,#f1efeb);--soft:light-dark(#5b6472,#aab2bd);--u:#1b4fa8;--d:#123a80}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Cairo,Tahoma,"Segoe UI",sans-serif;overflow-x:clip}
-header,main{padding:clamp(20px,3vw,40px) max(4vw,16px)}
-header{background:var(--u);color:#fff;transition:background .3s}
-.in{max-width:1240px;margin:auto}
-h1{font-size:clamp(26px,4vw,44px);line-height:1.2;font-weight:900;margin:0 0 6px}
-header>div>p{margin:0 0 18px;max-width:80ch;text-wrap:pretty}
-.stage{display:grid;gap:clamp(16px,2.4vw,32px);align-items:start}
-video{display:block;width:100%;aspect-ratio:16/9;background:#0b0e13;border-radius:10px}
-.now h2{font-size:clamp(22px,2.6vw,32px);line-height:1.3;font-weight:900;margin:0}
-.now .fr{margin:0 0 10px;direction:ltr;text-align:right}
-.now ul{margin:0 0 18px;padding:0 20px 0 0}.now li{margin:4px 0}.now li::marker{color:#ffd23f}
-.row{display:flex;flex-wrap:wrap;gap:10px}
-button{font:700 16px/1 Cairo,Tahoma,sans-serif;min-height:46px;padding:0 20px;border:2px solid #fff;border-radius:10px;background:none;color:#fff;cursor:pointer}
-button.main{background:#ffd23f;border-color:#ffd23f;color:#141b26}
-button:hover{background:rgba(255,255,255,.16)}button.main:hover{background:#ffe07a}button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
-#msg{margin:10px 0 0;min-height:1.6em}
-section{margin:0 0 clamp(28px,4vw,52px)}
-section h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:0 0 14px;padding:10px 18px;background:var(--c);color:#fff;border-radius:10px}
-section h2 span{font-size:16px;font-weight:500}
-.find{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
-.find input{flex:1 1 240px;min-height:46px;padding:0 16px;font:500 16px/1 Cairo,Tahoma,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--soft);border-radius:10px}
-.find nav{display:flex;flex-wrap:wrap;gap:10px}
-.find nav a{display:flex;align-items:center;min-height:46px;padding:0 16px;border-radius:10px;background:var(--c);color:#fff;font-weight:700;text-decoration:none}
-.find nav a:hover{filter:brightness(1.12)}
-[hidden]{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:20px 16px}
-.grid a{color:inherit;text-decoration:none;display:block;border-radius:10px}
-.grid img{display:block;width:100%;height:auto;border-radius:10px;background:var(--c)}
-.grid a:hover img{filter:brightness(1.07)}
-.grid a[aria-current=true] img{outline:4px solid var(--c);outline-offset:3px}
-.grid b{display:block;font-weight:700;line-height:1.45;margin-top:10px}
-.grid small{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--soft)}
-.grid bdi{direction:ltr;text-align:right}
-@media(min-width:1000px){.stage{grid-template-columns:minmax(0,2.35fr) minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style>
+<link rel="stylesheet" href="app/app.css">
 </head>
 <body>
+<div id="enter" hidden>
+<div class="in">
+<div><h1>هندسة ميكانيكية</h1><p>السنة الثالثة ثانوي تقني رياضي. كيف تدخل إلى التطبيق؟</p></div>
+<div class="pick">
+<button id="teacher"><span class="pic" id="asm"></span><span class="txt"><b>أستاذ</b>تحضير الدروس والتطبيقات والاختبارات، مع وثيقة التلميذ ووثيقة الأستاذ.</span></button>
+<button id="pupil"><span class="pic"><img src="posters/15-motoreducteur.jpg" alt=""></span><span class="txt"><b>تلميذ</b>فيديو الدرس، ملخصه، ثم تمارين مع التصحيح.</span></button>
+</div>
+</div>
+<div class="strip" aria-hidden="true"><i style="--c:#ffd23f"></i><i style="--c:#c4520a"></i><i style="--c:#a81f3d"></i><i style="--c:#0b7a75"></i><i style="--c:#5a3a9e"></i></div>
+</div>
+<div id="app" hidden>
 <header><div class="in">
-<h1>هندسة ميكانيكية: 80 درسا بالفيديو ثلاثي الأبعاد</h1>
-<p>السنة الثالثة ثانوي، تقني رياضي. كل فيديو مدته حوالي دقيقة، وينتهي بسؤال للمراجعة.</p>
-<div class="stage">
+<div class="top"><nav id="menu" aria-label="الأقسام"></nav><button id="role"></button></div>
+<h1 id="h">هندسة ميكانيكية: 80 درسا بالفيديو ثلاثي الأبعاد</h1>
+<p id="lead">السنة الثالثة ثانوي، تقني رياضي. لكل درس فيديو من حوالي دقيقة، وملخص، وتمارين.</p>
+<div class="stage" id="stage" hidden>
 <video id="player" controls playsinline preload="metadata"></video>
 <div class="now">
-<h2 id="t"></h2><p class="fr" id="f"></p><ul id="k"></ul>
-<div class="row"><button id="next" class="main">الدرس التالي</button><button id="prev">السابق</button><button id="save" hidden>تحميل الفيديو</button></div>
-<p id="msg" role="status"></p>
+<h1 id="t"></h1><p class="lat" id="f"></p><ul id="k"></ul>
+<div class="row"><button id="next" class="main">الدرس التالي</button><button id="prev">السابق</button><a id="toprep" class="btn" hidden>تحضير الدرس</a><button id="save" hidden>تحميل الفيديو</button></div>
+<p id="msg" class="note" role="status"></p>
 </div></div></div></header>
-<main><div class="in"><div class="find"><input id="q" type="search" placeholder="ابحث عن درس" aria-label="ابحث عن درس بالعربية أو بالفرنسية"><nav id="nav" aria-label="المحاور"></nav></div><p id="none" hidden>لا يوجد درس بهذا الاسم.</p><div id="list"></div></div></main>
+<main><div class="in" id="view"></div></main>
+</div>
 <script>
-{
 const UNITS = [['إنشاء ميكانيكي', '#1b4fa8'], ['نقل وتحويل الحركة', '#c4520a'], ['مقاومة المواد', '#a81f3d'], ['الآليات', '#0b7a75'], ['تحضير الإنتاج', '#5a3a9e']];
 // one line per lesson: id, unit, file, title, French title, duration, key points
 const LESSONS = [
@@ -147,33 +118,22 @@ const LESSONS = [
 [79,4,"79-commande-numerique","التحكم العددي","Commande numérique (CNC)","1:19",["ثلاثة محاور: X، Y، Z","Op صفر القطعة، OM صفر الآلة","G00 سريع، G01 قطع مستقيم","G02 و G03 للأقواس","كل سطر = حركة"]],
 [80,4,"80-gamme-usinage","مراحل الصنع وعقد المرحلة","Gamme d'usinage et contrat de phase","1:19",["الخامة: قولبة + سمك إضافي","المرحلة = منصب عمل واحد","استقراب ← نصف إنهاء ← إنهاء","عقد المرحلة: وثيقة العامل","المراقبة النهائية"]]
 ];
-const $ = id => document.getElementById(id), esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), v = $('player');
-let cur = null;
-const ORDER = UNITS.flatMap((_, u) => LESSONS.filter(l => l[1] === u));
-$('nav').onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); $('q').value = ''; $('q').oninput(); document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' }); } };
-$('nav').innerHTML = UNITS.map(([name, c], u) => `<a href="#u-${u}" style="--c:${c}">${name}</a>`).join('');
-$('list').innerHTML = UNITS.map(([name, c], u) => { const L = LESSONS.filter(l => l[1] === u); return `<section id="u-${u}" style="--c:${c}"><h2>${name} <span>${L.length} ${L.length > 10 ? 'درسا' : 'دروس'}</span></h2><div class="grid">${L.map(l => `<a href="#v-${l[0]}" data-id="${l[0]}"><img src="posters/${l[2]}.jpg" alt="" loading="lazy" width="520" height="384"><b>${l[0]}. ${esc(l[3])}</b><small><bdi>${esc(l[4])}</bdi><bdi>${l[5]}</bdi></small></a>`).join('')}</div></section>`; }).join('');
-const open = (id, play) => {
-  const l = LESSONS.find(x => x[0] === id) || LESSONS[0]; if (cur !== l) {
-    cur = l; v.poster = `posters/${l[2]}-title.jpg`; v.src = `${l[2]}.mp4`; $('t').textContent = `${l[0]}. ${l[3]}`; $('f').textContent = l[4]; $('k').replaceChildren(...l[6].map(p => { const e = document.createElement('li'); e.textContent = p; return e; }));
-    document.documentElement.style.setProperty('--u', UNITS[l[1]][1]); $('prev').disabled = l === ORDER[0]; $('next').disabled = l === ORDER[ORDER.length - 1]; $('msg').textContent = '';
-    document.querySelectorAll('.grid a').forEach(a => a.setAttribute('aria-current', a.dataset.id == l[0]));
-  }
-  if (play) { v.play().catch(() => { }); v.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-};
-const go = id => { open(id, true); location.hash = 'v-' + id; };
-const fromHash = () => { const m = /^#v-(\d+)$/.exec(location.hash); open(m ? +m[1] : 1, false); };
-$('list').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); go(+a.dataset.id); } });
-const step = d => { const l = ORDER[ORDER.indexOf(cur) + d]; if (l) go(l[0]); };
-$('next').onclick = () => step(1); $('prev').onclick = () => step(-1);
-const plain = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0655]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
-$('q').oninput = () => { const w = plain($('q').value).split(/\s+/).filter(Boolean); let any = false; document.querySelectorAll('#list section').forEach(s => { let n = 0; s.querySelectorAll('.grid a').forEach(a => { const l = LESSONS.find(x => x[0] === +a.dataset.id), t = plain([l[0], l[3], l[4], ...l[6]].join(' ')); a.hidden = !w.every(q => t.includes(q)); if (!a.hidden) n++; }); s.hidden = !n; any ||= n > 0; }); $('none').hidden = any; };
-addEventListener('hashchange', fromHash); fromHash();
-(async () => { // saving needs the host page: the button stays hidden without it
-  const d = await window.claude?.use?.('downloads'); if (!d) return; $('save').hidden = false;
-  $('save').onclick = async () => { const l = cur, b = $('save'); b.disabled = true; $('msg').textContent = 'جاري التحضير...'; try { const r = await fetch(`${l[2]}.mp4`); if (!r.ok) throw 0; await d.save({ filename: `${l[2]}.mp4`, data: await r.blob() }); $('msg').textContent = 'تم حفظ الفيديو.'; } catch (e) { $('msg').textContent = e && e.code === 'declined' ? '' : 'لم يتم الحفظ. حاول مرة أخرى بعد قليل.'; } b.disabled = false; };
-})();
-}
 </script>
+<script src="app/math.js"></script>
+<script src="app/sum-1.js"></script>
+<script src="app/sum-2.js"></script>
+<script src="app/sum-3.js"></script>
+<script src="app/quiz.js"></script>
+<script src="app/prep.js"></script>
+<script src="app/draw.js"></script>
+<script src="app/figs.js"></script>
+<script src="app/bank-0.js"></script>
+<script src="app/bank-1.js"></script>
+<script src="app/bank-2.js"></script>
+<script src="app/bank-3.js"></script>
+<script src="app/bank-4.js"></script>
+<script src="app/docs.js"></script>
+<script src="app/word.js"></script>
+<script src="app/app.js"></script>
 </body>
 </html>
