@@ -7,14 +7,15 @@ import { openTutor } from '../lib/tutor'
 import { Blocks, Icon, Rich } from '../ui/bits'
 import { Fab } from '../ui/Chat'
 import { FreeBar, LockBtn, LockCard } from '../ui/Gate'
-import { canOpen, subscribed, useOpen } from '../lib/free'
+import { canOpen, explained, subscribed, useOpen } from '../lib/free'
+import { go } from '../lib/route'
 import { account } from '../lib/account'
 import { ExGroups } from './Units'
 
 const n = (v: number) => String(+v.toFixed(2)).replace('.', ',')
 export function Exercises() {
   const s = useStore(), [u, setU] = useState(0), xs = forStream(EXERCISES, s.stream).filter((e) => !u || e.unit === u)
-  return <><header className="top"><h1>تمارين محلولة</h1><p>{EXERCISES.length} تمرينا: مواضيع بكالوريا بصياغة جديدة، ونماذج اختبارات، وتمارين أصلية. كل سؤال بنقطته. حاول أولا، أو حل بالوقت كما في الامتحان، ثم اكشف الحل وصحح لنفسك.</p><p className="credit">المواضيع والنماذج مأخوذة من ملفات الأساتذة بن ثابت مختار وفكراش إلياس ومحفوظ صابر وعبد القادر قزوري وخالد سعيدي ومدور سيف الدين وبلعمري براهيم ومرازقة العيد وقطار أحمد يسين ومكي يونس وزملائهم المذكورين مع كل تمرين. الصياغة والحلول والرسوم من إعداد التطبيق ولم يراجعها أصحابها.</p><a className="btn" href="#exam"><Icon n="clock" /> موضوع تجريبي كامل</a></header><FreeBar />
+  return <><header className="top"><h1>تمارين محلولة</h1><p>{EXERCISES.length} تمرينا: مواضيع بكالوريا بصياغة جديدة، ونماذج اختبارات، وتمارين أصلية. كل سؤال بنقطته. حاول أولا، أو حل بالوقت كما في الامتحان، ثم اكشف الحل وصحح لنفسك.</p><p className="credit">المواضيع والنماذج مأخوذة من ملفات الأساتذة بن ثابت مختار وفكراش إلياس ومحفوظ صابر وعبد القادر قزوري وخالد سعيدي ومدور سيف الدين وبلعمري براهيم ومرازقة العيد وقطار أحمد يسين ومكي يونس وزملائهم المذكورين مع كل تمرين. الصياغة والحلول والرسوم من إعداد التطبيق ولم يراجعها أصحابها.</p><div className="acts"><a className="btn" href="#exam"><Icon n="clock" /> موضوع تجريبي كامل</a><a className="btn ghost" href="#teach"><Icon n="play" s={18} /> الأستاذ يشرح الصعبة</a></div></header><FreeBar />
     <div className="wrap"><div className="chips">{[{ n: 0, short: 'الكل' }, ...UNITS.filter((x) => x.streams.includes(s.stream))].map((x) => <button key={x.n} className={u === x.n ? 'on' : ''} onClick={() => setU(x.n)}>{x.short}</button>)}</div>{(u ? [u] : [...new Set(xs.map((e) => e.unit))]).map((k) => <section key={k}>{!u && <h2>{unit(k).short}</h2>}<ExGroups xs={xs.filter((e) => e.unit === k)} /></section>)}</div></>
 }
 function Steps({ e, open, marks, mark }: { e: Exercise; open: boolean; marks: Record<string, number>; mark: (k: string, v: number) => void }) {
@@ -37,7 +38,7 @@ export function ExercisePage({ id }: { id: string }) {
   const to = (on: number) => setRun({ on, since: Date.now(), log: sec }), stop = () => { setRun({ ...run!, log: sec, end: Date.now() }); if (!canOpen(`ex-${id}`)) noteTry(`ex-${id}`); scrollTo(0, 0) }, left = going ? budget(e.steps[run.on].pts, s.stream) * 60 - sec[run.on] : 0
   return <article className="prose solo"><header style={{ background: u.color }}><a href="#exercises">التمارين · {u.short}</a><h1>{e.title}</h1><p>{n(e.pts)} نقاط · {mins(all)} في الامتحان{e.source && ` · ${e.source}`}</p></header>
     {going ? <div className={`exambar${left < 0 ? ' late' : ''}`}><b dir="ltr" role="timer">{left < 0 ? '+' : ''}{mmss(Math.abs(left))}</b><span>{left < 0 ? `انتهت حصة السؤال ${run.on + 1}. اترك فراغا وانتقل، ثم عد إليه.` : `بقي للسؤال ${run.on + 1} من ${mins(budget(e.steps[run.on].pts, s.stream))}`}<br />المجموع: <bdi dir="ltr">{mmss(time)}</bdi> من {mins(all)}</span>{run.on < e.steps.length - 1 && <button className="btn" onClick={() => to(run.on + 1)}>السؤال الموالي</button>}<button className={`btn${run.on < e.steps.length - 1 ? ' ghost' : ''}`} onClick={stop}>أنهيت</button></div>
-      : <div className="acts">{!run && <button className="btn sm" onClick={() => { setMarks({}); setRun({ on: 0, since: Date.now(), log: e.steps.map(() => 0) }) }}><Icon n="clock" s={18} /> حل بالوقت</button>}{e.sim && <a className="btn ghost sm" href={`#lab-${e.sim}`}><Icon n="cube" s={18} /> المخبر</a>}{last && !done && <span className="muted">آخر محاولة: {n(last.m * e.pts)} من {n(e.pts)}{last.t ? ` في ${mins(last.t / 60)}` : ''}</span>}</div>}
+      : <div className="acts">{!run && <button className="btn sm" onClick={() => { setMarks({}); setRun({ on: 0, since: Date.now(), log: e.steps.map(() => 0) }) }}><Icon n="clock" s={18} /> حل بالوقت</button>}{explained(e) && (open ? <a className="btn ghost sm" href={`#teach/ex/${id}`}><Icon n="play" s={16} /> الأستاذ يشرح</a> : <LockBtn k={`ex-${id}`} t={e.title} label="الأستاذ يشرح" then={() => go(`teach/ex/${id}`)} />)}{e.sim && <a className="btn ghost sm" href={`#lab-${e.sim}`}><Icon n="cube" s={18} /> المخبر</a>}{last && !done && <span className="muted">آخر محاولة: {n(last.m * e.pts)} من {n(e.pts)}{last.t ? ` في ${mins(last.t / 60)}` : ''}</span>}</div>}
     {!going && <FreeBar />}
     {run?.end && <Result e={e} sec={run.log} marks={e.steps.map((_, i) => marks[`${id}:${i}`] ?? 0)} done={done} />}
     <Blocks bs={e.intro} />

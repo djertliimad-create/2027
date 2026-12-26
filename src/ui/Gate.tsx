@@ -3,13 +3,13 @@ import { Fragment, useEffect, useRef } from 'react'
 import type { Block } from '../lib/content'
 import { useAccount } from '../lib/account'
 import { plural } from '../lib/coach'
-import { appKey, askOpen, closeWant, ideaRows, leftToday, openFree, opened, placeOf, useOpen, useSub, useWant, type Idea } from '../lib/free'
+import { appKey, askOpen, closeWant, ideaRows, leftToday, openFree, opened, placeOf, teachHref, useOpen, useSub, useWant, type Idea } from '../lib/free'
 import { useStore } from '../lib/store'
 import { App, Blocks, Icon, Rich } from './bits'
 
 export const LockBtn = ({ k, t, label, then }: { k: string; t: string; label: string; then?: () => void }) => <button className="btn ghost sm lk" onClick={() => askOpen(k, t, then)}><Icon n="lock" s={17} /> {label}</button>
 /** مكان الحلول كلها: بعد التمرين بالوقت، وفي الموضوع التجريبي، وفي ورقة الأستاذ */
-export const LockCard = ({ k, t, children }: { k: string; t: string; children: React.ReactNode }) => <div className="lockcard"><Icon n="lock" s={22} /><p>{children}</p><LockBtn k={k} t={t} label="افتح الحل" /></div>
+export const LockCard = ({ k, t, children, label = 'افتح الحل' }: { k: string; t: string; children: React.ReactNode; label?: string }) => <div className="lockcard"><Icon n="lock" s={22} /><p>{children}</p><LockBtn k={k} t={t} label={label} /></div>
 
 /** شريط واحد: هل بقي مجاني اليوم؟ يختفي عند المشترك، إلا إذا اقترب آخر يوم له */
 export function FreeBar() {
@@ -23,8 +23,10 @@ function AppRow({ n, b }: { n: number; b: Block & { t: 'app' } }) {
   return open ? <App b={b} open={opened(s, k)} /> : <App b={b} lock={<LockBtn k={k} t={b.s} label="أظهر الحل" />} />
 }
 export const AppBlocks = ({ n, bs }: { n: number; bs: Block[] }) => <>{bs.map((b, i) => (b.t === 'app' ? <AppRow key={i} n={n} b={b} /> : <Blocks key={i} bs={[b]} />))}</>
-function ListIdea({ x }: { x: Idea }) { const open = useOpen(x.k); return <li><Rich s={open ? (x.bs[0] as { s: string }).s : x.t} />{!open && <> <button className="lkin lk" onClick={() => askOpen(x.k, x.t)}><Icon n="lock" s={15} /> افتح الفكرة</button></>}</li> }
-function BlockIdea({ x }: { x: Idea }) { const open = useOpen(x.k); return open ? <Blocks bs={x.bs} /> : <div className="lockrow"><Icon n="lock" s={18} /><b><Rich s={x.t} /></b><LockBtn k={x.k} t={x.t} label="افتح" /></div> }
+/** رابط شرح الأستاذ لهذه الفكرة أو هذا البرهان */
+const Hear = ({ k, block }: { k: string; block?: boolean }) => { const to = teachHref(k); return to ? <a className={`lkin hear${block ? ' solo' : ''}`} href={`#${to}`}><Icon n="play" s={13} /> الأستاذ يشرح</a> : null }
+function ListIdea({ x }: { x: Idea }) { const open = useOpen(x.k); return <li><Rich s={open ? (x.bs[0] as { s: string }).s : x.t} />{!open && <> <button className="lkin lk" onClick={() => askOpen(x.k, x.t)}><Icon n="lock" s={15} /> افتح الفكرة</button></>}{open && <> <Hear k={x.k} /></>}</li> }
+function BlockIdea({ x }: { x: Idea }) { const open = useOpen(x.k); return open ? <><Blocks bs={x.bs} /><Hear k={x.k} block /></> : <div className="lockrow"><Icon n="lock" s={18} /><b><Rich s={x.t} /></b><LockBtn k={x.k} t={x.t} label="افتح" /></div> }
 /** أهم الأفكار: العناوين مقروءة للجميع، والشرح والبراهين بالقفل */
 export const IdeaBlocks = ({ n, bs }: { n: number; bs: Block[] }) => <>{ideaRows(n, bs).map((r, i) => <Fragment key={i}>{'list' in r ? <ol>{r.list.map((x) => <ListIdea key={x.k} x={x} />)}</ol> : 'k' in r ? <BlockIdea x={r} /> : <Blocks bs={[r.h]} />}</Fragment>)}</>
 

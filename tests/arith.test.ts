@@ -3,6 +3,7 @@ import { equalities, recheck } from '../src/lib/evaltex'
 
 /** يعيد حساب كل مساواة عددية مكتوبة في المحتوى */
 const RAW = import.meta.glob('../src/content/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+Object.assign(RAW, import.meta.glob('../src/content/teach/*.md', { query: '?raw', import: 'default', eager: true }))
 const bad: string[] = []; let checked = 0
 for (const [file, raw] of Object.entries(RAW)) { const r = recheck(raw); checked += r.n; bad.push(...r.bad.map((b) => `${file.split('/').pop()}:${raw.slice(0, b.at).split('\n').length} ${b.tex}  →  ${b.got} ≠ ${b.said}`)) }
 describe('إعادة حساب المساويات العددية', () => {

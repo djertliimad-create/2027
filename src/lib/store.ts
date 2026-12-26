@@ -16,7 +16,7 @@ export interface State {
   exam?: Exam
   stream: Stream; examDate: string
   done: Record<string, 1>; quiz: Record<string, number>; ex: Record<string, 1>; labs: Record<string, 1>; cards: Record<string, Card>; vids: Record<string, 1>
-  /** حجم خط الورقة */ zoom?: number; /** عدد الأرقام المعنوية في حسابات المخابر */ sig?: number
+  /** حجم خط الورقة */ zoom?: number; /** صوت الأستاذ في الشرح: السرعة، وهل أُطفئ */ voice?: { r: number; off?: 1 }; /** عدد الأرقام المعنوية في حسابات المخابر */ sig?: number
   marks: Record<string, Mark>; exams: { d: string; m: number; t: number; s: number }[]
   /** الملف المحفوظ في الجهاز */ role?: 'student' | 'teacher'; name?: string; seen?: 1; plan?: Plan; /** صاحب التقدم المحفوظ هنا */ owner?: string
   /** ما فُتح مجانا اليوم */ free?: Free; /** نهاية الاشتراك كما أعطاها الخادم آخر مرة: للعمل دون اتصال */ sub?: number; /** معاينة التطبيق كمشترك في النسخة التي لا خادم لها */ demo?: 1; /** ما أنهاه اليوم وحله مقفل: لا علامة له، لكنه أُنجز في خطة اليوم */ tried?: { d: string; k: string[] }
