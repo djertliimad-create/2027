@@ -1,0 +1,61 @@
+<!doctype html><html lang=ar dir=rtl><meta charset=utf-8><style>
+@font-face{font-family:R;src:url(fonts/ar.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;font-weight:160 700}@font-face{font-family:R;src:url(fonts/la.woff2);unicode-range:U+0000-024F,U+2000-206F;font-weight:160 700}
+*{box-sizing:border-box;margin:0}body{font-family:R;color:#173334;overflow:hidden}#st{position:relative;width:1080px;height:1920px;overflow:hidden;background:#e4f1ec}
+#bg,#shade,#endsh{position:absolute;inset:0}#dvw{position:absolute;inset:0;perspective:2200px}
+#dv{position:absolute;left:222px;top:452px;width:636px;height:1280px;padding:14px;border-radius:66px;background:#12292a;box-shadow:0 50px 110px #0a525442,0 10px 26px #0a525433;transform-origin:50% 50%}#dv canvas{width:608px;height:1252px;border-radius:53px;display:block}
+#ph{position:absolute;overflow:hidden}#ph img{position:absolute;transform-origin:0 0;left:0;top:0;width:1080px}
+#ring{position:absolute;border-radius:50%}#eq{position:absolute;display:flex;align-items:center;justify-content:center;gap:7px;width:84px;height:84px;border-radius:50%;background:#0f6b6b;border:6px solid #fff}#eq i{width:8px;border-radius:4px;background:#fff}
+.hd{position:absolute;left:50px;right:50px;top:150px;text-align:center;font-weight:700;line-height:1.36;opacity:0}.hd div{white-space:nowrap}.hd span{display:inline-block;white-space:pre}
+.hd span.m{color:#0b6263;background:linear-gradient(transparent 68%,#f7b99c 68% 92%,transparent 92%)}
+#lg{position:absolute;top:62px;left:0;width:1080px;display:flex;justify-content:center;align-items:center;gap:14px;font-weight:700;font-size:44px}
+#pop{position:absolute;left:290px;top:880px;width:500px;height:420px;border-radius:56px;background:#fff;box-shadow:0 40px 100px #0a525455;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:112px;line-height:1.2}
+#end{position:absolute;left:0;width:1080px;top:1140px;text-align:center}#end .n{display:flex;justify-content:center;align-items:center;gap:34px;font-size:150px;font-weight:700;line-height:1.1}#end .k{font-size:44px;font-weight:500;color:#36595a;margin-top:2px}#end .s{font-size:80px;font-weight:700;line-height:1.38;margin-top:22px}#end span{display:inline-block;white-space:pre}#end span.m{color:#0b6263;background:linear-gradient(transparent 68%,#f7b99c 68% 92%,transparent 92%)}
+#ai{position:absolute;left:0;width:1080px;text-align:center;bottom:34px;font-size:27px;font-weight:500}#ai b{font-weight:500;background:#ffffffd9;color:#2a4b4c;border-radius:20px;padding:6px 20px}
+</style><body><div id=st><canvas id=bg width=1080 height=1920></canvas><div id=dvw><div id=dv><canvas width=608 height=1252></canvas></div></div><div id=pop></div><div id=ring></div><div id=ph><img src=ad/woman.jpg><div id=shade></div><div id=endsh></div></div><div id=eq><i></i><i></i><i></i><i></i></div><div id=hs></div><div id=lg></div><div id=end></div><div id=ai><b>المرأة والصوت مولَّدان بالذكاء الاصطناعي</b></div></div>
+<script type=module>
+const NOW=new URLSearchParams(location.search).has('now'), OFF=.3, END=34.4, $=(i)=>document.getElementById(i), cl=(t)=>t<0?0:t>1?1:t, io=(t)=>{t=cl(t);return t*t*(3-2*t)}, eo=(t)=>1-(1-cl(t))**3, back=(t)=>{t=cl(t);const c=1.6;return 1+(c+1)*(t-1)**3+c*(t-1)**2}, mix=(a,b,t)=>a+(b-a)*t, css=(e,o)=>Object.assign(e.style,o)
+const LOGO=(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f6b6b"/><g fill="none" stroke-width="4"><ellipse cx="32" cy="32" rx="19" ry="8" stroke="#d9ccf5" transform="rotate(-35 32 32)"/><ellipse cx="32" cy="32" rx="19" ry="8" stroke="#a9e0c9" transform="rotate(35 32 32)"/></g><circle cx="32" cy="32" r="5.5" fill="#f7baa9"/><g fill="#fff"><rect x="8" y="8" width="7" height="7"/><rect x="49" y="8" width="7" height="7"/><rect x="8" y="49" width="7" height="7"/><rect x="49" y="49" width="7" height="7"/></g></svg>`
+// [كلمة، لحظة نطقها في الصوت، مُبرزة؟]
+const H=[
+ {a:-9,b:2.3,z:100,l:[[['عندك',-9],['باك',-9],['فيزياء',-9]],[['هذا',-9,1],['العام؟',-9,1]]]},
+ {a:2.4,b:6.86,z:96,l:[[['الوحدات',2.48],['السبع',3.04]],[['في',4.24,1],['تطبيق',4.4,1],['واحد',5.04,1]]]},
+ {a:6.9,b:11.24,z:90,l:[[['دروس',6.96],['مكتوبة',7.44,1],['بوضوح',8.16,1]],[['ومع',9.16],['كل',9.44],['درس',9.76],['ملخصه',10.24,1]]]},
+ {a:11.28,b:14.42,z:100,l:[[['17',11.36],['مختبرا',12.24]],[['ثلاثي',12.96,1],['الأبعاد',13.52,1]]]},
+ {a:14.46,b:18.32,z:92,l:[[['تغيّر',14.56],['القيم',14.88]],[['فترى',15.6],['الفيزياء',16.04],['تتحرك',16.72,1]]]},
+ {a:18.36,b:22.42,z:92,l:[[['أكثر',18.44],['من',19.04],['200',19.24],['تمرين',19.76]],[['محلول',20.32,1],['خطوة',20.96,1],['بخطوة',21.68,1]]]},
+ {a:22.44,b:27.5,z:92,l:[[['وللأستاذ:',22.5],['فرض',23.68],['كامل',24.24]],[['مع',24.88,1],['التصحيح',25.12,1],['وسلم',26,1],['التنقيط',26.59,1]]]}]
+const C=[['units-p',2.2,6.88,.12,1],['lesson-p',6.88,11.26,0,1],['sat-p',11.26,14.44,.12,.92],['proj-p',14.44,18.32,.1,1],['ex-p',18.32,22.42,.1,1],['maker-p',22.42,27.9,0,1]]
+const BG=[[0,'#dcefe8','#f4faf7'],[6.88,'#f3ead9','#fbf8f1'],[11.26,'#e3dbf6','#f7f4fd'],[14.44,'#e3dbf6','#f7f4fd'],[18.32,'#fbe0d4','#fef6f2'],[22.42,'#d8e9f8','#f3f9fe'],[27.6,'#dcefe8','#f4faf7']]
+const hx=(h)=>[1,3,5].map((i)=>parseInt(h.slice(i,i+2),16)), lerp=(a,b,t)=>{a=hx(a);b=hx(b);return `rgb(${a.map((x,i)=>Math.round(mix(x,b[i],t)))})`}
+const env=await fetch('ad/env.json').then((r)=>r.json()), E=(t)=>{let s=0;for(let k=-3;k<=3;k++)s+=env[Math.round(t*100)+k]||0;return s/7}
+const F={};for(const [c] of C)F[c]={n:+(await fetch(`f/${c}/n.txt`).then((r)=>r.text())),im:{}}
+const get=(c,k)=>{const f=F[c];if(!f.im[k]){f.im[k]=fetch(`f/${c}/${String(k).padStart(4,'0')}.jpg`).then((r)=>r.blob()).then(createImageBitmap);for(const i of Object.keys(f.im))if(Math.abs(i-k)>8){f.im[i].then((b)=>b.close());delete f.im[i]}}return f.im[k]}
+$('lg').innerHTML=LOGO(64)+'<span>المسار الصحيح</span>';$('pop').innerHTML=LOGO(170)+'<span>المسار الصحيح</span>'
+$('end').innerHTML=`<div class=n>${LOGO(150)}<span>المسار الصحيح</span></div><div class=k>فيزياء البكالوريا</div><div class=s><div><span data-t=28.72>افهم </span><span data-t=29.2>الفيزياء،</span></div><div><span class=m data-t=30.2>وادخل </span><span class=m data-t=30.8>الباك </span><span class=m data-t=31.28>واثقا</span></div></div>`
+$('hs').innerHTML=H.map((h,i)=>`<div class=hd id=h${i} style="font-size:${h.z}px">${h.l.map((L)=>`<div>${L.map(([w,,m],k)=>`<span${m?' class=m':''}>${w}${k<L.length-1?' ':''}</span>`).join('')}</div>`).join('')}</div>`).join('')
+await Promise.all(['700 40px R','500 40px R'].flatMap((f)=>[document.fonts.load(f,'مجال'),document.fonts.load(f,'17')]));await document.querySelector('#ph img').decode()
+H.forEach((h,i)=>{const e=$('h'+i);let m=0;for(const d of e.children){const r=document.createRange();r.selectNodeContents(d);m=Math.max(m,r.getBoundingClientRect().width)}if(m>970)e.style.fontSize=Math.floor(h.z*970/m)+'px'})
+const g=$('bg').getContext('2d'),dg=$('dv').querySelector('canvas').getContext('2d')
+window.info={total:END}
+window.seek=async(T)=>{const t=T-OFF
+ // خلفية
+ let i=BG.findLastIndex((b)=>t>=b[0]);i=Math.max(0,i);const p=BG[Math.max(0,i-1)],c=BG[i],k=i?io((t-c[0])/.6):1,z=g.createLinearGradient(0,0,1080,1920);z.addColorStop(0,lerp(p[2],c[2],k));z.addColorStop(1,lerp(p[1],c[1],k));g.fillStyle=z;g.fillRect(0,0,1080,1920)
+ const col=['#f7b99c','#b9a3ea','#8cc2f2','#7fd3b4'];for(let j=0;j<4;j++){g.save();g.translate(540,1090);g.rotate(-.5+j*.62);g.strokeStyle='#0f6b6b';g.globalAlpha=.12;g.lineWidth=3;const A=640*(1.05+j*.12),B=640*(.44+j*.1);g.beginPath();g.ellipse(0,0,A,B,0,0,7);g.stroke();const a=T*(.45+j*.08)+j*2,R=-.5+j*.62,Y=1090+Math.cos(a)*A*Math.sin(R)+Math.sin(a)*B*Math.cos(R);g.globalAlpha=io((Y-450)/90);g.fillStyle=col[j];g.beginPath();g.arc(Math.cos(a)*A,Math.sin(a)*B,16,0,7);g.fill();g.restore()}
+ // المرأة: ملء الشاشة ← دائرة ← ملء الشاشة
+ const o1=io((t-2.12)/.6),o2=io((t-27.42)/.65),b=o1*(1-o2),en=t>20?o2:0,kb=en?mix(1.1,1.17,cl((t-27.4)/6.5)):mix(1.0,1.045,cl(T/2.9)),w=mix(1080,250,b),h=mix(1920,250,b),x=mix(0,96,b),y=mix(0,1452,b),sc=mix(kb,.47,b),cx=mix(540+Math.sin(T*.7)*4,548,b),cy=mix(en?1000:960*1.0+(kb-1)*-200,655,b)
+ css($('ph'),{left:x+'px',top:y+'px',width:w+'px',height:h+'px',borderRadius:mix(0,125,io(b*1.3))+'px',border:b>.02?`${mix(0,8,b)}px solid #fff`:'none',boxShadow:b>.02?`0 24px 60px rgba(10,82,84,${.32*b})`:'none'});const bw=b>.02?mix(0,8,b):0
+ const tx=Math.min(0,Math.max(w-1080*sc,w/2-cx*sc)),ty=Math.min(0,Math.max(h-1920*sc,h/2-cy*sc));document.querySelector('#ph img').style.transform=`translate(${tx-bw}px,${ty-bw}px) scale(${sc})`
+ if(NOW)for(const e of ['ph','ring','eq'])$(e).style.display='none';css($('shade'),{background:'linear-gradient(#f1f8f5e6,#f1f8f5b0 16%,#f1f8f500 27%)',opacity:1-io(T<5?o1*1.6:1)});css($('endsh'),{background:'linear-gradient(#eef7f300 44%,#eef7f3e0 57%,#eef7f3 66%)',opacity:en?io((t-27.75)/.5):0})
+ const lv=E(t),rb=b>.98?1:0;css($('ring'),{left:96-26-lv*20+'px',top:1452-26-lv*20+'px',width:302+lv*40+'px',height:302+lv*40+'px',background:'#0f6b6b',opacity:rb*(.10+.14*lv)});const eq=$('eq');css(eq,{left:'284px',top:'1624px',opacity:io((b-.85)/.15),transform:`scale(${io((b-.8)/.2)})`});[...eq.children].forEach((q,j)=>q.style.height=8+34*cl(E(t-j*.045)*(.75+.3*Math.sin(T*9+j*2)))+'px')
+ // الهاتف
+ const d0=eo((t-2.3)/.75),d1=io((t-27.4)/.45),dv=$('dv');css(dv,{opacity:cl(d0*1.5)*(1-d1),transform:`translateY(${(1-d0)*260+d1*120}px) rotateY(${mix(-16,0,d0)+Math.sin(T*.8)*3.2}deg) rotateX(${mix(8,0,d0)+Math.sin(T*.6+1)*1.4}deg) scale(${mix(.9,1,d0)})`})
+ if(t>2.2&&t<28){const n=Math.max(0,C.findLastIndex((q)=>t>=q[1])),fr=async(q,t)=>{const u=cl((t-q[1]-.1)/(q[2]-q[1]-.25));return get(q[0],Math.round(mix(q[3],q[4],u)*(F[q[0]].n-1)))},s=n?eo((t-C[n][1])/.42):1,A=await fr(C[n],t);dg.imageSmoothingQuality='high';if(s<1){const P=await fr(C[n-1],C[n][1]);dg.drawImage(P,608*s*.35,0,608,1252);dg.fillStyle=`rgba(18,41,42,${.25*s})`;dg.fillRect(0,0,608,1252)}dg.drawImage(A,-608*(1-s),0,608,1252)}
+ const pp=back((t-5.86)/.4)*(1-io((t-6.72)/.2));css($('pop'),{opacity:cl((t-5.84)/.12)*(1-io((t-6.74)/.18)),transform:`scale(${Math.max(.01,mix(.6,1,pp))}) rotate(${mix(-5,0,cl((t-5.86)/.35))}deg)`})
+ // العناوين كلمة بكلمة مع الصوت
+ H.forEach((q,n)=>{const e=$('h'+n),on=t>=q.a-.05&&t<q.b+.02;e.style.opacity=on?1-io((t-q.b+.16)/.16):0;if(!on)return;let m=0;const sp=e.querySelectorAll('span');for(const L of q.l)for(const [,wt] of L){const u=wt<0?1:eo((t-wt+.1)/.28);css(sp[m++],{opacity:cl(u*1.3),transform:`translateY(${(1-u)*46}px) scale(${mix(.9,1,u)})`})}})
+ const lm=b>.5?io((t-2.6)/.4)*(1-io((t-27.4)/.2)):0;css($('lg'),{opacity:lm})
+ const e=$('end'),r=io((t-27.7)/.4);css(e,{opacity:t>27.6?r:0});const N=e.querySelector('.n');N.style.transform=`scale(${mix(.7,1,back((t-27.72)/.45))})`;e.querySelector('.k').style.opacity=io((t-28.1)/.4);for(const s of e.querySelectorAll('[data-t]')){const u=eo((t-s.dataset.t+.1)/.28);css(s,{opacity:cl(u*1.3),transform:`translateY(${(1-u)*40}px)`})}
+ $('ai').style.opacity=Math.max(1-io((t-1.9)/.3),io((t-28.2)/.4))}
+if(NOW){$('ai').style.display='none';css($('end'),{top:'600px'});css($('h0'),{top:'880px'});const z=document.createElement('div');z.id='h9';z.innerHTML=LOGO(230)+'<span>المسار الصحيح</span>';css(z,{position:'absolute',left:0,width:'1080px',top:'560px',display:'flex',justifyContent:'center',alignItems:'center',gap:'40px',fontSize:'150px',fontWeight:700});$('st').append(z);const f=seek;window.seek=async(T)=>{await f(T);const t=T-OFF;css(z,{opacity:1-io((t-2.05)/.25),transform:`translateY(${-60*io((t-2.05)/.3)}px) scale(${mix(1,1.05,cl(T/2.4))})`})}}
+await seek(0);window.ready=1
+</script>

@@ -9,7 +9,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const one = async (id) => {
   const p = await b.newPage({ viewport: { width: 640, height: 420 }, deviceScaleFactor: tags ? 1 : 1.5, reducedMotion: 'reduce' })
   p.on('pageerror', (e) => console.log(id, 'ERR', e.message))
-  await p.goto(`http://localhost:5199/#lab-${id}`); await p.addStyleTag({ content: `.stage{position:fixed!important;inset:0;z-index:99}.center{position:static!important;overflow:visible!important}${tags ? '' : '.tags3{display:none!important}'}.bar,.nav{display:none!important}` })
+  await p.goto(`${process.env.BASE || 'http://localhost:5199/'}#lab-${id}`); await p.addStyleTag({ content: `.stage{position:fixed!important;inset:0;z-index:99}.center{position:static!important;overflow:visible!important}${tags ? '' : '.tags3{display:none!important}'}.bar,.nav{display:none!important}` })
   await p.waitForFunction(() => document.querySelector('.view canvas') && !document.querySelector('.wait'), null, { timeout: 20000 })
   await p.evaluate((t) => { const i = document.querySelector('.time input'); if (i) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, String(t * 1000)); i.dispatchEvent(new Event('input', { bubbles: true })) } }, AT[id])
   await p.waitForTimeout(700)

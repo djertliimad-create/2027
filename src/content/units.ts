@@ -13,12 +13,14 @@ const all: Stream[] = ['SE', 'M', 'TM']
 /** الترتيب والعناوين وفق «ملخصات العلوم الفيزيائية» للأستاذ بن فيلال كمال (2022–2023)، المشتركة بين الشعب الثلاث. */
 export const SOURCE = 'مرتب وفق ملخصات العلوم الفيزيائية للأستاذ بن فيلال كمال (2022–2023)'
 export const UNITS: Unit[] = [
-  { n: 1, quiz: 1, short: 'المتابعة الزمنية', title: 'المتابعة الزمنية لتحول كيميائي في وسط مائي', fr: 'Cinétique chimique', color: '#FF8A6B', stage: '#FFCDBD', deep: '#A8351C', kind: 'كيمياء', streams: all, blurb: 'كيف نقيس سرعة تفاعل، وما الذي يجعله أسرع.' },
-  { n: 2, quiz: 5, short: 'الجملة الميكانيكية', title: 'تطور جملة ميكانيكية', fr: 'Mécanique de Newton', color: '#BF9EFF', stage: '#DFD0FF', deep: '#6236C9', kind: 'فيزياء', streams: all, blurb: 'من كرية تسقط في الزيت إلى قمر حول الأرض.' },
-  { n: 3, quiz: 3, short: 'الظواهر الكهربائية', title: 'دراسة ظواهر كهربائية', fr: 'Dipôles RC et RL', color: '#8FB2FF', stage: '#C6D8FF', deep: '#1D4FBF', kind: 'فيزياء', streams: all, blurb: 'مكثفة تشحن ووشيعة تقاوم: نظامان انتقاليان.' },
-  { n: 4, quiz: 4, short: 'التوازن الكيميائي', title: 'تطور جملة كيميائية نحو حالة التوازن', fr: 'Acides, bases et équilibre', color: '#FF9CCB', stage: '#FFD0E6', deep: '#A81F66', kind: 'كيمياء', streams: all, blurb: 'الـ pH وثابت الحموضة ومنحنيات المعايرة.' },
-  { n: 5, quiz: 2, short: 'التحولات النووية', title: 'دراسة تحولات نووية', fr: 'Transformations nucléaires', color: '#CFEE5A', stage: '#E6F5A8', deep: '#4C6600', kind: 'فيزياء', streams: all, blurb: 'التفكك، التأريخ، والطاقة المخبأة في الكتلة.' },
-  { n: 6, quiz: 6, short: 'مراقبة التطور', title: 'مراقبة تطور جملة كيميائية', fr: 'Estérification et piles', color: '#6FDDAF', stage: '#BDF0DA', deep: '#0A6E4D', kind: 'كيمياء', streams: all, blurb: 'الأسترة والأعمدة: نتوقع جهة التفاعل ونوجهه.' },
-  { n: 7, quiz: 7, short: 'التطورات المهتزة', title: 'التطورات المهتزة', fr: 'Oscillations libres', color: '#FFC938', stage: '#FFE59A', deep: '#7E5200', kind: 'فيزياء', streams: ['M', 'TM'], extra: true, blurb: 'نابض، نواس، ودارة RLC بمعادلة واحدة.' },
+  { n: 1, quiz: 1, short: 'المتابعة الزمنية', title: 'المتابعة الزمنية لتحول كيميائي في وسط مائي', fr: 'Cinétique chimique', color: '#f7baa9', stage: '#fde3dc', deep: '#7b3a29', kind: 'كيمياء', streams: all, blurb: 'كيف نقيس سرعة تفاعل، وما الذي يجعله أسرع.' },
+  { n: 2, quiz: 5, short: 'الجملة الميكانيكية', title: 'تطور جملة ميكانيكية', fr: 'Mécanique de Newton', color: '#d2c0f5', stage: '#ece5fb', deep: '#58427c', kind: 'فيزياء', streams: all, blurb: 'من كرية تسقط في الزيت إلى قمر حول الأرض.' },
+  { n: 3, quiz: 3, short: 'الظواهر الكهربائية', title: 'دراسة ظواهر كهربائية', fr: 'Dipôles RC et RL', color: '#a6cffa', stage: '#dbecfd', deep: '#205282', kind: 'فيزياء', streams: all, blurb: 'مكثفة تشحن ووشيعة تقاوم: نظامان انتقاليان.' },
+  { n: 4, quiz: 4, short: 'التوازن الكيميائي', title: 'تطور جملة كيميائية نحو حالة التوازن', fr: 'Acides, bases et équilibre', color: '#f2b7d0', stage: '#fbe2ec', deep: '#763755', kind: 'كيمياء', streams: all, blurb: 'الـ pH وثابت الحموضة ومنحنيات المعايرة.' },
+  { n: 5, quiz: 2, short: 'التحولات النووية', title: 'دراسة تحولات نووية', fr: 'Transformations nucléaires', color: '#d7dd93', stage: '#edf0d0', deep: '#4f5505', kind: 'فيزياء', streams: all, blurb: 'التفكك، التأريخ، والطاقة المخبأة في الكتلة.' },
+  { n: 6, quiz: 6, short: 'مراقبة التطور', title: 'مراقبة تطور جملة كيميائية', fr: 'Estérification et piles', color: '#9cdbbe', stage: '#d8f0e5', deep: '#045f43', kind: 'كيمياء', streams: all, blurb: 'الأسترة والأعمدة: نتوقع جهة التفاعل ونوجهه.' },
+  { n: 7, quiz: 7, short: 'التطورات المهتزة', title: 'التطورات المهتزة', fr: 'Oscillations libres', color: '#f1d291', stage: '#faecd2', deep: '#704e00', kind: 'فيزياء', streams: ['M', 'TM'], extra: true, blurb: 'نابض، نواس، ودارة RLC بمعادلة واحدة.' },
 ]
 export const unit = (n: number) => UNITS[n - 1]
+/** ألوان الوحدة كمتغيرات CSS */
+export const tint = (u: Unit) => ({ '--uc': u.color, '--us': u.stage, '--ud': u.deep }) as Record<string, string>

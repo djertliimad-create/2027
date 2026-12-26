@@ -1,23 +1,28 @@
 import { SOURCE, unit } from '../content/units'
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { EXERCISES, INDEX, LESSONS, PART, PARTS, core, forStream, lesson, type Part } from '../lib/content'
+import { Fab } from '../ui/Chat'
+import { AppBlocks, FreeBar, IdeaBlocks } from '../ui/Gate'
 import { set, useStore } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
 import type { SimDef } from '../sims/types'
-import { Extra, Frame, Icon, Rich, slug } from '../ui/bits'
+import { MAIN } from '../sims/calc'
+import { Extra, Frame, Icon, M, Rich, slug } from '../ui/bits'
 import { MiniLab } from '../ui/Lab'
 import { Quiz } from '../ui/Quiz'
+import { Pages } from '../ui/Pages'
 import { Contents, HeadList, Near, Sheet, heads } from '../ui/Sheet'
 import { StreamPick, UnitFrames } from './Home'
 
 export const Units = () => <><header className="top"><h1>الدروس</h1><p>{SOURCE}.</p><a className="btn ghost" href="#index"><Icon n="list" /> فهرس الملخص: أين تجد كل صفحة</a> <a className="btn ghost" href="#videos"><Icon n="play" /> فيديوهات وملخصات PDF</a><StreamPick /></header><section className="board flush"><UnitFrames /></section></>
 declare global { interface Window { /** صور مدمجة في نسخة الملف الواحد */ majalImages?: Record<string, string> } }
 const UnitVideos = lazy(() => import('./Videos').then((m) => ({ default: m.UnitVideos })))
-export const LabCard = ({ d, named }: { d: SimDef; named?: boolean }) => { const s = useStore(), u = unit(d.unit); return <a className="labcard" href={`#lab-${d.id}`}><Frame name={<><Icon n="cube" s={15} /> <bdi dir="ltr" lang="fr">{d.fr}</bdi></>} pill={s.labs[d.id] ? 'جرّبته' : undefined} style={{ '--c': u.stage } as React.CSSProperties}><img src={window.majalImages?.[d.id] ?? `./labs/${d.id}.webp`} alt="" loading="lazy" width="640" height="420" /><h3>{named && <small>{u.short}</small>}{d.title}{d.extra && <> <Extra /></>}</h3></Frame></a> }
+export const LabCard = ({ d, named }: { d: SimDef; named?: boolean }) => { const s = useStore(), u = unit(d.unit); return <a className="labcard" href={`#lab-${d.id}`}><Frame name={<><Icon n="cube" s={15} /> <bdi dir="ltr" lang="fr">{d.fr}</bdi></>} pill={s.labs[d.id] ? 'جرّبته' : undefined} style={{ '--c': u.stage } as React.CSSProperties}><img src={window.majalImages?.[d.id] ?? `./labs/${d.id}.webp`} alt="" loading="lazy" width="640" height="420" /><h3>{named && <small>{u.short}</small>}{d.title}{d.extra && <> <Extra /></>}</h3><M t={MAIN[d.id]} d /></Frame></a> }
 export function Labs() {
   const s = useStore(), xs = SIMS.filter((d) => unit(d.unit).streams.includes(s.stream)).sort((a, b) => +!!a.extra - +!!b.extra || a.unit - b.unit)
   return <><header className="top"><h1>المخبر ثلاثي الأبعاد</h1><p>غيّر المقادير بيدك وراقب المشهد والمنحنى معا. {xs.length} مخبرا.</p></header>
     <div className="grid labs">{xs.map((d) => <LabCard key={d.id} d={d} named />)}</div>
+    <p className="aside">أرسل لك أستاذك محاكاة أنشأها؟ <a href="#sim">افتحها هنا</a></p>
     {!unit(7).streams.includes(s.stream) && <p className="aside">مخابر «التطورات المهتزة» تظهر لشعبتي رياضيات وتقني رياضي. غيّر الشعبة من الصفحة الرئيسية لفتحها.</p>}</>
 }
 export const ExRow = ({ e }: { e: (typeof EXERCISES)[number] }) => { const s = useStore(); return <a className="row" href={`#ex-${e.id}`}><i className="dot" style={{ background: unit(e.unit).color }}>{s.ex[e.id] ? <Icon n="check" s={16} /> : null}</i><span><b>{e.title}{e.extra && <> <Extra /></>}</b><small>{e.source || unit(e.unit).short} · {['سهل', 'متوسط', 'صعب'][e.level - 1]}</small></span><em>{String(e.pts).replace('.', ',')} ن</em></a> }
@@ -36,7 +41,8 @@ export function UnitPage({ n, part }: { n: number; part: Part }) {
   return <div className={doc ? 'doc' : 'doc wide'}>
     {doc && <Contents label={`محتوى الصفحة: ${title}`}><b>{title}</b><HeadList hs={heads(bs)} /></Contents>}
     <div className="dmain"><UnitTabs n={n} on={part} />
-      {bs.length > 0 ? <Sheet key={part} n={n} tag={u.kind} title={title} fr={u.fr} bs={bs} print={part === 'apps' ? 'exercises' : 'summary'} /> : <header className="phead"><small>الوحدة {n}: {u.title}</small><h1>{title}</h1></header>}
+      {(part === 'ideas' || part === 'apps') && <FreeBar />}
+      {doc ? <Pages key={'p-' + part} n={n} tag={title} title={title} fr={u.fr} bs={bs} print="summary" body={part === 'ideas' ? (x) => <IdeaBlocks n={n} bs={x} /> : undefined} /> : bs.length > 0 ? <Sheet key={'p-' + part} n={n} tag={u.kind} title={title} fr={u.fr} bs={bs} print="exercises" body={(x) => <AppBlocks n={n} bs={x} />} /> : <header className="phead"><small>الوحدة {n}: {u.title}</small><h1>{title}</h1></header>}
       <div className="upart prose" key={part}>
         {part === 'labs' && <><p>غيّر المقادير وراقب المشهد والمنحنى معا، ثم قارن مع القانون في الملخص.</p><div className="grid labs">{SIMS.filter((d) => d.unit === n).map((d) => <LabCard key={d.id} d={d} />)}</div></>}
         {part === 'videos' && <Suspense fallback={<p className="vwait">جار تحميل الفيديوهات…</p>}><UnitVideos n={n} /></Suspense>}
@@ -53,11 +59,11 @@ export function LessonPage({ id }: { id: string }) {
   return <div className="doc">
     <Contents label={`الدرس ${k} من ${unitLs.length}: ${l.title}`}><b>دروس الوحدة {u.n}</b><ol className="ls">{unitLs.map((x, j) => <li key={x.id} className={x === l ? 'on' : ''}><a href={`#lesson-${x.id}`} aria-current={x === l ? 'page' : undefined}><i>{s.done[x.id] ? <Icon n="check" s={14} /> : j + 1}</i><span>{x.title}{x.extra && !u.extra && <> <Extra /></>}</span></a>{x === l && <HeadList hs={[...hs, { id: 'quiz', n: '', s: 'اختبر نفسك' }]} />}</li>)}</ol></Contents>
     <div className="dmain"><UnitTabs n={u.n} on="lesson" />
-      <Sheet n={u.n} tag={`الدرس ${k} من ${unitLs.length}`} title={l.title} fr={l.fr} bs={l.blocks} print="course" />
+      <Pages n={u.n} tag={`الدرس ${k} من ${unitLs.length}`} title={l.title} fr={l.fr} bs={l.blocks} print="course" />
       <div className="upart prose">
         {d && <><h2>جرّب بنفسك: {d.title}</h2><section className="embed"><Near><MiniLab key={d.id} def={d} fields={2} /></Near><a className="btn ghost" href={`#lab-${d.id}`}>افتح المخبر كاملا</a></section></>}
         <h2 id="quiz">اختبر نفسك</h2><Quiz key={l.id} id={l.id} qs={l.quiz} />
         <footer><button className={`btn ${s.done[l.id] ? 'ok' : ''}`} onClick={() => set((o) => { const done = { ...o.done }; if (done[l.id]) delete done[l.id]; else done[l.id] = 1; return { done } })}>{s.done[l.id] ? <><Icon n="check" /> أنهيت هذا الدرس</> : 'ضع علامة: أنهيت الدرس'}</button>
           <span>{ls[i - 1] && <a href={`#lesson-${ls[i - 1].id}`}><Icon n="prev" /> {ls[i - 1].title}</a>}{ls[i + 1] && <a href={`#lesson-${ls[i + 1].id}`}>{ls[i + 1].title} <Icon n="next" /></a>}</span></footer>
-      </div></div></div>
+      </div></div><Fab id={`lesson-${l.id}`} /></div>
 }

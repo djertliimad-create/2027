@@ -1,5 +1,5 @@
 import * as f from '../physics'
-import { fmt, nz, short } from '../lib/format'
+import { fmt, fmtPH, nz, short } from '../lib/format'
 import type { P, SimDef } from './types'
 
 const vec = (label = 'أشعة القوى') => ({ key: 'vec', label, def: true })
@@ -59,13 +59,13 @@ export const ISOTOPES = [
 export const N_DECAY = 400
 const decayCache = new Map<number, Float64Array>()
 export const decays = (seed: number) => { let a = decayCache.get(seed); if (!a) decayCache.set(seed, (a = f.decayTimes(N_DECAY, seed))); return a }
-const alive = (seed: number, u: number) => { let n = 0; for (const d of decays(seed)) if (d > u) n++; return n }
+export const alive = (seed: number, u: number) => { let n = 0; for (const d of decays(seed)) if (d > u) n++; return n }
 const decay: SimDef = {
   id: 'decay', unit: 5, title: 'التناقص الإشعاعي', fr: 'Décroissance radioactive',
   blurb: '400 نواة، ولكل واحدة احتمال تفكك ثابت. لا أحد يعرف أيها التالية، ومع ذلك يتبع العدد قانونا دقيقا.',
   params: [
     { key: 'iso', label: 'النظير المشع', min: 0, max: ISOTOPES.length - 1, step: 1, def: 0, options: ISOTOPES.map((i) => i.name) },
-    { key: 'seed', label: 'رقم المحاولة', sym: '#', min: 1, max: 20, step: 1, def: 1 },
+    { key: 'seed', int: true, label: 'رقم المحاولة', sym: '#', min: 1, max: 20, step: 1, def: 1 },
   ],
   layers: [{ key: 'daughters', label: 'الأنوية البنات', def: true }, { key: 'rays', label: 'الإشعاع الصادر', def: true }, tags],
   timeline: { sym: 't/t½', unit: '', max: () => 5, seconds: 15 },
@@ -233,7 +233,7 @@ export const ACIDS: { name: string; f: string; kind: 'acid' | 'base'; pKa: numbe
   { name: 'النشادر (أساس ضعيف)', f: 'NH₃', kind: 'base', pKa: 9.2 },
 ]
 /** الناقلية النوعية الشاردية لـ A⁻ أو BH⁺ المقابلة لكل محلول، بـ mS·m²/mol */
-const LAM = [f.LAMBDA.Cl, 4.09, 5.46, f.LAMBDA.NH4]
+export const LAM = [f.LAMBDA.Cl, 4.09, 5.46, f.LAMBDA.NH4]
 export const INDICATORS = [
   { name: 'أزرق البروموتيمول', lo: 6, hi: 7.6, a: '#ffd21f', b: '#2456ff' },
   { name: 'الفينول فتالين', lo: 8.2, hi: 10, a: '#f4f7ff', b: '#ff3ea5' },
@@ -256,10 +256,10 @@ const titration: SimDef = {
   readouts: (p, t) => {
     const s = titr(p), ph = f.pH(s, t), VE = (p.ca * p.va) / p.cb, a = ACIDS[p.acid]
     return [
-      { label: 'الـ pH', sym: 'pH', value: ph.toFixed(2).replace('.', ','), hot: true },
+      { label: 'الـ pH', sym: 'pH', value: fmtPH(ph), hot: true },
       { label: 'حجم التكافؤ', sym: 'VE', value: fmt(VE), unit: 'mL' },
-      { label: 'pH التكافؤ', sym: 'pHE', value: f.pH(s, VE).toFixed(2).replace('.', ',') },
-      a.strong ? { label: 'طبيعة الحمض', sym: '', value: 'قوي' } : { label: 'pH نصف التكافؤ', sym: 'pKa', value: f.pH(s, VE / 2).toFixed(2).replace('.', ',') },
+      { label: 'pH التكافؤ', sym: 'pHE', value: fmtPH(f.pH(s, VE)) },
+      a.strong ? { label: 'طبيعة الحمض', sym: '', value: 'قوي' } : { label: 'pH نصف التكافؤ', sym: 'pKa', value: fmtPH(f.pH(s, VE / 2)) },
       { label: 'شوارد الهيدرونيوم', sym: '[H₃O⁺]', value: fmt(Math.pow(10, -ph)), unit: 'mol/L' },
     ]
   },
@@ -282,7 +282,7 @@ const titration: SimDef = {
 }
 
 /* ---------- الوحدة 2: الجملة الميكانيكية ---------- */
-const GS = [{ name: 'الأرض', g: 9.8 }, { name: 'القمر', g: 1.62 }, { name: 'المريخ', g: 3.71 }]
+export const GS = [{ name: 'الأرض', g: 9.8 }, { name: 'القمر', g: 1.62 }, { name: 'المريخ', g: 3.71 }]
 export const proj = (p: P) => f.projectile(p.v0, p.a, p.h, GS[p.pl].g)
 const projectile: SimDef = {
   id: 'projectile', unit: 2, title: 'حركة قذيفة', fr: 'Mouvement parabolique',
@@ -441,8 +441,8 @@ const bohr: SimDef = {
   id: 'bohr', unit: 2, extra: true, title: 'مستويات طاقة الهيدروجين', fr: 'Atome de Bohr, photons',
   blurb: 'الإلكترون يقفز بين مستويات محددة، والفرق في الطاقة يخرج أو يدخل على شكل فوتون. أنصاف الأقطار في المشهد غير مرسومة بالسلم.',
   params: [
-    { key: 'i', label: 'المستوى الابتدائي', sym: 'n', min: 1, max: 6, step: 1, def: 3 },
-    { key: 'f', label: 'المستوى النهائي', sym: "n'", min: 1, max: 6, step: 1, def: 2 },
+    { key: 'i', int: true, label: 'المستوى الابتدائي', sym: 'n', min: 1, max: 6, step: 1, def: 3 },
+    { key: 'f', int: true, label: 'المستوى النهائي', sym: "n'", min: 1, max: 6, step: 1, def: 2 },
   ],
   layers: [{ key: 'rings', label: 'المستويات', def: true }, { key: 'photon', label: 'الفوتون', def: true }, tags],
   presets: [{ label: 'أحمر 3→2', p: { i: 3, f: 2 } }, { label: 'أزرق-أخضر 4→2', p: { i: 4, f: 2 } }, { label: 'ليمان 2→1', p: { i: 2, f: 1 } }, { label: 'امتصاص 1→3', p: { i: 1, f: 3 } }],
@@ -506,7 +506,7 @@ const pile: SimDef = {
 }
 export const est = (p: P) => {
   const al = f.ALCOHOLS[p.al], k = 0.35 * Math.exp((-50000 / 8.314) * (1 / (p.T + 273.15) - 1 / 353.15)) * (p.cat ? 6 : 1), T = 10
-  return { al, T, tab: f.esterTable(p.na, p.nb, al.K, k, !!p.w, T), xf: p.w ? Math.min(p.na, p.nb) : f.esterEq(p.na, p.nb, al.K), xmax: Math.min(p.na, p.nb) }
+  return { al, k, T, tab: f.esterTable(p.na, p.nb, al.K, k, !!p.w, T), xf: p.w ? Math.min(p.na, p.nb) : f.esterEq(p.na, p.nb, al.K), xmax: Math.min(p.na, p.nb) }
 }
 const ester: SimDef = {
   id: 'ester', unit: 6, title: 'الأسترة والتوازن', fr: 'Estérification',
@@ -589,7 +589,7 @@ const spring: SimDef = {
   ],
   camera: { pos: [0.6, 3, 8.6], look: [0, 1.1, 0] },
 }
-const PG = [{ name: 'الأرض', g: 9.8 }, { name: 'القمر', g: 1.62 }, { name: 'المشتري', g: 24.8 }]
+export const PG = [{ name: 'الأرض', g: 9.8 }, { name: 'القمر', g: 1.62 }, { name: 'المشتري', g: 24.8 }]
 const pendCache = new Map<string, ReturnType<typeof f.pendulumTable>>()
 export const pend = (p: P, t: number) => {
   const g = PG[p.pl].g, th0 = p.th * deg, T0 = 2 * Math.PI * Math.sqrt(p.L / g), T = f.pendulumPeriod(p.L, th0, g)

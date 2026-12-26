@@ -6,7 +6,7 @@ const build: Build = (k) => {
   k.board(9, 2.6); const plat = k.box(1, 1, 1, C.white, 0, 0, 0, 0.05)
   const gun = k.add(new THREE.Group()); k.cyl(0.19, 0.95, C.ink, 0, 0.3, 0, 0.24, gun); k.cyl(0.205, 0.1, C.yellow, 0, 0.74, 0, 0.205, gun)
   const ball = k.ball(0.17, k.mat(C.red, { rough: 0.3 })), dots = k.many(0.09, k.mat(C.red, { op: 0.45 }), 20)
-  const v = k.arrow(C.ink, '\\vec v'), vx = k.arrow(C.blue, 'v_x', 0.035), vz = k.arrow('#c2410c', 'v_z', 0.035)
+  const v = k.arrow(C.ink, '\\vec v'), vx = k.arrow(C.blue, 'v_x', 0.035), vz = k.arrow('#b4532a', 'v_z', 0.035)
   const line = k.mat(C.ink, { op: 0.35 }); let tube: THREE.Mesh | undefined; const once = memo(), tP = k.tag(), tH = k.tag()
   return (p, t, L) => {
     const s = proj(p), S = Math.min(7 / Math.max(s.range, 0.1), 3.6 / Math.max(s.top, 0.1)), x0 = (-s.range * S) / 2, y0 = 0.42, q = s.at(t), X = x0 + q.x * S, Y = y0 + Math.max(0, q.z) * S

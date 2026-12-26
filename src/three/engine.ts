@@ -5,7 +5,7 @@ import { Kit, type Build, type Layers, type Update } from './kit'
 import type { P, SimDef } from '../sims/types'
 
 const scenes = import.meta.glob<{ default: Build }>('./scenes/*.ts')
-export const loadScene = async (id: string) => (await scenes[`./scenes/${id}.ts`]()).default
+export const loadScene = async (d: SimDef) => (d.scene ? d.scene() : (await scenes[`./scenes/${d.id}.ts`]()).default)
 
 export class Engine {
   private r: THREE.WebGLRenderer; private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(34, 1, 0.1, 100)

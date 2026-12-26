@@ -15,7 +15,7 @@ function molecule(k: Kit, atoms: At[], s: number) {
   g.scale.setScalar(s); return g
 }
 const build: Build = (k) => {
-  k.board(8.6, 2.6); const xs = [-3.15, -1.15, 1.15, 3.15], cols = ['#257de0', C.white, '#f47230', C.sky], names = ['حمض الإيثانويك', 'الكحول', 'الأستر', 'الماء']
+  k.board(8.6, 2.6); const xs = [-3.15, -1.15, 1.15, 3.15], cols = ['#2f6dbd', C.white, '#d07940', C.sky], names = ['حمض الإيثانويك', 'الكحول', 'الأستر', 'الماء']
   const bars = xs.map((x, i) => k.box(1, 1, 1, k.mat(cols[i], { rough: 0.45 }), x, 0, 0, 0.05)), mol = [molecule(k, ACID, 0.42), molecule(k, ALC, 0.42), molecule(k, EST, 0.36), molecule(k, WAT, 0.55)], tg = xs.map(() => k.tag('live')), nm = xs.map((x, i) => k.tag().text(names[i]).at(x, 0.1, 1.45))
   k.tag('op').text('+').at(-2.15, 0.6, 0.6); k.tag('op').math('\\rightleftharpoons').at(0, 0.6, 0.6); k.tag('op').text('+').at(2.15, 0.6, 0.6)
   return (p, t, L) => {
