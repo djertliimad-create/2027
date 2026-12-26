@@ -6,7 +6,8 @@ import { KINDS, content, search } from './lib/search'
 import { useStore } from './lib/store'
 import { useAccount } from './lib/account'
 import { openTutor, useEngine, useSide } from './lib/tutor'
-import { AccountPage, AdminPage, Entry, Recovery, SubscribePage } from './pages/Account'
+import { AccountPage, Entry, Recovery } from './pages/Account'
+import { AdminPage, SubscribePage } from './pages/Subscribe'
 import { BuildPage, SimPage } from './pages/Build'
 import { ClassPage } from './pages/Class'
 import { CoachPage } from './pages/Coach'
@@ -22,6 +23,8 @@ import { ToolsPage } from './pages/Tools'
 import { IndexPage, Labs, LessonPage, UnitPage, Units } from './pages/Units'
 import { Icon, Rich } from './ui/bits'
 import { Drawer } from './ui/Chat'
+import { Paywall } from './ui/Gate'
+import { useSub } from './lib/free'
 
 /** قائمة الفيديوهات كبيرة: تُحمّل عند فتحها فقط */
 const VideosPage = lazy(() => import('./pages/Videos'))
@@ -69,7 +72,7 @@ function Finder({ close }: { close: () => void }) {
     {rows.map((a, i) => <button key={a.id} className={i === k ? 'on' : ''} onClick={a.f} onPointerMove={() => setK(i)}>{a.i && <Icon n={a.i} s={18} />}<b><Rich s={a.t} /></b><small dir="auto">{a.x}</small><em>{a.k}</em></button>)}</div></dialog>
 }
 export default function App() {
-  const r = useRoute(), s = useStore(), a = useAccount(), side = useSide(), teacher = s.role === 'teacher', on = section(r), [find, setFind] = useState(false), main = useRef<HTMLElement>(null), first = useRef(true)
+  const r = useRoute(), s = useStore(), a = useAccount(), side = useSide(), sub = useSub(), teacher = s.role === 'teacher', on = section(r), [find, setFind] = useState(false), main = useRef<HTMLElement>(null), first = useRef(true)
   const page = r.split('/')[0], at = r.split('/').slice(1).find((x) => /^[hft]-/.test(x)), was = useRef(page)
   useEffect(() => {
     // رابط من المحادثة إلى نفس الصفحة: على الشاشة الواسعة تبقى المحادثة مفتوحة بجانبه
@@ -85,9 +88,10 @@ export default function App() {
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && (e.key === '/' || e.key === 'k')) { e.preventDefault(); setFind(true) } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   return <><header className="bar"><a className="brand" href="#home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f6b6b" /><g fill="none" strokeWidth="4"><ellipse cx="32" cy="32" rx="19" ry="8" stroke="#d9ccf5" transform="rotate(-35 32 32)" /><ellipse cx="32" cy="32" rx="19" ry="8" stroke="#a9e0c9" transform="rotate(35 32 32)" /></g><circle cx="32" cy="32" r="5.5" fill="#f7baa9" /></svg>المسار الصحيح</a>
     <nav className="nav" aria-label="الأقسام">{NAV.map(([h, l, i]) => (h === 'coach' && teacher ? ['class', 'أقسامي', 'users', h] : [h, l, i, h])).map(([h, l, i, k]) => <a key={k} href={`#${h}`} className={on === k ? 'on' : ''} aria-current={on === k ? 'page' : undefined}><Icon n={i} /><span>{l}</span></a>)}</nav>
-    <button className="find" onClick={() => setFind(true)} aria-label="بحث"><Icon n="search" s={18} /><span>بحث</span></button><a className="st" href={s.seen ? '#account' : '#entry'} aria-label={s.seen ? 'حسابي' : 'دخول'}><Icon n="user" s={18} /><span>{!s.seen ? 'دخول' : s.name || STREAMS[s.stream].name}</span></a></header>
+    <button className="find" onClick={() => setFind(true)} aria-label="بحث"><Icon n="search" s={18} /><span>بحث</span></button>{!sub && <a className="buy" href="#subscribe"><Icon n="card" s={18} /><span>اشترك</span></a>}<a className="st" href={s.seen ? '#account' : '#entry'} aria-label={s.seen ? 'حسابي' : 'دخول'}><Icon n="user" s={18} /><span>{!s.seen ? 'دخول' : s.name || STREAMS[s.stream].name}</span></a></header>
     <main ref={main} tabIndex={-1} className={r.startsWith('lab-') ? 'full' : ''}>{a.recovery ? <Recovery /> : <Page r={r} />}</main>
     {!r.startsWith('lab-') && <footer className="foot"><p>المسار الصحيح: محتوى مكتوب للتطبيق، {SOURCE}. تحقق مع أستاذك من آخر تعديلات التدرج السنوي. {a.user ? 'تقدمك محفوظ في حسابك.' : 'يُحفظ تقدمك في هذا الجهاز فقط.'}</p></footer>}
     {side && <Drawer key={side} id={side} close={() => openTutor(null)} />}
-    {find && <Finder close={() => setFind(false)} />}</>
+    {find && <Finder close={() => setFind(false)} />}
+    <Paywall /></>
 }

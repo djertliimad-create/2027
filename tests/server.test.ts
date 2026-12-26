@@ -101,6 +101,33 @@ describe('الاشتراك بالرموز', () => {
     for (let i = 0; i < 9; i++) await call('POST', 'redeem', { code: 'x' + i }, z.ck); expect((await call('POST', 'redeem', { code: 'x' }, z.ck)).b.error).toBe('wait')
     env.ADMIN_KEY = 'short'; expect((await call('GET', 'admin', undefined, '', { authorization: 'Bearer short' })).s).toBe(401)
   })
+  it('الأسعار ثم طلب الدفع ثم القبول', async () => {
+    const h = { authorization: `Bearer ${env.ADMIN_KEY}` }, a = await join('a@b.dz'), z = await join('z@b.dz'), order = (ck: string, o = {}) => call('POST', 'orders', { plan: 0, way: 'rip', ref: 'AB-1234', price: 1000, ...o }, ck)
+    expect(a.b.cfg.pay.plans[0].price).toBe(0); expect((await order(a.ck)).b.error).toBe('plan')
+    const pay = { plans: [{ t: 'شهر', days: 30, price: 1000 }, { t: 'سنة', days: 300, price: 0 }], name: 'فلان', rip: '00799999001234567890', ccp: '', contact: '', note: '' }
+    expect((await call('PUT', 'admin', pay)).s).toBe(401); expect((await call('PUT', 'admin', { ...pay, rip: '007' }, '', h)).b.error).toBe('rip')
+    expect((await call('PUT', 'admin', pay, '', h)).b.pay).toEqual(pay); expect((await call('GET', 'me')).b.cfg.pay).toEqual(pay)
+    expect((await order('')).s).toBe(401); expect((await order(a.ck, { ref: 'x' })).b.error).toBe('ref')
+    for (const o of [{ price: 1 }, { plan: 1, price: 0 }, { plan: 7 }, { way: 'ccp' }, { way: 'toString' }]) expect((await order(a.ck, o)).b.error, JSON.stringify(o)).toBe('plan')
+    expect((await order(a.ck)).b).toMatchObject([{ plan: 'شهر', days: 30, price: 1000, way: 'rip', ref: 'AB1234', state: 0 }]); expect((await order(z.ck, { ref: 'ab 1234' })).b.error).toBe('ref-used')
+    expect((await call('GET', 'orders', undefined, z.ck)).b).toEqual([]); expect((await call('GET', 'me', undefined, a.ck)).b.user.until).toBe(0)
+    const [o] = (await call('GET', 'admin', undefined, '', h)).b.orders; expect(o).toMatchObject({ name: 'أمين', login: 'a@b.dz', state: 0 })
+    expect((await call('POST', `admin/${o.id}`, { ok: true }, a.ck)).s).toBe(401); const r = (await call('POST', `admin/${o.id}`, { ok: true }, '', h)).b; expect(r.orders[0].state).toBe(1); expect(r.stats).toMatchObject({ income: 1000, subs: 1 })
+    expect((await call('POST', `admin/${o.id}`, { ok: true }, '', h)).b.error).toBe('order'); expect(Math.round(((await call('GET', 'me', undefined, a.ck)).b.user.until - Date.now()) / 864e5)).toBe(30)
+    expect((await call('GET', 'orders', undefined, a.ck)).b[0].state).toBe(1); expect((await order(z.ck)).b.error).toBe('ref-used')
+  })
+  it('طلب مرفوض يُعاد إرساله، والطلبات المعلقة محدودة، وتُحذف مع الحساب', async () => {
+    const h = { authorization: `Bearer ${env.ADMIN_KEY}` }, a = await join('a@b.dz'), order = (ref: string) => call('POST', 'orders', { plan: 0, way: 'ccp', ref, price: 500 }, a.ck)
+    await call('PUT', 'admin', { plans: [{ t: 'شهر', days: 30, price: 500 }], ccp: '1234567 clé 89' }, '', h)
+    await order('111111'); const id = (await call('GET', 'admin', undefined, '', h)).b.orders[0].id; expect((await call('POST', `admin/${id}`, { ok: false }, '', h)).b.orders[0].state).toBe(2); expect((await call('GET', 'me', undefined, a.ck)).b.user.until).toBe(0)
+    expect((await order('111111')).s).toBe(200); await order('222222'); expect((await order('333333')).s).toBe(200); expect((await order('444444')).b.error).toBe('orders')
+    expect((await call('DELETE', 'me', { login: 'a@b.dz', key: K('a') }, a.ck)).s).toBe(200); expect((await call('GET', 'admin', undefined, '', h)).b.orders).toEqual([])
+  })
+  it('ملف PDF الذي فيه الحلول للمشترك فقط', async () => {
+    const h = { authorization: `Bearer ${env.ADMIN_KEY}` }, a = await join('a@b.dz'), pdf = async (f: string, ck = '') => { const r = await worker.fetch(new Request(`${O}/pdf/${f}`, { headers: { cookie: ck } }), env); return r.headers.get('location') ?? r.text() }
+    expect(await pdf('almassar-u1-course.pdf')).toBe('app'); for (const f of ['almassar-u1-exercises.pdf', 'almassar-u1-summary.pdf']) { expect(await pdf(f)).toBe('/#subscribe'); expect(await pdf(f, a.ck)).toBe('/#subscribe') }
+    const [code] = (await call('POST', 'admin', { n: 1, days: 30 }, '', h)).b.codes; await call('POST', 'redeem', { code }, a.ck); expect(await pdf('almassar-u1-exercises.pdf', a.ck)).toBe('app')
+  })
 })
 describe('الأستاذ الذكي', () => {
   let srv: Server, seen: any[] = [], mode = 'ok'

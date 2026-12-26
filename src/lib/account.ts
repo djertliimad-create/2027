@@ -1,15 +1,16 @@
 /** الحساب: الدخول، والاشتراك، وحفظ التقدم في الخادم. النسخ المنشورة دون خادم تعمل كضيف */
 import { useSyncExternalStore } from 'react'
 import { parseLogin, stretch } from './login'
+import { PAY, type Order, type Pay } from './pay'
 import { get, merge, reset, set, synced, tidy, watch, type State } from './store'
 
 /** npm run build:server يفعّل الحسابات. النسخ الأخرى لا تطلب كلمة سر أبدا */
 export const SERVER = import.meta.env.MODE === 'server'
 export type Role = 'student' | 'teacher'
 export interface User { id: string; kind: 'email' | 'phone'; login: string; role: Role; name: string; stream: State['stream']; until: number }
-interface Me { user: User | null; left: number; cfg: { ai: boolean; free: number; sub: number; plan: string; /** أسئلة البحث في الويب لكل يوم، 0 إذا كان مغلقا */ web: number }; recovery?: string; days?: number }
+interface Me { user: User | null; left: number; cfg: { ai: boolean; free: number; sub: number; plan: string; /** أسئلة البحث في الويب لكل يوم، 0 إذا كان مغلقا */ web: number; pay: Pay }; recovery?: string; days?: number }
 export interface Acc { state: 'wait' | 'guest' | 'in' | 'offline'; user: User | null; left: number; cfg: Me['cfg']; recovery?: string }
-let acc: Acc = { state: SERVER ? 'wait' : 'guest', user: null, left: 0, cfg: { ai: false, free: 3, sub: 25, plan: '', web: 0 } }
+let acc: Acc = { state: SERVER ? 'wait' : 'guest', user: null, left: 0, cfg: { ai: false, free: 3, sub: 25, plan: '', web: 0, pay: PAY } }
 const subs = new Set<() => void>()
 const put = (p: Partial<Acc>) => { acc = { ...acc, ...p }; subs.forEach((f) => f()) }
 export const account = () => acc
@@ -21,7 +22,7 @@ export class ApiError extends Error { constructor(public code: string) { super(c
 const TEXT: Record<string, string> = {
   net: 'لا يوجد اتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.', login: 'انتهت الجلسة. سجّل الدخول من جديد.', 'login-form': 'اكتب بريدا صحيحا، أو رقم هاتف مثل 0555 12 34 56.',
   wrong: 'البريد أو الرقم أو كلمة السر غير صحيح.', exists: 'يوجد حساب بهذا البريد أو الرقم. اختر «دخول».', wait: 'محاولات كثيرة. انتظر ربع ساعة ثم أعد المحاولة.', recovery: 'رمز الاسترجاع لا يطابق هذا الحساب.', name: 'اكتب اسما من حرفين على الأقل.',
-  code: 'هذا الرمز غير صحيح أو استُعمل من قبل.', class: 'لا يوجد قسم بهذا الرمز. تأكد منه مع أستاذك.', full: 'القسم ممتلئ (60 تلميذا).', many: 'بلغت الحد الأقصى. احذف ما لا تحتاجه أولا.', role: 'هذه الصفحة لا تخص نوع حسابك.', admin: 'مفتاح الإدارة غير صحيح.',
+  code: 'هذا الرمز غير صحيح أو استُعمل من قبل.', ref: 'اكتب رقم العملية كما يظهر في الوصل: 4 خانات أو أكثر.', 'ref-used': 'رقم العملية هذا أُرسل من قبل. تأكد منه، أو انتظر مراجعة طلبك.', orders: 'عندك طلبات تنتظر المراجعة. انتظر الرد عليها أولا.', plan: 'هذا العرض تغيّر. أعد فتح الصفحة واختر من جديد.', order: 'هذا الطلب عولج من قبل.', rip: 'رقم RIP يتكون من 20 رقما. راجعه رقما رقما.', ccp: 'رقم الحساب البريدي قصير. راجعه مع المفتاح.', contact: 'اكتب رابطا يبدأ بـ https:// أو رقم هاتف.', class: 'لا يوجد قسم بهذا الرمز. تأكد منه مع أستاذك.', full: 'القسم ممتلئ (60 تلميذا).', many: 'بلغت الحد الأقصى. احذف ما لا تحتاجه أولا.', role: 'هذه الصفحة لا تخص نوع حسابك.', admin: 'مفتاح الإدارة غير صحيح.',
   quota: 'أنهيت رسائل اليوم. تتجدد عند منتصف الليل.', 'quota-free': 'أنهيت الرسائل المجانية لهذا اليوم. تتجدد عند منتصف الليل، والاشتراك يعطيك رسائل أكثر.', cap: 'الأستاذ الذكي مشغول جدا اليوم. عد غدا، وتابع تدريبك في التمارين.',
   'web-quota': 'أنهيت أسئلة البحث في الويب لهذا اليوم. أطفئ زر الويب وأعد السؤال: يجيبك الأستاذ من محتوى التطبيق.', 'web-off': 'البحث في الويب غير متاح هنا. أطفئ زر الويب وأعد السؤال.', 'ai-off': 'الأستاذ الذكي غير مفعّل في هذا الخادم بعد.', 'ai-setup': 'إعداد الأستاذ الذكي ناقص في الخادم. أخبر صاحب التطبيق.', busy: 'الأستاذ يجيب عن أسئلة كثيرة الآن. أعد المحاولة بعد دقيقة.', 'ai-bad': 'لم يُقبل هذا السؤال. اختصره أو غيّر الصورة.', 'ai-down': 'انقطع الاتصال بالأستاذ. أعد المحاولة.', refusal: 'اعتذر الأستاذ عن هذا السؤال. اكتبه بصيغة أخرى قريبة من الدرس.', image: 'الصورة غير صالحة. استعمل صورة JPEG أو PNG.', big: 'الرسالة كبيرة جدا.',
 }
@@ -46,7 +47,7 @@ const later = () => { clearTimeout(timer); timer = setTimeout(() => push().catch
 async function enter(m: Me) {
   const u = m.user!, far = tidy(await api<unknown>('GET', 'progress')), s = get()
   if (s.owner && s.owner !== u.id) wipe()
-  set({ ...merge(synced(get()), far), owner: u.id, role: u.role, name: u.name, seen: 1 })
+  set({ ...merge(synced(get()), far), owner: u.id, role: u.role, name: u.name, sub: u.until, seen: 1 })
   put({ state: 'in', user: u, left: m.left, cfg: m.cfg, recovery: m.recovery }); sent = ''; await push().catch(() => {})
 }
 const leaving = new Set<() => void>()
@@ -61,7 +62,10 @@ export const recover = async (raw: string, pw: string, recovery: string) => ente
 export const signOut = async () => { await push().catch(() => {}); await api('POST', 'logout', {}); wipe(); put({ state: 'guest', user: null, left: 0 }) }
 export const remove = async (pw: string) => { await api('DELETE', 'me', await key(acc.user!.login, pw)); wipe(); put({ state: 'guest', user: null, left: 0 }) }
 export const rename = async (name: string) => { const m = await api('PATCH', 'me', { name }); set({ name: m.user!.name }); put({ user: m.user }) }
-export const redeem = async (code: string) => { const m = await api('POST', 'redeem', { code }); put({ user: m.user, left: m.left }); return m.days! }
+export const redeem = async (code: string) => { const m = await api('POST', 'redeem', { code }); set({ sub: m.user!.until }); put({ user: m.user, left: m.left }); return m.days! }
+/** بعد إرسال الدفع: هل قُبل الطلب؟ وهل تغيرت العروض؟ */
+export const refresh = async () => { const m = await api('GET', 'me'); if (m.user && acc.user) { set({ sub: m.user.until }); put({ user: m.user, left: m.left, cfg: m.cfg }) } else put({ cfg: m.cfg }) }
+export const orders = (body?: { plan: number; way: string; ref: string; price: number }) => api<Order[]>(body ? 'POST' : 'GET', 'orders', body)
 export const savedCode = () => put({ recovery: undefined })
 
 async function boot() {

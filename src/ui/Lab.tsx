@@ -80,7 +80,7 @@ export function Field({ d, v, set }: { d: Param; v: number; set: (v: number) => 
       : <select id={id} value={v} onChange={(e) => set(+e.target.value)}>{d.options.map((o, i) => <option key={o} value={i}>{o}</option>)}</select>}</div>
   return <div className="field num"><label htmlFor={id}>{d.label} {d.sym && <Sym s={d.sym} />}</label>
     <span className="inp" dir="ltr"><input id={id} inputMode="decimal" value={txt ?? full(v)} style={{ width: `${Math.max(4.4, (txt ?? full(v)).length + 0.6)}ch` }} onChange={(e) => setTxt(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') commit(); const k = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; if (k) { e.preventDefault(); setTxt(null); set(snap(v + k * d.step * (e.shiftKey ? 10 : 1))) } }} />{d.unit && <i>{d.unit}</i>}</span>
-    <input type="range" dir="ltr" id={`${id}-r`} aria-label={d.label} min={d.min} max={d.max} step={d.step} value={v} onChange={(e) => set(snap(+e.target.value))} style={{ '--v': `${(100 * (v - d.min)) / (d.max - d.min)}%` } as React.CSSProperties} /></div>
+    <input type="range" dir="ltr" id={`${id}-r`} aria-label={d.label || d.sym} min={d.min} max={d.max} step={d.step} value={v} onChange={(e) => set(snap(+e.target.value))} style={{ '--v': `${(100 * (v - d.min)) / (d.max - d.min)}%` } as React.CSSProperties} /></div>
 }
 export const Readouts = ({ s, n }: { s: Sim; n?: number }) => <dl className="reads">{s.def.readouts(s.p, s.t).slice(0, n).map((r, i) => <div key={i} className={r.hot ? 'hot' : ''}><dt>{r.label} {r.sym && <Sym s={r.sym} />}</dt><dd><bdi dir="auto">{r.value}</bdi>{r.unit && <small dir="auto">{r.unit}</small>}</dd></div>)}</dl>
 export function Charts({ s }: { s: Sim }) {

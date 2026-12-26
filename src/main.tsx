@@ -6,6 +6,7 @@ import './styles.css'
 import './sheet.css'
 import './coach.css'
 import './tools.css'
+import './pay.css'
 import './teacher.css'
 import App from './App'
 createRoot(document.getElementById('root')!).render(<App />)

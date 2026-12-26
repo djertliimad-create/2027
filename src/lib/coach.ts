@@ -1,7 +1,7 @@
 /** المرافق: خطة اليوم، توزيع الوقت، ونصائح مبنية على نتائج التلميذ. حساب محض يعمل دون إنترنت */
 import { STREAMS, UNITS, type Stream } from '../content/units'
 import { EXERCISES, FORMULAS, LESSONS, core, forStream, type Exercise } from './content'
-import { day, daysTo, type Exam, type Mark, type State } from './store'
+import { day, daysTo, set, type Exam, type Mark, type State } from './store'
 
 /** دقائق محجوزة في الامتحان: قراءة الموضوعين والاختيار، ثم مراجعة الورقة */
 export const READ = 15, CHECK = 15
@@ -71,7 +71,10 @@ export function makePlan(s: State, min: number, today = day()): Plan {
   if (!items.length) { const e = suggest(s, 1, today)[0]; items.push(e ? { k: 'ex', id: e.id, min: budget(e.pts, s.stream) } : { k: 'cards', id: 'review', min: 10 }) }
   return { day: today, mins: min, stream: s.stream, items }
 }
-export const isDone = (x: Item, s: State, today = day()) => (x.k === 'lesson' ? !!s.done[x.id] : x.k === 'ex' ? s.marks[x.id]?.d === today : x.k === 'exam' ? s.exams.some((e) => e.d === today) : !dueCards(s, today))
+const tried = (s: State, k: string, today: string) => s.tried?.d === today && s.tried.k.includes(k)
+/** أنهى تمرينا أو موضوعا بالوقت وحله مقفل عنده */
+export const noteTry = (k: string) => set((s) => ({ tried: { d: day(), k: [...(s.tried?.d === day() ? s.tried.k : []), k] } }))
+export const isDone = (x: Item, s: State, today = day()) => (x.k === 'lesson' ? !!s.done[x.id] : x.k === 'ex' ? s.marks[x.id]?.d === today || tried(s, `ex-${x.id}`, today) : x.k === 'exam' ? s.exams.some((e) => e.d === today) || tried(s, 'exam', today) : !dueCards(s, today))
 /** الإيقاع المطلوب لإنهاء الدروس قبل شهر ونصف من الامتحان */
 export function rhythm(s: State): { left: number; days: number; every: number } {
   const left = core(forStream(LESSONS, s.stream)).filter((l) => !s.done[l.id]).length, days = daysTo(s.examDate)

@@ -5,6 +5,7 @@ import { refTitle } from '../lib/file'
 import { day, daysTo, set, useStore } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
 import { Art, Frame, Icon, Meter, Rich } from '../ui/bits'
+import { FreeBar } from '../ui/Gate'
 import { MiniLab } from '../ui/Lab'
 import { SearchBox } from './Search'
 
@@ -44,6 +45,7 @@ export default function Home() {
       <Frame on name={<><Icon n="cube" s={15} /> المخبر · قمر جيومستقر</>} pill="اسحب المشهد لتدويره" className="herolab"><MiniLab def={sim('satellite')!} start={HERO} /></Frame>
     </section>
     <section className="board"><SearchBox /><h2>الوحدات</h2><UnitFrames /></section>
+    <FreeBar />
     <CoachStrip />
     <section className="today">
       <a className="panel" href="#review"><Icon n="cards" s={24} /><h3>بطاقات القوانين</h3><b>{due}</b><p>بطاقة تنتظر المراجعة اليوم</p></a>

@@ -3,6 +3,7 @@ import { UNITS, unit } from '../content/units'
 import { KINDS, search, searchVideos, type Hit, type Kind } from '../lib/search'
 import { go } from '../lib/route'
 import { useStore } from '../lib/store'
+import { useSub } from '../lib/free'
 import { ask, useEngine } from '../lib/tutor'
 import type { Video } from '../lib/videos'
 import { Extra, Form, Icon, M, Rich } from '../ui/bits'
@@ -13,8 +14,8 @@ export const askAbout = (q: string) => { ask('', q); go('coach/ask') }
 const TRY: [string, string[]][] = [['بالعربية', ['زمن نصف العمر', 'قانون كبلر الثالث', 'تمرين عن القذيفة', 'برهان عبارة السرعة الحدية']], ['بالفرنسية', ['condensateur', 'demi-vie', 'dosage acide base', 'vitesse limite']], ['برمز أو صيغة', ['τ', 't1/2', 'CH3COOH', 'pKa']]]
 const STEP = 12
 export function Result({ h }: { h: Hit }) {
-  const { d } = h, u = d.unit ? unit(d.unit) : undefined, where = d.kind === 'lesson' && d.ref.includes('/') ? d.sub.replace(/ [A-Za-zÀ-ÿ].*$/, '') : d.kind === 'term' || d.kind === 'lab' ? d.sub : d.kind === 'ex' && d.sub ? d.sub : ''
-  return <li><a className="res" href={`#${d.ref}`}><i className="dot" style={{ background: u?.color ?? 'var(--soft)' }} /><span className="rb"><b><Rich s={d.title} /></b><small><em>{KINDS[d.kind]}</em>{u && <> · {u.short}</>}{where && <> · <bdi>{where}</bdi></>}{d.extra && <> <Extra /></>}</small>{d.tex ? <M t={d.tex} d /> : h.line && <span className="rl"><Rich s={h.line} /></span>}</span></a></li>
+  const { d } = h, sub = useSub(), u = d.unit ? unit(d.unit) : undefined, where = d.kind === 'lesson' && d.ref.includes('/') ? d.sub.replace(/ [A-Za-zÀ-ÿ].*$/, '') : d.kind === 'term' || d.kind === 'lab' ? d.sub : d.kind === 'ex' && d.sub ? d.sub : ''
+  return <li><a className="res" href={`#${d.ref}`}><i className="dot" style={{ background: u?.color ?? 'var(--soft)' }} /><span className="rb"><b><Rich s={d.title} /></b><small><em>{KINDS[d.kind]}</em>{u && <> · {u.short}</>}{where && <> · <bdi>{where}</bdi></>}{d.extra && <> <Extra /></>}</small>{d.tex ? <M t={d.tex} d /> : d.lock && !sub ? <span className="rl"><Icon n="lock" s={15} /> {d.ref.includes('/apps') ? 'السؤال مفتوح، والحل للمشترك أو مجانيك اليوم.' : 'العنوان مفتوح، والشرح للمشترك أو مجانيك اليوم.'}</span> : h.line && <span className="rl"><Rich s={h.line} /></span>}</span></a></li>
 }
 function Videos({ q }: { q: string }) {
   const [m, setM] = useState<{ VIDEOS: Video[] }>(), [err, setErr] = useState(false)

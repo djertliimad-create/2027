@@ -1,5 +1,6 @@
 /** خادم المسار الصحيح: Cloudflare Worker مع قاعدة D1. يقدم التطبيق نفسه، والحسابات والأقسام والاشتراك تحت /api */
 import { parseLogin, hex } from '../src/lib/login'
+import { badPay, cleanRef, tidyPay, ways, type Pay, type Way } from '../src/lib/pay'
 import { tutor } from './tutor'
 
 export interface Stmt { bind(...v: unknown[]): Stmt; first<T>(): Promise<T | null>; all<T>(): Promise<{ results: T[] }>; run(): Promise<{ meta: { changes: number } }> }
@@ -9,7 +10,7 @@ export interface Env {
   ANTHROPIC_API_KEY?: string; ANTHROPIC_BASE_URL?: string; AI_MODEL?: string; AI_EFFORT?: string
   /** مفتاح صاحب التطبيق لإصدار رموز الاشتراك: 16 حرفا على الأقل */ ADMIN_KEY?: string
   FREE_MSGS?: string; SUB_MSGS?: string; /** أسئلة البحث في الويب لكل حساب في اليوم، 0 يغلقه */ WEB_MSGS?: string; /** مواقع يُسمح بالبحث فيها وحدها، بينها فاصلة */ SEARCH_DOMAINS?: string; /** سقف كل رسائل اليوم لكل الناس: يحمي فاتورتك */ DAY_CAP?: string
-  /** السعر وطريقة الدفع كما يقرؤها التلميذ */ PLAN_TEXT?: string
+  /** ملاحظة تحت الأسعار. الأسعار وأرقام الحسابات نفسها تُكتب في صفحة #admin */ PLAN_TEXT?: string
 }
 export class Fail extends Error { constructor(public status: number, public code: string) { super(code) } }
 export interface User { id: string; kind: string; login: string; role: 'student' | 'teacher'; name: string; stream: string; until: number }
@@ -27,6 +28,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY, class TEXT NOT NULL, ref TEXT NOT NULL, note TEXT NOT NULL, due TEXT NOT NULL, created INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS tasks_class ON tasks(class)`,
   `CREATE TABLE IF NOT EXISTS codes(code TEXT PRIMARY KEY, days INTEGER NOT NULL, used_by TEXT, used_at INTEGER, created INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, user TEXT NOT NULL, plan TEXT NOT NULL, days INTEGER NOT NULL, price INTEGER NOT NULL, way TEXT NOT NULL, ref TEXT NOT NULL, state INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, done INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS orders_user ON orders(user, at)`,
+  `CREATE INDEX IF NOT EXISTS orders_state ON orders(state, at)`,
+  // وصل واحد لطلب واحد، إلا إذا رُفض الطلب الأول
+  `CREATE UNIQUE INDEX IF NOT EXISTS orders_ref ON orders(way, ref) WHERE state<2`,
   `CREATE TABLE IF NOT EXISTS usage(user TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL, tin INTEGER NOT NULL DEFAULT 0, tout INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user, day))`,
   `CREATE TABLE IF NOT EXISTS tries(k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)`,
 ]
@@ -79,9 +86,12 @@ const show = ({ id, kind, login, role, name, stream, until }: User) => ({ id, ki
 const STREAM = ['SE', 'M', 'TM'], KEY = /^[0-9a-f]{64}$/
 const login = (b: Record<string, unknown>) => { const l = parseLogin(text(b.login, 160)); if (!l) throw new Fail(400, 'login-form'); if (!KEY.test(String(b.key))) throw new Fail(400, 'bad'); return { ...l, key: String(b.key) } }
 
+const payOf = async (e: Env): Promise<Pay> => { const r = await q(e, "SELECT v FROM settings WHERE k='pay'").first<{ v: string }>(); try { return tidyPay(r && JSON.parse(r.v)) } catch { return tidyPay(null) } }
+const ordersOf = async (e: Env, id: string) => (await q(e, 'SELECT id,plan,days,price,way,ref,state,at FROM orders WHERE user=? ORDER BY at DESC LIMIT 10', id).all()).results
+
 async function me(e: Env, u: User | null) {
-  const used = u ? await q(e, 'SELECT n FROM usage WHERE user=? AND day=?', u.id, today()).first<{ n: number }>() : null
-  return { user: u && show(u), left: u ? Math.max(0, quota(e, u) - (used?.n ?? 0)) : 0, cfg: { ai: !!(e.ANTHROPIC_API_KEY && e.AI_MODEL), free: int(e.FREE_MSGS, 3), sub: int(e.SUB_MSGS, 25), plan: e.PLAN_TEXT?.slice(0, 600) ?? '', web: e.ANTHROPIC_API_KEY && e.AI_MODEL ? int(e.WEB_MSGS, 3) : 0 } }
+  const [used, pay] = await Promise.all([u ? q(e, 'SELECT n FROM usage WHERE user=? AND day=?', u.id, today()).first<{ n: number }>() : null, payOf(e)])
+  return { user: u && show(u), left: u ? Math.max(0, quota(e, u) - (used?.n ?? 0)) : 0, cfg: { ai: !!(e.ANTHROPIC_API_KEY && e.AI_MODEL), free: int(e.FREE_MSGS, 3), sub: int(e.SUB_MSGS, 25), plan: e.PLAN_TEXT?.slice(0, 600) ?? '', web: e.ANTHROPIC_API_KEY && e.AI_MODEL ? int(e.WEB_MSGS, 3) : 0, pay } }
 }
 async function classes(e: Env, u: User) {
   if (u.role === 'teacher') {
@@ -100,7 +110,7 @@ const count = async (e: Env, s: string, ...v: unknown[]) => (await q(e, s, ...v)
 const own = async (e: Env, u: User, id: string) => { if (!(await q(e, 'SELECT id FROM classes WHERE id=? AND teacher=?', id, u.id).first())) throw new Fail(404, 'none') }
 const wipe = (e: Env, id: string) => [
   q(e, 'DELETE FROM members WHERE user=? OR class IN (SELECT id FROM classes WHERE teacher=?)', id, id), q(e, 'DELETE FROM tasks WHERE class IN (SELECT id FROM classes WHERE teacher=?)', id), q(e, 'DELETE FROM classes WHERE teacher=?', id),
-  ...['sessions', 'progress', 'usage'].map((t) => q(e, `DELETE FROM ${t} WHERE user=?`, id)), q(e, 'UPDATE codes SET used_by=? WHERE used_by=?', 'deleted', id), q(e, 'DELETE FROM users WHERE id=?', id)]
+  ...['sessions', 'progress', 'usage', 'orders'].map((t) => q(e, `DELETE FROM ${t} WHERE user=?`, id)), q(e, 'UPDATE codes SET used_by=? WHERE used_by=?', 'deleted', id), q(e, 'DELETE FROM users WHERE id=?', id)]
 
 async function api(r: Request, e: Env, u: URL): Promise<Response> {
   const path = u.pathname.slice(5).split('/'), m = r.method, at = `${m} ${path[0]}`, ip = r.headers.get('cf-connecting-ip') ?? 'local'
@@ -154,6 +164,18 @@ async function api(r: Request, e: Env, u: URL): Promise<Response> {
       await q(e, 'UPDATE users SET until=MAX(until,?)+? WHERE id=?', Date.now(), c.days * DAY, x.id).run()
       return json({ ...(await me(e, await who(r, e))), days: c.days })
     }
+    // طلب اشتراك: يدفع خارج التطبيق ثم يرسل رقم العملية، وصاحب التطبيق يقارنه بحسابه
+    case 'GET orders': return json(await ordersOf(e, (await must(r, e)).id))
+    case 'POST orders': {
+      const x = await must(r, e), b = await body(r), pay = await payOf(e), p = pay.plans[Number(b.plan)], way = String(b.way) as Way, ref = cleanRef(b.ref)
+      if (!p?.price || p.price !== b.price || !ways(pay).includes(way)) throw new Fail(409, 'plan')
+      if (!ref) throw new Fail(400, 'ref')
+      await limit(e, `pay:${x.id}`, 8, 60)
+      if ((await count(e, 'SELECT COUNT(*) n FROM orders WHERE user=? AND state=0', x.id)) >= 3) throw new Fail(400, 'orders')
+      const done = await q(e, 'INSERT OR IGNORE INTO orders(id,user,plan,days,price,way,ref,at) VALUES(?,?,?,?,?,?,?,?)', rnd(8), x.id, p.t, p.days, p.price, way, ref, Date.now()).run()
+      if (!done.meta.changes) throw new Fail(409, 'ref-used')
+      return json(await ordersOf(e, x.id))
+    }
     case 'GET classes': return json(await classes(e, await must(r, e)))
     case 'POST classes': {
       const x = await must(r, e, 'teacher'), name = text((await body(r)).name, 40); if (name.length < 2) throw new Fail(400, 'name')
@@ -182,27 +204,38 @@ async function api(r: Request, e: Env, u: URL): Promise<Response> {
     }
     case 'DELETE tasks/x': { const x = await must(r, e, 'teacher'); await q(e, 'DELETE FROM tasks WHERE id=? AND class IN (SELECT id FROM classes WHERE teacher=?)', path[1], x.id).run(); return json(await classes(e, x)) }
     case 'POST tutor': return tutor(r, e, await must(r, e))
-    case 'GET admin': case 'POST admin': {
+    case 'GET admin': case 'POST admin': case 'PUT admin': case 'POST admin/x': {
       await limit(e, `ad:${ip}`, 10, 15, false)
       if (!e.ADMIN_KEY || e.ADMIN_KEY.length < 16 || !same(await sha(r.headers.get('authorization')?.replace(/^Bearer /, '') ?? ''), await sha(e.ADMIN_KEY))) { await limit(e, `ad:${ip}`, 99, 15); throw new Fail(401, 'admin') }
       let codes: string[] = []
-      if (m === 'POST') {
+      if (m === 'PUT') { const p = tidyPay(await body(r)), x = badPay(p); if (x) throw new Fail(400, x); await q(e, "INSERT INTO settings(k,v) VALUES('pay',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", JSON.stringify(p)).run() }
+      else if (path.length > 1) {
+        const ok = (await body(r)).ok === true, o = await q(e, 'UPDATE orders SET state=?,done=? WHERE id=? AND state=0 RETURNING user,days', ok ? 1 : 2, Date.now(), path[1]).first<{ user: string; days: number }>()
+        if (!o) throw new Fail(404, 'order')
+        if (ok) await q(e, 'UPDATE users SET until=MAX(until,?)+? WHERE id=?', Date.now(), o.days * DAY, o.user).run()
+      } else if (m === 'POST') {
         const b = await body(r), n = Math.min(100, Math.max(1, Math.floor(Number(b.n)) || 1)), days = Math.min(400, Math.max(1, Math.floor(Number(b.days)) || 30))
         codes = Array.from({ length: n }, () => word(12))
         await e.DB.batch(await Promise.all(codes.map(async (c) => q(e, 'INSERT INTO codes(code,days,created) VALUES(?,?,?)', await sha(c), days, Date.now()))))
       }
-      const s = await q(e, "SELECT (SELECT COUNT(*) FROM users WHERE role='student') students,(SELECT COUNT(*) FROM users WHERE role='teacher') teachers,(SELECT COUNT(*) FROM users WHERE until>?) subs,(SELECT COUNT(*) FROM codes WHERE used_by IS NULL) free", Date.now()).first()
+      const s = await q(e, "SELECT (SELECT COUNT(*) FROM users WHERE role='student') students,(SELECT COUNT(*) FROM users WHERE role='teacher') teachers,(SELECT COUNT(*) FROM users WHERE until>?) subs,(SELECT COUNT(*) FROM codes WHERE used_by IS NULL) free,(SELECT COALESCE(SUM(price),0) FROM orders WHERE state=1 AND done>?) income", Date.now(), Date.now() - 30 * DAY).first()
+      const os = await q(e, 'SELECT o.id,o.plan,o.days,o.price,o.way,o.ref,o.state,o.at,u.name,u.login FROM orders o JOIN users u ON u.id=o.user ORDER BY o.state>0, CASE WHEN o.state=0 THEN o.at ELSE -o.done END LIMIT 120').all()
       const d = await q(e, "SELECT u.day,u.n,u.tin,u.tout,COALESCE(w.n,0) web FROM usage u LEFT JOIN usage w ON w.user='*' AND w.day='w'||u.day WHERE u.user='*' AND u.day NOT LIKE 'w%' ORDER BY u.day DESC LIMIT 14").all()
-      return json({ codes: codes.map(dashed), stats: s, days: d.results })
+      return json({ codes: codes.map(dashed), stats: s, days: d.results, orders: os.results, pay: await payOf(e) })
     }
   }
   throw new Fail(404, 'none')
 }
+/** ملفات PDF التي فيها الحلول والأفكار: للمشترك فقط. ملف الدرس مفتوح */
+const PAID = /^\/pdf\/.*-(summary|exercises)\.pdf$/i
 export default {
   async fetch(r: Request, e: Env): Promise<Response> {
     const u = new URL(r.url)
-    if (!u.pathname.startsWith('/api/')) return e.ASSETS.fetch(r)
-    try { return await api(r, e, u) } catch (x) {
+    if (!u.pathname.startsWith('/api/') && !PAID.test(u.pathname)) return e.ASSETS.fetch(r)
+    try {
+      if (!PAID.test(u.pathname)) return await api(r, e, u)
+      const x = await who(r, e); return x && x.until > Date.now() ? e.ASSETS.fetch(r) : new Response(null, { status: 302, headers: { location: '/#subscribe', 'cache-control': 'no-store' } })
+    } catch (x) {
       if (x instanceof Fail) return json({ error: x.code }, x.status)
       console.error(x); return json({ error: 'server' }, 500)
     }

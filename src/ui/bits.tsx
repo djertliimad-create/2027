@@ -6,6 +6,7 @@ import { pieces, tex } from '../lib/tex'
 import { Figures } from './Figure'
 
 const PATHS: Record<string, ReactNode> = {
+  lock: <><rect x="5" y="11" width="14" height="9.5" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2" /></>, gift: <><path d="M4.5 12v8.5h15V12M3 8h18v4H3zM12 8v12.5" /><path d="M12 8C9 8 7 6.8 7 5.2S9 2.8 10 4.2 12 8 12 8s1-2.4 2-3.8 3-.6 3 1S15 8 12 8" /></>, card: <><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h4" /></>,
   home: <path d="M4 10.5 12 4l8 6.5V20h-5.5v-5h-5v5H4z" />, book: <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11" />,
   lab: <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" />, pen: <path d="m4 20 1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5 17.5 10" />,
   cards: <><rect x="4" y="7" width="12" height="13" rx="2" /><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4H18a2 2 0 0 1 2 2v9.5a1.5 1.5 0 0 1-1.5 1.5H16" /></>,
@@ -41,10 +42,12 @@ export function Blocks({ bs, anchors }: { bs: Block[]; anchors?: boolean }) {
       case 'figs': return <Figures key={i} xs={b.figs} />
       case 'legend': return <dl key={i} className="syms">{b.syms.map(([a, n, u], j) => <div key={j}><dt><Rich s={a} /></dt><dd><Rich s={n} /></dd>{u && <dd className="u"><Rich s={u} /></dd>}</div>)}</dl>
       case 'laws': return <div key={i} className={`laws n${Math.min(b.laws.length, 2)}`}>{b.laws.map((l, j) => <section key={j} className="law"><h3><Rich s={l.s} /></h3><Blocks bs={l.blocks} /></section>)}</div>
-      case 'app': return <section key={i} className="app"><h3><Icon n="pen" s={18} /><span><Rich s={b.s} /></span></h3><Blocks bs={b.blocks} /><details><summary className="btn ghost sm"><span className="shut">أظهر الحل</span><span className="open">أخف الحل</span></summary><div className="sol"><Blocks bs={b.sol} /></div></details></section>
+      case 'app': return <App key={i} b={b} />
     }
   })}</>
 }
+/** تطبيق قصير وحله المطوي. lock: زر القفل مكان الحل */
+export const App = ({ b, open, lock }: { b: Block & { t: 'app' }; open?: boolean; lock?: ReactNode }) => <section className="app"><h3><Icon n="pen" s={18} /><span><Rich s={b.s} /></span></h3><Blocks bs={b.blocks} />{lock ?? <details open={open}><summary className="btn ghost sm"><span className="shut">أظهر الحل</span><span className="open">أخف الحل</span></summary><div className="sol"><Blocks bs={b.sol} /></div></details>}</section>
 /** إطار محدد على طريقة محررات التصميم: مقابض وتسمية وقياس */
 export function Frame({ name, pill, on, children, className = '', style }: { name?: ReactNode; pill?: ReactNode; on?: boolean; children: ReactNode; className?: string; style?: React.CSSProperties }) {
   return <div className={`frame ${on ? 'on' : ''} ${className}`} style={style}>{name && <span className="fname">{name}</span>}<div className="fbody">{children}</div>{pill && <span className="fpill">{pill}</span>}</div>

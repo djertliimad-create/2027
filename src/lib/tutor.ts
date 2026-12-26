@@ -5,6 +5,7 @@ import { recheck } from './evaltex'
 import { fileFor } from './file'
 import { compose, quote, systemFor, type Msg, type Source } from './prompt'
 import { passages } from './search'
+import { canOpen, subscribed } from './free'
 import { get } from './store'
 
 type Sample = (input: string | { role: 'user' | 'assistant'; content: string }[], o: { onText?: (x: { text: string; delta: string }) => void; signal?: AbortSignal; modelTier?: 'default' | 'complex'; cache?: boolean; images?: Blob[]; webSearch?: boolean }) => Promise<{ text: string; truncated: boolean; sources?: Source[] }>
@@ -80,13 +81,13 @@ export const verify = (t: string) => { try { return recheck(t.replace(/\\\(([\s\
 export async function ask(ref: string, text: string, img?: string, web = false) {
   const c = chats[ref] ?? none, e = engine(); if (c.busy || (e !== 'server' && e !== 'sample')) return
   const msgs = text || img ? [...c.msgs, { r: 'u' as const, t: text, ...(img && { img }) }] : c.msgs; if (msgs.at(-1)?.r !== 'u') return
-  web &&= canWeb(); const role = get().role, q = msgs.at(-1)!.t, ps = passages(q, get().stream, { sol: role === 'teacher', skip: ref, ...(ref && { budget: 4000, n: 4 }) }), refs = ps.map((p) => p.ref)
+  web &&= canWeb(); const role = get().role, q = msgs.at(-1)!.t, ps = passages(q, get().stream, { sol: role === 'teacher' && subscribed(get(), account()), skip: ref, ...(ref && { budget: 4000, n: 4 }) }), refs = ps.map((p) => p.ref)
   const ctl = new AbortController(); live.set(ref, ctl); patch(ref, { msgs: [...msgs, { r: 'a', t: '' }], busy: true, web: false, err: undefined, at: Date.now() }); save()
   let got = '', raf = 0, src: Source[] = []
   const show = () => { raf = 0; if (live.get(ref) === ctl) patch(ref, { msgs: [...msgs, { r: 'a', t: got }] }) }
   const put = (t: string) => { got = t; raf ||= requestAnimationFrame(show) }
   let err: string | undefined
-  try { src = await (e === 'server' ? viaServer : viaSample)({ file: fileFor(get(), ref, web), ctx: quote(ps), web, msgs, put, signal: ctl.signal, seek: (on) => live.get(ref) === ctl && patch(ref, { web: on }) }) } catch (x) { if (!ctl.signal.aborted) err = x instanceof ApiError ? x.code : 'ai-down' }
+  try { src = await (e === 'server' ? viaServer : viaSample)({ file: fileFor(get(), ref, web, ref.startsWith('ex-') && !canOpen(ref)), ctx: quote(ps), web, msgs, put, signal: ctl.signal, seek: (on) => live.get(ref) === ctl && patch(ref, { web: on }) }) } catch (x) { if (!ctl.signal.aborted) err = x instanceof ApiError ? x.code : 'ai-down' }
   cancelAnimationFrame(raf); if (live.get(ref) !== ctl) return
   live.delete(ref); if (!chats[ref]) return
   patch(ref, { msgs: got.trim() ? [...msgs, { r: 'a', t: got, ...(refs.length && { refs }), ...(src.length && { web: src }) }] : msgs, busy: false, web: false, err: err ?? (got.trim() || ctl.signal.aborted ? undefined : 'ai-down') }); save()

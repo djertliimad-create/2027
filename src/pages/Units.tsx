@@ -2,6 +2,7 @@ import { SOURCE, unit } from '../content/units'
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { EXERCISES, INDEX, LESSONS, PART, PARTS, core, forStream, lesson, type Part } from '../lib/content'
 import { Fab } from '../ui/Chat'
+import { AppBlocks, FreeBar, IdeaBlocks } from '../ui/Gate'
 import { set, useStore } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
 import type { SimDef } from '../sims/types'
@@ -40,7 +41,8 @@ export function UnitPage({ n, part }: { n: number; part: Part }) {
   return <div className={doc ? 'doc' : 'doc wide'}>
     {doc && <Contents label={`محتوى الصفحة: ${title}`}><b>{title}</b><HeadList hs={heads(bs)} /></Contents>}
     <div className="dmain"><UnitTabs n={n} on={part} />
-      {doc ? <Pages key={'p-' + part} n={n} tag={title} title={title} fr={u.fr} bs={bs} print="summary" /> : bs.length > 0 ? <Sheet key={'p-' + part} n={n} tag={u.kind} title={title} fr={u.fr} bs={bs} print="exercises" /> : <header className="phead"><small>الوحدة {n}: {u.title}</small><h1>{title}</h1></header>}
+      {(part === 'ideas' || part === 'apps') && <FreeBar />}
+      {doc ? <Pages key={'p-' + part} n={n} tag={title} title={title} fr={u.fr} bs={bs} print="summary" body={part === 'ideas' ? (x) => <IdeaBlocks n={n} bs={x} /> : undefined} /> : bs.length > 0 ? <Sheet key={'p-' + part} n={n} tag={u.kind} title={title} fr={u.fr} bs={bs} print="exercises" body={(x) => <AppBlocks n={n} bs={x} />} /> : <header className="phead"><small>الوحدة {n}: {u.title}</small><h1>{title}</h1></header>}
       <div className="upart prose" key={part}>
         {part === 'labs' && <><p>غيّر المقادير وراقب المشهد والمنحنى معا، ثم قارن مع القانون في الملخص.</p><div className="grid labs">{SIMS.filter((d) => d.unit === n).map((d) => <LabCard key={d.id} d={d} />)}</div></>}
         {part === 'videos' && <Suspense fallback={<p className="vwait">جار تحميل الفيديوهات…</p>}><UnitVideos n={n} /></Suspense>}

@@ -7,7 +7,7 @@ import { PAGES, plain } from './file'
 export type Kind = 'lesson' | 'summary' | 'formula' | 'ex' | 'term' | 'lab' | 'video' | 'page'
 export const KINDS: Record<Kind, string> = { lesson: 'درس', summary: 'ملخص', formula: 'قانون', ex: 'تمرين', term: 'مصطلح', lab: 'مخبر', video: 'فيديو', page: 'صفحة' }
 /** ref: مكانه في التطبيق. more: نص يُبحث فيه ولا يُعرض، كحل التمرين */
-export interface Doc { ref: string; kind: Kind; unit: number; title: string; sub: string; text: string; more?: string; streams?: Stream[]; extra?: boolean; tex?: string }
+export interface Doc { ref: string; kind: Kind; unit: number; title: string; sub: string; text: string; more?: string; streams?: Stream[]; extra?: boolean; tex?: string; /** نصه للمشتركين: لا يظهر مقتطف منه لغيرهم */ lock?: boolean }
 export interface Hit { d: Doc; score: number; line: string }
 
 // ---- الكلمات ----
@@ -263,7 +263,7 @@ let main: Index | undefined
 export const content = (): Index => (main ??= build([
   ...LESSONS.map((l): Doc => ({ ref: `lesson-${l.id}`, kind: 'lesson', unit: l.unit, title: l.title, sub: l.fr, text: l.blocks.flatMap((b) => (b.t === 'h' ? [b.s] : [])).join('، '), streams: l.streams, extra: l.extra && !unit(l.unit).extra })),
   ...LESSONS.flatMap((l) => cutAt(l.blocks).filter((c) => c.h >= 0).map((c): Doc => ({ ref: `lesson-${l.id}/h-${c.h}`, kind: 'lesson', unit: l.unit, title: c.title, sub: `${l.title} ${l.fr}`, text: plain(c.bs), streams: l.streams, extra: l.extra && !unit(l.unit).extra }))),
-  ...UNITS.flatMap((u) => ([['summary', 'ملخص الدرس'], ['data', 'البيانات'], ['ideas', 'أهم الأفكار'], ['apps', 'تطبيقات مباشرة']] as const).flatMap(([k, name]) => cutAt(PART[u.n][k]).map((c): Doc => ({ ref: `unit-${u.n}/${k}${c.h < 0 ? '' : `/h-${c.h}`}`, kind: k === 'apps' ? 'ex' : 'summary', unit: u.n, title: c.title || `${name}: ${u.short}`, sub: `${name} ${u.short}`, text: plain(c.bs), streams: u.streams })))),
+  ...UNITS.flatMap((u) => ([['summary', 'ملخص الدرس'], ['data', 'البيانات'], ['ideas', 'أهم الأفكار'], ['apps', 'تطبيقات مباشرة']] as const).flatMap(([k, name]) => cutAt(PART[u.n][k]).map((c): Doc => ({ ref: `unit-${u.n}/${k}${c.h < 0 ? '' : `/h-${c.h}`}`, kind: k === 'apps' ? 'ex' : 'summary', unit: u.n, title: c.title || `${name}: ${u.short}`, sub: `${name} ${u.short}`, text: plain(c.bs), streams: u.streams, lock: k === 'ideas' || k === 'apps' })))),
   ...UNITS.flatMap((u) => PARTS.slice(1).filter(([k]) => k === 'labs' || k === 'videos' || cutAt(PART[u.n][k as keyof (typeof PART)[number]] ?? []).every((c) => c.h >= 0)).map(([k, l]): Doc => ({ ref: `unit-${u.n}/${k}`, kind: 'page', unit: u.n, title: `${l}: ${u.short}`, sub: u.fr, text: '', streams: u.streams }))),
   ...FORMULAS.map((f): Doc => ({ ref: `formulas/f-${f.id}`, kind: 'formula', unit: f.unit, title: f.name, sub: unit(f.unit).short, text: `$${f.tex}$\n${f.note}`, tex: f.tex, streams: unit(f.unit).streams })),
   ...EXERCISES.map((e): Doc => ({ ref: `ex-${e.id}`, kind: 'ex', unit: e.unit, title: e.title, sub: `${e.group} ${e.source}`.trim(), text: [plain(e.intro), ...e.steps.map((s) => s.q)].join('\n'), more: e.steps.map((s) => plain(s.a)).join('\n'), streams: e.streams })),

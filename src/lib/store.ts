@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Stream } from '../content/units'
 import type { Plan } from './coach'
+import type { Free } from './free'
 import type { Draft } from '../pages/Maker'
 import type { Own } from './own'
 import type { Prep } from './prep'
@@ -17,6 +18,7 @@ export interface State {
   /** حجم خط الورقة */ zoom?: number; /** عدد الأرقام المعنوية في حسابات المخابر */ sig?: number
   marks: Record<string, Mark>; exams: { d: string; m: number; t: number; s: number }[]
   /** الملف المحفوظ في الجهاز */ role?: 'student' | 'teacher'; name?: string; seen?: 1; plan?: Plan; /** صاحب التقدم المحفوظ هنا */ owner?: string
+  /** ما فُتح مجانا اليوم */ free?: Free; /** نهاية الاشتراك كما أعطاها الخادم آخر مرة: للعمل دون اتصال */ sub?: number; /** معاينة التطبيق كمشترك في النسخة التي لا خادم لها */ demo?: 1; /** ما أنهاه اليوم وحله مقفل: لا علامة له، لكنه أُنجز في خطة اليوم */ tried?: { d: string; k: string[] }
   /** آخر ورقة ألفها الأستاذ */ sheet?: Draft
   /** محاكيات الأستاذ */ sims?: Own[]; /** مذكراته، حسب الدرس */ preps?: Record<string, Prep>; /** رأس المذكرة المشترك */ desk?: { school: string; teacher: string; cls: string }
 }
@@ -47,7 +49,7 @@ export const nextCard = (c: Card | undefined, ok: boolean): Card => {
 }
 
 /** ما يُحفظ في الحساب وينتقل بين الأجهزة */
-const SYNC = ['stream', 'examDate', 'done', 'quiz', 'ex', 'labs', 'cards', 'vids', 'marks', 'exams'] as const
+const SYNC = ['stream', 'examDate', 'done', 'quiz', 'ex', 'labs', 'cards', 'vids', 'marks', 'exams', 'free'] as const
 export type Synced = Pick<State, (typeof SYNC)[number]>
 export const synced = (s: State): Synced => Object.fromEntries(SYNC.map((k) => [k, s[k]])) as unknown as Synced
 /** بيانات وصلت من الخادم: نقبل الأشكال المعروفة فقط، حتى لا يعطل ملف تالف صفحة التلميذ أو أستاذه */
@@ -61,12 +63,16 @@ export function tidy(v: unknown): Partial<Synced> {
   out.exams = (Array.isArray(o.exams) ? o.exams : []).filter((x) => x && num(x.m, 20) && num(x.t, 1e4) && num(x.s, 1e14) && date(x.d)).map(({ d, m, t, s }) => ({ d, m, t, s }))
   if (['SE', 'M', 'TM'].includes(o.stream as string)) out.stream = o.stream
   if (date(o.examDate)) out.examDate = o.examDate
+  const f = o.free as Free | undefined
+  if (f && date(f.d) && Array.isArray(f.k)) out.free = { d: f.d, k: f.k.filter((x) => typeof x === 'string' && /^(ex|app|idea)-[a-z0-9-]{1,60}$/.test(x)).slice(0, 8), t: String(f.t ?? '').slice(0, 120) }
   return out as Partial<Synced>
 }
 /** دمج جهازين: لا يضيع درس منجز ولا علامة */
 export function merge(a: Synced, b: Partial<Synced>): Synced {
   const best = <T,>(x: Record<string, T>, y: Record<string, T> = {}, f: (p: T, q: T) => T) => { const o = { ...y, ...x }; for (const k in o) if (k in x && k in y) o[k] = f(x[k], y[k]); return o }
   const one = (x: Record<string, 1>, y?: Record<string, 1>) => ({ ...y, ...x })
-  return { stream: b.stream ?? a.stream, examDate: b.examDate ?? a.examDate, done: one(a.done, b.done), ex: one(a.ex, b.ex), labs: one(a.labs, b.labs), vids: one(a.vids, b.vids), quiz: best(a.quiz, b.quiz, Math.max), marks: best(a.marks, b.marks, (p, q) => (p.d === q.d ? (p.m >= q.m ? p : q) : p.d > q.d ? p : q)), cards: best(a.cards, b.cards, (p, q) => (p.due >= q.due ? p : q)), exams: [...new Map([...(b.exams ?? []), ...a.exams].map((e) => [e.s, e])).values()].sort((x, y) => x.s - y.s).slice(-40) }
+  // مجاني اليوم من جهازين: يُحسب ما فُتح في كليهما
+  const f = a.free, g = b.free, free = !f || !g ? (f ?? g) : f.d === g.d ? { ...f, k: [...new Set([...f.k, ...g.k])] } : f.d > g.d ? f : g
+  return { free, stream: b.stream ?? a.stream, examDate: b.examDate ?? a.examDate, done: one(a.done, b.done), ex: one(a.ex, b.ex), labs: one(a.labs, b.labs), vids: one(a.vids, b.vids), quiz: best(a.quiz, b.quiz, Math.max), marks: best(a.marks, b.marks, (p, q) => (p.d === q.d ? (p.m >= q.m ? p : q) : p.d > q.d ? p : q)), cards: best(a.cards, b.cards, (p, q) => (p.due >= q.due ? p : q)), exams: [...new Map([...(b.exams ?? []), ...a.exams].map((e) => [e.s, e])).values()].sort((x, y) => x.s - y.s).slice(-40) }
 }
-export const reset = () => set({ ...init, exam: undefined, sheet: undefined, sims: undefined, preps: undefined, desk: undefined, plan: undefined, name: undefined, role: undefined, owner: undefined, seen: 1 })
+export const reset = () => set({ ...init, exam: undefined, sheet: undefined, sims: undefined, preps: undefined, desk: undefined, plan: undefined, name: undefined, role: undefined, owner: undefined, free: undefined, sub: undefined, demo: undefined, tried: undefined, seen: 1 })
