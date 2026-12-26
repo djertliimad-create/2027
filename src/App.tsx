@@ -14,6 +14,8 @@ import { CoachPage } from './pages/Coach'
 import Home from './pages/Home'
 import LabPage from './pages/LabPage'
 import { MakerPage } from './pages/Maker'
+import { MakerEdit } from './pages/MakerEdit'
+import { MakerGuide } from './pages/MakerGuide'
 import { ExamPage, ExercisePage, Exercises } from './pages/Practice'
 import { Cards, Formulas, Glossary } from './pages/Review'
 import { PrepPage } from './pages/Prep'
@@ -27,12 +29,12 @@ import { Paywall } from './ui/Gate'
 import { useSub } from './lib/free'
 
 /** قائمة الفيديوهات كبيرة: تُحمّل عند فتحها فقط */
-const VideosPage = lazy(() => import('./pages/Videos'))
+const VideosPage = lazy(() => import('./pages/Videos')), TeachPage = lazy(() => import('./pages/Teach'))
 const NAV = [['home', 'الرئيسية', 'home'], ['units', 'الدروس', 'book'], ['lab', 'المخبر', 'lab'], ['exercises', 'التمارين', 'pen'], ['review', 'المراجعة', 'cards'], ['coach', 'أستاذي', 'coach']] as const
-const section = (r: string) => (/^(unit|lesson|index|videos)/.test(r) ? 'units' : r.startsWith('lab') ? 'lab' : /^ex/.test(r) ? 'exercises' : /^(review|formulas|glossary|tools)/.test(r) ? 'review' : /^(coach|class|maker|build|sim|prep)/.test(r) ? 'coach' : r === 'home' ? 'home' : '')
+const section = (r: string) => (/^(unit|lesson|index|videos)/.test(r) ? 'units' : r.startsWith('lab') ? 'lab' : /^(ex|teach)/.test(r) ? 'exercises' : /^(review|formulas|glossary|tools)/.test(r) ? 'review' : /^(coach|class|maker|build|sim|prep)/.test(r) ? 'coach' : r === 'home' ? 'home' : '')
 const plainQuery = (x = '') => { try { return decodeURIComponent(x) } catch { return x } }
 function Page({ r }: { r: string }) {
-  const [id, sub] = r.slice(r.indexOf('-') + 1).split('/'), [p, x, y] = r.split('/'), s = useStore()
+  const [id, sub] = r.slice(r.indexOf('-') + 1).split('/'), [p, x, y, z] = r.split('/'), s = useStore()
   if (r === 'units') return <Units />
   if (/^unit-[1-7](\/|$)/.test(r)) return <UnitPage key={id} n={+id} part={PARTS.find(([k]) => k === sub)?.[0] ?? ('lesson' satisfies Part)} />
   if (r === 'videos') return <Suspense fallback={<p className="vwait">جار تحميل الفيديوهات…</p>}><VideosPage /></Suspense>
@@ -49,10 +51,11 @@ function Page({ r }: { r: string }) {
   if (p === 'glossary') return <Glossary />
   if (p === 'search') return <SearchPage q={plainQuery(x)} />
   if (p === 'tools') return <ToolsPage tab={x} />
-  if (p === 'maker') return <MakerPage />
+  if (p === 'maker') return x === 'guide' ? <MakerGuide /> : x === 'edit' ? <MakerEdit /> : <MakerPage />
   if (p === 'build') return <BuildPage id={x} sub={y} />
   if (p === 'sim') return <SimPage code={x ?? ''} />
   if (p === 'prep') return <PrepPage id={x} />
+  if (p === 'teach') return <Suspense fallback={<p className="vwait">جار تحضير السبورة…</p>}><TeachPage kind={x} a={y} b={z} /></Suspense>
   if (p === 'coach') return <CoachPage tab={x} id={y} />
   if (p === 'class') return <ClassPage id={x} />
   if (p === 'account') return <AccountPage />
@@ -73,7 +76,8 @@ function Finder({ close }: { close: () => void }) {
 }
 export default function App() {
   const r = useRoute(), s = useStore(), a = useAccount(), side = useSide(), sub = useSub(), teacher = s.role === 'teacher', on = section(r), [find, setFind] = useState(false), main = useRef<HTMLElement>(null), first = useRef(true)
-  const page = r.split('/')[0], at = r.split('/').slice(1).find((x) => /^[hft]-/.test(x)), was = useRef(page)
+  // في هذه الأدوات كل عنوان فرعي صفحة كاملة: نبدأ من أعلاها
+  const page = /^(maker|build|prep|teach)\//.test(r) ? r : r.split('/')[0], at = r.split('/').slice(1).find((x) => /^[hft]-/.test(x)), was = useRef(page)
   useEffect(() => {
     // رابط من المحادثة إلى نفس الصفحة: على الشاشة الواسعة تبقى المحادثة مفتوحة بجانبه
     if (was.current !== page || innerWidth < 1080) openTutor(null); was.current = page

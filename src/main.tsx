@@ -8,6 +8,8 @@ import './coach.css'
 import './tools.css'
 import './pay.css'
 import './teacher.css'
+import './paper.css'
+import './teach.css'
 import App from './App'
 createRoot(document.getElementById('root')!).render(<App />)
 if (import.meta.env.PROD && 'serviceWorker' in navigator && /^https?:/.test(location.protocol)) {

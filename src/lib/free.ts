@@ -47,4 +47,11 @@ export function ideaRows(n: number, bs: Block[]): Row[] {
   return out
 }
 export const ideasOf = (n: number) => ideaRows(n, PART[n].ideas).flatMap((r) => ('list' in r ? r.list : 'k' in r ? [r] : []))
+/** ما يشرحه الأستاذ على السبورة: الأفكار المرقمة ثم البراهين، بمفاتيح قفلها */
+const taught: Record<number, { ideas: Idea[]; proofs: Idea[] }> = {}
+export const taughtOf = (n: number) => (taught[n] ??= (() => { const rs = ideaRows(n, PART[n].ideas); return { ideas: rs.flatMap((r) => ('list' in r ? [r.list] : []))[0], proofs: rs.flatMap((r) => ('k' in r && r.bs[0].t === 'demo' ? [r] : [])) } })())
+/** رابط شرح الفكرة أو البرهان، إن وُجد */
+export function teachHref(k: string) { const n = +k.split('-')[1], t = taughtOf(n), i = t.ideas.findIndex((x) => x.k === k), j = t.proofs.findIndex((x) => x.k === k); return i >= 0 ? `teach/idea/${n}/${i + 1}` : j >= 0 ? `teach/proof/${n}/${j + 1}` : undefined }
+/** التمارين الصعبة لها شرح مسموع */
+export const explained = (e: { level: number }) => e.level === 3
 export const appKey = (n: number, b: Block) => `app-${n}-${PART[n].apps.indexOf(b)}`
