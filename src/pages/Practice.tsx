@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { STREAMS, UNITS, unit } from '../content/units'
-import { EXERCISES, core, forStream, type Exercise } from '../lib/content'
+import { EXERCISES, core, forStream, theory, type Exercise } from '../lib/content'
 import { CHECK, ORD, READ, budget, examReview, mins, mmss, noteTry, pace, phases, review, spent, total } from '../lib/coach'
 import { day, set, useStore, type Exam as E } from '../lib/store'
 import { openTutor } from '../lib/tutor'
@@ -69,7 +69,7 @@ export function ExamPage() {
   const finish = () => { const end = Math.min(Date.now(), x!.start + dur); up({ end, log: spent({ ...x!, end }), on: undefined, since: undefined }); if (!subscribed(s, account())) noteTry('exam'); scrollTo(0, 0) }
   useEffect(() => { if (x && !x.end && left <= 0) x.alt ? set({ exam: undefined }) : finish() }, [x, left <= 0])
   useEffect(() => { if (x?.end && all && marked === all) set((o) => ({ exams: [...o.exams.filter((e) => e.s !== x.start), { d: day(new Date(x.end!)), m: tot, t: (x.end! - x.start) / 6e4, s: x.start }], ex: { ...o.ex, ...Object.fromEntries(es.map((e) => [e.id, 1 as const])) }, marks: { ...o.marks, ...Object.fromEntries(es.map((e, i) => [e.id, { m: e.steps.reduce((a, _, j) => a + (x.marks[`${e.id}:${j}`] ?? 0), 0) / e.pts, d: day(new Date(x.end!)), ...(x.log?.[i] && { t: Math.round(x.log[i]) }) }])) } })) }, [marked === all, tot])
-  const begin = (two: boolean) => { const pool = core(forStream(EXERCISES, s.stream)), a = pickPaper(pool), b = pickPaper(pool.filter((e) => !a.includes(e.id))); set({ exam: { ids: a, stream: s.stream, start: Date.now(), marks: {}, ...(two && { alt: b }) } }) }
+  const begin = (two: boolean) => { const pool = core(forStream(EXERCISES, s.stream)).filter((e) => !theory(e)), a = pickPaper(pool), b = pickPaper(pool.filter((e) => !a.includes(e.id))); set({ exam: { ids: a, stream: s.stream, start: Date.now(), marks: {}, ...(two && { alt: b }) } }) }
   if (!x) return <><header className="top"><h1>موضوع تجريبي</h1><p>ثلاثة تمارين تُختار عشوائيا من برنامج {st.name}، مجموعها 20 نقطة. المدة {st.hours === 3.5 ? '3 ساعات و30 دقيقة' : '4 ساعات و30 دقيقة'}، والمعامل {st.coef}.</p></header><FreeBar />
     <div className="wrap rules"><ol><li>حضّر أوراقك وآلة حاسبة غير قابلة للبرمجة.</li><li>المؤقت يستمر حتى لو أغلقت الصفحة، كما في القاعة.</li><li>اضغط على اسم التمرين عندما تبدأ به: ترى حصته من الوقت، وفي النهاية أين ضاع وقتك.</li><li>لا تظهر الحلول إلا بعد إنهاء الموضوع، ثم تصحح لنفسك سؤالا بسؤال.</li></ol><div className="acts"><button className="btn" onClick={() => begin(true)}>موضوعان أختار واحدا، كما في البكالوريا</button><button className="btn ghost" onClick={() => begin(false)}>موضوع واحد مباشرة</button><a className="btn ghost" href="#coach/time">كيف أوزع وقتي؟</a></div></div></>
   const sec = Math.max(0, Math.floor(left / 1000)), clock = <b dir="ltr" role="timer">{Math.floor(sec / 3600)}:{mmss(sec % 3600)}</b>

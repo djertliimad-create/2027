@@ -154,5 +154,7 @@ export const INDEX: Page[] = iRaw.trim().split('\n').map((l) => {
 })
 /** ما ورد في الملخص المرجعي: عليه يُحسب التقدم والمراجعة والموضوع التجريبي */
 export const core = <T extends { extra: boolean }>(xs: T[]) => xs.filter((x) => !x.extra)
+/** الأسئلة النظرية للمراجعة: تُحل قطعة قطعة، ولا تدخل في موضوع بالوقت ولا في ورقة يختارها التطبيق */
+export const theory = (e: { id: string }) => e.id.startsWith('th-')
 export const lesson = (id: string) => LESSONS.find((l) => l.id === id)
 export const forStream = <T extends { streams: Stream[] }>(xs: T[], s: Stream) => xs.filter((x) => x.streams.includes(s))

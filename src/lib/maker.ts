@@ -1,7 +1,7 @@
 /** مولد الفروض: يختار من تمارين التطبيق ما يناسب الوحدات والمدة والهيكلة، ثم يوزع 20 نقطة على الأسئلة */
 import { unit, type Stream } from '../content/units'
 import { CHECK, READ, perPoint, total } from './coach'
-import { EXERCISES, forStream, type Block, type Exercise } from './content'
+import { EXERCISES, forStream, theory, type Block, type Exercise } from './content'
 import { find } from './mine'
 
 export type Kind = 'quiz' | 'exam' | 'bac'
@@ -29,7 +29,7 @@ const uneven = (e: Exercise) => { let v = steep.get(e.id); if (v === undefined) 
 const flaws = (xs: Exercise[]) => xs.reduce((a, e, i) => a + uneven(e) * 0.45 + (e.group && xs.some((x, j) => j < i && x.group === e.group) ? 1.2 : 0), 0)
 /** يجرب تركيبات عشوائية ويأخذ أقربها إلى المدة، وأكثرها تغطية للوحدات. keep: تمارين يثبتها الأستاذ */
 export function draw(w: Want, keep: string[] = [], avoid: string[] = [], rnd = Math.random): string[] {
-  const all = pool(w), fixed = keep.flatMap((id) => find(id) ?? []), free = all.filter((e) => !keep.includes(e.id) && !avoid.includes(e.id)), aim = work(w), sizes = need(w)
+  const all = pool(w).filter((e) => !theory(e)), fixed = keep.flatMap((id) => find(id) ?? []), free = all.filter((e) => !keep.includes(e.id) && !avoid.includes(e.id)), aim = work(w), sizes = need(w)
   if (!free.length) return keep
   let best = fixed, cost = Infinity
   for (let k = 0; k < 900; k++) {
@@ -42,7 +42,7 @@ export function draw(w: Want, keep: string[] = [], avoid: string[] = [], rnd = M
 }
 /** ورقة بهيكلة محددة: لكل خانة نقاطها، والخانة الأخيرة تجريبية. إذا كانت الأخيرة كيمياء فالباقي فيزياء، وإلا فالتي قبلها كيمياء */
 export function drawPlan(w: Want, plan: number[], last: 'كيمياء' | 'فيزياء', avoid: string[] = [], rnd = Math.random, covered: number[] = []): string[] {
-  const all = pool(w), fresh = all.filter((e) => !avoid.includes(e.id)), aim = work(w), n = plan.length, want = plan.map((_, i) => (i === n - 1 ? last === 'كيمياء' : i === n - 2 && last === 'فيزياء'))
+  const all = pool(w).filter((e) => !theory(e)), fresh = all.filter((e) => !avoid.includes(e.id)), aim = work(w), n = plan.length, want = plan.map((_, i) => (i === n - 1 ? last === 'كيمياء' : i === n - 2 && last === 'فيزياء'))
   const lists = plan.map((p, i) => {
     const fit = (xs: Exercise[]) => xs.filter((e) => e.steps.length <= p * 4), kind = (xs: Exercise[]) => xs.filter((e) => chem(e) === want[i]), lab = (xs: Exercise[]) => (i === n - 1 ? xs.filter((e) => LAB.has(e.id)) : xs)
     return [lab(kind(fit(fresh))), lab(kind(fit(all))), kind(fit(fresh)), lab(fit(fresh)), fit(fresh), fit(all), all].find((xs) => xs.length) ?? []
@@ -67,7 +67,7 @@ export function compose(w: Want, avoid: string[] = [], rnd = Math.random): strin
 }
 /** تمرين بديل من الوحدة نفسها وبطول قريب، وتجريبي إن كان الأول تجريبيا */
 export function swap(w: Want, ids: string[], id: string, seen: string[] = [], rnd = Math.random): string {
-  const e = find(id)!, same = forStream(EXERCISES, w.stream).filter((x) => x.unit === e.unit && !ids.includes(x.id)), lab = same.filter((x) => LAB.has(x.id)), xs = LAB.has(id) && lab.length ? lab : same, fresh = xs.filter((x) => !seen.includes(x.id)), from = (fresh.length ? fresh : [...xs]).sort((a, b) => Math.abs(a.pts - e.pts) - Math.abs(b.pts - e.pts)).slice(0, 6)
+  const e = find(id)!, same = forStream(EXERCISES, w.stream).filter((x) => x.unit === e.unit && !theory(x) && !ids.includes(x.id)), lab = same.filter((x) => LAB.has(x.id)), xs = LAB.has(id) && lab.length ? lab : same, fresh = xs.filter((x) => !seen.includes(x.id)), from = (fresh.length ? fresh : [...xs]).sort((a, b) => Math.abs(a.pts - e.pts) - Math.abs(b.pts - e.pts)).slice(0, 6)
   return from.length ? from[Math.floor(rnd() * from.length)].id : id
 }
 /** يقسم عددا من الأجزاء حسب الأوزان، ولكل سؤال جزء واحد على الأقل */
