@@ -11,7 +11,7 @@ export function tit({ kind, pKa, c, v0, t, w = 0 }: Tit, v: number) {
 }
 const line = (x0: number, y0: number, x1: number, y1: number) => ({ f: (x: number) => y0 + ((y1 - y0) / (x1 - x0)) * (x - x0), r: [x0, x1] as [number, number] })
 /** يقسم المنحنى حول التكافؤ حتى تُرسم القفزة بدقة */
-const cut = (f: F, ve: number, end: number, c?: 'r' | 'o' | 'g') => ([[0, ve * 0.96], [ve * 0.96, ve * 1.04], [ve * 1.04, end]] as [number, number][]).map((r) => ({ f, r, c }))
+export const cut = (f: F, ve: number, end: number, c?: 'r' | 'o' | 'g') => ([[0, ve * 0.96], [ve * 0.96, ve * 1.04], [ve * 1.04, end]] as [number, number][]).map((r) => ({ f, r, c }))
 const T = (k: Tit): F => (v) => tit(k, v)
 /** جدول القياسات في درس المعايرة الـ pH مترية */
 export const TAB: [number, number][] = [[0, 3.14], [1, 3.75], [2, 4.07], [3, 4.29], [4, 4.47], [5, 4.65], [6, 4.82], [7, 5.01], [8, 5.23], [9, 5.6], [9.5, 5.87], [10, 6.43], [10.5, 9.85], [11, 10.81], [12, 11.45], [13, 11.7], [14, 11.83], [15, 11.92]]

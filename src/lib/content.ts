@@ -124,7 +124,9 @@ export type Part = (typeof PARTS)[number][0]
 const parts = (raw: string) => Object.fromEntries(raw.split(/^@/m).slice(1).map((c) => { const [h, ...ls] = c.split('\n'); return [h.trim(), parseBlocks(ls)] })) as Record<'summary' | 'data' | 'ideas' | 'apps', Block[]>
 export const PART: Record<number, ReturnType<typeof parts>> = Object.fromEntries([p1, p2, p3, p4, p5, p6, p7].map((r, i) => [i + 1, parts(r)]))
 export const LESSONS: Lesson[] = [u1, u2, u3, u4, u5, u6, u7].flatMap((r, i) => parseLessons(r, i + 1))
-const exText = () => split([exRaw, x1, x2, x3, x4, x5, x6, x7].join('\n'), '@ex')
+/** تمارين مواضيع البكالوريا: ملف لكل دورة، من الأحدث إلى الأقدم */
+const BAC = import.meta.glob('../content/bac/b*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const exText = () => split([exRaw, x1, x2, x3, x4, x5, x6, x7, ...Object.keys(BAC).sort().reverse().map((k) => BAC[k])].join('\n'), '@ex')
 /** نص التمرين كما كُتب: ليعدّل الأستاذ نسخة منه */
 export function rawEx(id: string): { intro: string; qs: { q: string; a: string }[] } | undefined {
   const c = exText().find((x) => x.slice(0, x.indexOf('|')).trim() === id); if (!c) return

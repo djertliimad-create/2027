@@ -5,7 +5,7 @@ import { A, C, Circ, Dot, Elem, L, Screen, T, dn, fig, plot, trace, up, type El,
 const wire = (d: string) => <path d={d} fill="none" stroke={C.ink} strokeWidth="1.8" strokeLinejoin="round" />
 const LOW = 0.18
 /** بادلة بين فرعين، والمولد في الفرع الأوسط المشترك */
-const two = (left: El[], mid: El[], right: El[], n: [string, string] = ['1', '2'], o: { h?: number; pts?: boolean; extra?: ReactNode } = {}): Fig => { const h = o.h ?? 226, yb = h - 18, at = (a: number, k: number, m: number) => a + ((k + 1) / (m + 1)) * (yb - a)
+export const two = (left: El[], mid: El[], right: El[], n: [string, string] = ['1', '2'], o: { h?: number; pts?: boolean; extra?: ReactNode } = {}): Fig => { const h = o.h ?? 226, yb = h - 18, at = (a: number, k: number, m: number) => a + ((k + 1) / (m + 1)) * (yb - a)
   return fig(h, () => <>{wire(`M140 46H64V${yb}H256V46H180M160 74V${yb}`)}
     {left.map((e, k) => <Elem key={'l' + k} x={64} y={at(52, k, left.length)} v e={{ s: -1, ...e }} />)}{right.map((e, k) => <Elem key={'r' + k} x={256} y={at(52, k, right.length)} v e={e} />)}{mid.map((e, k) => <Elem key={'m' + k} x={160} y={at(78, k, mid.length)} v e={e} />)}
     <L d="M160 74V42" c="o" w={2.8} />{[[140, 46], [180, 46], [160, 74]].map(([x, y]) => <Dot key={x} x={x} y={y} r={3.2} />)}

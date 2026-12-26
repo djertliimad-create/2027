@@ -1,4 +1,6 @@
 import type { Fig } from './kit'
+import { B25 } from './b25'
+import { B26 } from './b26'
 import { G1 } from './g1'
 import { G2 } from './g2'
 import { G3 } from './g3'
@@ -18,4 +20,4 @@ import { U6 } from './u6'
 import { U6B } from './u6b'
 import { U7 } from './u7'
 import { U7B } from './u7b'
-export const FIGS: Record<string, Fig> = { ...G1, ...G2, ...G3, ...G4, ...G5, ...G6, ...G7, ...U1, ...U2, ...U2B, ...U3, ...U3B, ...U4, ...U4B, ...U5, ...U5B, ...U6, ...U6B, ...U7, ...U7B }
+export const FIGS: Record<string, Fig> = { ...G1, ...G2, ...G3, ...G4, ...G5, ...G6, ...G7, ...U1, ...U2, ...U2B, ...U3, ...U3B, ...U4, ...U4B, ...U5, ...U5B, ...U6, ...U6B, ...U7, ...U7B, ...B25, ...B26 }

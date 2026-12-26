@@ -6,11 +6,12 @@ import t4 from '../content/teach/t4.md?raw'
 import t5 from '../content/teach/t5.md?raw'
 import t6 from '../content/teach/t6.md?raw'
 import t7 from '../content/teach/t7.md?raw'
+import tb from '../content/teach/tb.md?raw'
 import { parseBlocks, type Block, type Exercise } from './content'
 import type { Idea } from './free'
 import { speech, say } from './speak'
 
-export const RAW = [t1, t2, t3, t4, t5, t6, t7]
+export const RAW = [t1, t2, t3, t4, t5, t6, t7, tb]
 /** ملاحظات الأستاذ على تمرين: الفكرة، ومفتاح كل سؤال، والفخ، والخلاصة */
 export interface Notes { open: string; keys: string[]; traps: string[]; keep: string }
 const all = RAW.flatMap((r) => r.split(/^@/m).slice(1).map((c) => { const [h, ...ls] = c.trim().split('\n'); return { k: h[0], id: h.slice(2).trim(), ls: ls.map((l) => l.trim()).filter(Boolean) } }))
