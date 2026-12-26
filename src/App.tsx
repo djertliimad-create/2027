@@ -14,6 +14,8 @@ import { CoachPage } from './pages/Coach'
 import Home from './pages/Home'
 import LabPage from './pages/LabPage'
 import { MakerPage } from './pages/Maker'
+import { MakerEdit } from './pages/MakerEdit'
+import { MakerGuide } from './pages/MakerGuide'
 import { ExamPage, ExercisePage, Exercises } from './pages/Practice'
 import { Cards, Formulas, Glossary } from './pages/Review'
 import { PrepPage } from './pages/Prep'
@@ -49,7 +51,7 @@ function Page({ r }: { r: string }) {
   if (p === 'glossary') return <Glossary />
   if (p === 'search') return <SearchPage q={plainQuery(x)} />
   if (p === 'tools') return <ToolsPage tab={x} />
-  if (p === 'maker') return <MakerPage />
+  if (p === 'maker') return x === 'guide' ? <MakerGuide /> : x === 'edit' ? <MakerEdit /> : <MakerPage />
   if (p === 'build') return <BuildPage id={x} sub={y} />
   if (p === 'sim') return <SimPage code={x ?? ''} />
   if (p === 'prep') return <PrepPage id={x} />
@@ -73,7 +75,8 @@ function Finder({ close }: { close: () => void }) {
 }
 export default function App() {
   const r = useRoute(), s = useStore(), a = useAccount(), side = useSide(), sub = useSub(), teacher = s.role === 'teacher', on = section(r), [find, setFind] = useState(false), main = useRef<HTMLElement>(null), first = useRef(true)
-  const page = r.split('/')[0], at = r.split('/').slice(1).find((x) => /^[hft]-/.test(x)), was = useRef(page)
+  // في هذه الأدوات كل عنوان فرعي صفحة كاملة: نبدأ من أعلاها
+  const page = /^(maker|build|prep)\//.test(r) ? r : r.split('/')[0], at = r.split('/').slice(1).find((x) => /^[hft]-/.test(x)), was = useRef(page)
   useEffect(() => {
     // رابط من المحادثة إلى نفس الصفحة: على الشاشة الواسعة تبقى المحادثة مفتوحة بجانبه
     if (was.current !== page || innerWidth < 1080) openTutor(null); was.current = page

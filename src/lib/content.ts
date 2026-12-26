@@ -42,7 +42,7 @@ export interface Fig { id: string; cap: string; more: string[] }
 export interface Question { q: string; right: string; wrong: string[]; why: string }
 export interface Lesson { id: string; unit: number; title: string; fr: string; minutes: number; sim: string; streams: Stream[]; extra: boolean; blocks: Block[]; quiz: Question[] }
 export interface Step { pts: number; q: string; a: Block[] }
-export interface Exercise { id: string; title: string; unit: number; streams: Stream[]; level: number; sim: string; group: string; source: string; extra: boolean; intro: Block[]; steps: Step[]; pts: number }
+export interface Exercise { id: string; title: string; unit: number; streams: Stream[]; level: number; sim: string; group: string; source: string; extra: boolean; intro: Block[]; steps: Step[]; pts: number; /** رسم وضعه الأستاذ في تمرينه */ img?: string }
 export interface Formula { id: string; unit: number; extra: boolean; name: string; tex: string; note: string }
 export interface Term { ar: string; fr: string; en: string; def: string; unit: number }
 
@@ -124,7 +124,14 @@ export type Part = (typeof PARTS)[number][0]
 const parts = (raw: string) => Object.fromEntries(raw.split(/^@/m).slice(1).map((c) => { const [h, ...ls] = c.split('\n'); return [h.trim(), parseBlocks(ls)] })) as Record<'summary' | 'data' | 'ideas' | 'apps', Block[]>
 export const PART: Record<number, ReturnType<typeof parts>> = Object.fromEntries([p1, p2, p3, p4, p5, p6, p7].map((r, i) => [i + 1, parts(r)]))
 export const LESSONS: Lesson[] = [u1, u2, u3, u4, u5, u6, u7].flatMap((r, i) => parseLessons(r, i + 1))
-export const EXERCISES: Exercise[] = split([exRaw, x1, x2, x3, x4, x5, x6, x7].join('\n'), '@ex').map((chunk) => {
+const exText = () => split([exRaw, x1, x2, x3, x4, x5, x6, x7].join('\n'), '@ex')
+/** نص التمرين كما كُتب: ليعدّل الأستاذ نسخة منه */
+export function rawEx(id: string): { intro: string; qs: { q: string; a: string }[] } | undefined {
+  const c = exText().find((x) => x.slice(0, x.indexOf('|')).trim() === id); if (!c) return
+  const [first, ...qs] = c.split(/^@q /m), cut = (s: string) => [s.split('\n')[0], s.split('\n').slice(1).join('\n').trim()]
+  return { intro: cut(first)[1], qs: qs.map((x) => { const [h, a] = cut(x); return { q: h.slice(h.indexOf('|') + 1).trim(), a } }) }
+}
+export const EXERCISES: Exercise[] = exText().map((chunk) => {
   const [first, ...qs] = chunk.split(/^@q /m)
   const [head, ...intro] = first.split('\n')
   const [id, title, u, st, level, sim, group = '', source = ''] = head.split('|').map((s) => s.trim())
