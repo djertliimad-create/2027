@@ -80,7 +80,7 @@ describe('الوحدة 7: الاهتزازات', () => {
 })
 describe('الوحدتان 6 و 7: اكتمال المحتوى', () => {
   const ex = (u: number) => EXERCISES.filter((e) => e.unit === u)
-  it('التمارين القديمة بقيت بمعرفاتها، ولكل تمرين مجموعة ومصدر', () => { for (const id of ['chem-daniell', 'chem-ester', 'osc-spring', 'osc-rlc']) expect(EXERCISES.some((e) => e.id === id)).toBe(true); for (const e of [...ex(6), ...ex(7)]) { expect(e.group && e.source, e.id).toBeTruthy(); expect(e.pts, e.id).toBeGreaterThanOrEqual(5); expect(e.steps.every((s) => s.a.length > 0)).toBe(true) } })
+  it('التمارين القديمة بقيت بمعرفاتها، ولكل تمرين مجموعة ومصدر', () => { for (const id of ['chem-daniell', 'chem-ester', 'osc-spring', 'osc-rlc']) expect(EXERCISES.some((e) => e.id === id)).toBe(true); for (const e of [...ex(6), ...ex(7)]) { expect(e.group && e.source, e.id).toBeTruthy(); expect(e.pts, e.id).toBeGreaterThanOrEqual(e.id.startsWith('bac') ? 4 : 5); /* التمرين الأول والثاني في موضوع ر/تر الرسمي على 4 */ expect(e.steps.every((s) => s.a.length > 0)).toBe(true) } })
   it('كل بيان مستعمل في تمرين، ورسم الحل في الجواب فقط', () => {
     for (const [G, u] of [[GR6, 6], [GR7, 7]] as const) for (const [id, g] of Object.entries(G)) { expect(ex(u).some((e) => figIds([...e.intro, ...e.steps.flatMap((s) => s.a)]).includes(id)), id).toBe(true); if (g.pr) { expect(ex(u).some((e) => figIds(e.intro).includes(id + '-s')), id).toBe(false); expect(ex(u).some((e) => e.steps.some((s) => figIds(s.a).includes(id + '-s'))), id).toBe(true) } }
   })
