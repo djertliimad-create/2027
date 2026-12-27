@@ -1,7 +1,10 @@
 /** البحث داخل كل المحتوى دون إنترنت: فقرات الدروس والملخصات والقوانين والتمارين والمصطلحات والمخابر. ترتيب BM25 مع تطبيع العربية والفرنسية وتصحيح الأخطاء الكتابية */
 import { UNITS, unit, type Stream } from '../content/units'
 import { SIMS } from '../sims/defs'
-import { EXERCISES, FORMULAS, LESSONS, PART, PARTS, TERMS, type Block } from './content'
+import { PARTS, type Block } from './blocks'
+import { EXERCISES } from './exercises'
+import { LESSONS, PART } from './lessons'
+import { FORMULAS, TERMS } from './refs'
 import { PAGES, plain } from './file'
 
 export type Kind = 'lesson' | 'summary' | 'formula' | 'ex' | 'term' | 'lab' | 'video' | 'page'

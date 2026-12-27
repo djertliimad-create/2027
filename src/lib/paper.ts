@@ -1,8 +1,10 @@
 /** ورقة الأستاذ: رأسها، مواضيعها، ومراجعتها قبل الطباعة */
-import { STREAMS, unit } from '../content/units'
+import { STREAMS, unit, type Stream } from '../content/units'
 import { ORD, mins, plural } from './coach'
-import { LAB, chem, grade, length, levelIn, planOf, spec, work, type Graded, type Item, type Want } from './maker'
+import { LAB, chem, grade, length, levelIn, planOf, share, spec, work, type Graded, type Item, type Want } from './maker'
 import { isMine } from './mine'
+import { EXERCISES } from './exercises'
+import { idsOf, nameOf, type Bac } from './papers'
 
 export interface Paper { id: string; w: Want; subj: Item[][]; term: number; title: string; school: string; dir: string; cls: string; date: string; /** نقاط كل سؤال في ورقة التلميذ */ show?: boolean; /** ما راجعه الأستاذ بنفسه */ ok?: string[]; at?: number }
 export const TERM = ['', 'الأول', 'الثاني', 'الثالث']
@@ -63,3 +65,6 @@ export const byHand = (p: Paper): [string, string][] => [
 /** عدد التمارين بالكلمات */
 export const count = (n: number) => plural(n, 'تمرين', 'تمرينان', 'تمارين')
 export { chem }
+const EX = new Map(EXERCISES.map((e) => [e.id, e]))
+/** موضوع رسمي في أداة الأستاذ: نقاط كل تمرين كما جاءت، موزعة على أسئلة التطبيق */
+export const sheetOf = (p: Bac, stream: Stream) => newPaper(stream, { w: { stream, units: [...new Set(idsOf(p).flat().map((id) => EX.get(id)!.unit))].sort(), min: 0, level: 0, kind: 'bac' }, title: nameOf(p), subj: p.subj.map((x) => x.flatMap((t) => { const q = Math.round(t.pts * 4), cut = share(t.at.map((id) => EX.get(id)!.pts), q); return t.at.map((id, i): Item => ({ id, q: share(EX.get(id)!.steps.map((y) => y.pts), cut[i]) })) })) })

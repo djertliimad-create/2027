@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { unit } from '../content/units'
-import type { Block } from '../lib/content'
+import type { Block } from '../lib/blocks'
 import { Blocks, Icon, Rich, slug } from './bits'
 
 /** عنوان مرقم في المصدر: «1. …» أو «I. …» */

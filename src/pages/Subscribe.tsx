@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react'
+import { use, useEffect, useState } from 'react'
 import { SERVER, api, orders, redeem, refresh, useAccount } from '../lib/account'
 import { plural } from '../lib/coach'
-import { EXERCISES } from '../lib/content'
-import { ideasOf, useSub } from '../lib/free'
+import { EXERCISES } from '../lib/catalog'
+import { useSub } from '../lib/free'
+import { ideasOf } from '../lib/ideas'
+import { loadParts } from '../lib/load'
 import { WAYS, badPay, dzd, selling, spaced, tidyPay, ways, type Order, type Pay, type Way } from '../lib/pay'
 import { set, useStore } from '../lib/store'
 import { Form, Icon } from '../ui/bits'
 import { FreeBar } from '../ui/Gate'
 import { Pass, comeBack, until, useSend } from './Account'
 
-const IDEAS = [1, 2, 3, 4, 5, 6, 7].reduce((n, u) => n + ideasOf(u).length, 0), STATE = ['ينتظر المراجعة', 'مقبول', 'مرفوض'], days = (n: number) => plural(n, 'يوم', 'يومان', 'أيام')
+const STATE = ['ينتظر المراجعة', 'مقبول', 'مرفوض'], days = (n: number) => plural(n, 'يوم', 'يومان', 'أيام')
 /** رقم حساب يُنسخ بلمسة: الخطأ في رقم واحد يضيع المال */
 function Copy({ label, show, v }: { label: string; show: string; v: string }) {
   const [ok, setOk] = useState(false)
@@ -19,6 +21,7 @@ const Contact = ({ c }: { c: string }) => (/^https:\/\//i.test(c) ? <a href={c} 
 const State = ({ o }: { o: Order }) => <em className={`ost s${o.state}`}>{STATE[o.state]}</em>
 
 export function SubscribePage() {
+  const ps = use(loadParts()), ideas = Object.keys(ps).reduce((n, u) => n + ideasOf(+u).length, 0)
   const s = useStore(), a = useAccount(), u = a.user, sub = useSub(), pay = a.cfg.pay, ws = ways(pay), open = selling(pay), [pick, setPick] = useState(() => Math.max(0, pay.plans.findIndex((p) => p.price > 0))), [way, setWay] = useState<Way>('rip'), [ref, setRef] = useState(''), [os, setOs] = useState<Order[]>([]), [sent, setSent] = useState(false), [code, setCode] = useState(''), [ok, setOk] = useState(0), f = useSend(), g = useSend()
   const plan = pay.plans[pick] ?? pay.plans[0], w = ws.includes(way) ? way : ws[0], note = pay.note || a.cfg.plan, wait = os.some((o) => o.state === 0)
   // من ينتظر القبول يعود إلى هذه الصفحة: نسأل الخادم من جديد
@@ -28,7 +31,7 @@ export function SubscribePage() {
     <FreeBar />
     {!SERVER && <section className="pane trial"><h2>هذه نسخة للمعاينة</h2><p>لا يُدفع فيها شيء ولا يُرسل منها شيء. شاهد التطبيق كما يراه:</p><div className="seg" role="radiogroup" aria-label="شاهد التطبيق كما يراه">{([[false, 'غير المشترك'], [true, 'المشترك']] as const).map(([v, l]) => <button key={l} role="radio" aria-checked={!!s.demo === v} className={!!s.demo === v ? 'on' : ''} onClick={() => set({ demo: v ? 1 : undefined })}>{l}</button>)}</div></section>}
     <div className="offers"><section className={`pane${sub ? '' : ' mine'}`}><h2>مجاني</h2><ul className="has"><li><b>كل يوم: حل تمرين واحد أو فكرة واحدة</b></li><li>كل الدروس والملخصات والبيانات والبطاقات</li><li>المخابر ثلاثية الأبعاد والاختبارات القصيرة</li><li>نصوص كل التمارين، والحل بالوقت، والموضوع التجريبي</li><li>{a.cfg.free} رسائل مع الأستاذ الذكي كل يوم</li></ul></section>
-      <section className={`pane gold${sub ? ' mine' : ''}`}><h2>مشترك</h2><ul className="has"><li><b>حلول {EXERCISES.length} تمرينا بسلم التنقيط، بلا حد يومي</b></li><li>كل الأفكار والبراهين والأخطاء الشائعة ({IDEAS})</li><li>حلول التطبيقات المباشرة، ونسخ PDF مع الحل</li><li>للأستاذ: الإجابة النموذجية وسلمها لكل فرض</li><li>{a.cfg.sub} رسالة مع الأستاذ الذكي كل يوم</li></ul></section></div>
+      <section className={`pane gold${sub ? ' mine' : ''}`}><h2>مشترك</h2><ul className="has"><li><b>حلول {EXERCISES.length} تمرينا بسلم التنقيط، بلا حد يومي</b></li><li>كل الأفكار والبراهين والأخطاء الشائعة ({ideas})</li><li>حلول التطبيقات المباشرة، ونسخ PDF مع الحل</li><li>للأستاذ: الإجابة النموذجية وسلمها لكل فرض</li><li>{a.cfg.sub} رسالة مع الأستاذ الذكي كل يوم</li></ul></section></div>
 
     <h2 className="stepname"><i>1</i> اختر المدة</h2>
     <div className="prices" role="radiogroup" aria-label="مدة الاشتراك">{pay.plans.map((p, i) => <button key={i} role="radio" aria-checked={pick === i} disabled={open && !p.price} className={pick === i ? 'on' : ''} onClick={() => setPick(i)}><b>{p.t}</b><span className="dz">{p.price ? <bdi>{dzd(p.price)}</bdi> : <small>السعر لم يُحدد بعد</small>}</span><small>{days(p.days)}</small></button>)}</div>

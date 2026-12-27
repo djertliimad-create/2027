@@ -1,14 +1,13 @@
-import { useEffect, useState } from 'react'
+import { lazy, useState } from 'react'
 import { STREAMS, unit } from '../content/units'
-import { CHECK, READ, TIPS, dueCards, isDone, levels, makePlan, mins, perPoint, phases, plural, rhythm, suggest, total, type Item } from '../lib/coach'
-import { EXERCISES, LESSONS } from '../lib/content'
-import { classes, useAccount, type Class } from '../lib/account'
-import { refTitle } from '../lib/file'
-import { day, daysTo, get, set, useStore } from '../lib/store'
+import { CHECK, READ, TIPS, calendar, dueCards, dueErrs, isDone, levels, makePlan, mins, perPoint, phases, plural, rhythm, suggest, total, type Item } from '../lib/coach'
+import { EXERCISES, LESSONS, titleOf } from '../lib/catalog'
+import { day, daysTo, get, set, useStore, type Day } from '../lib/store'
 import { recent } from '../lib/tutor'
-import { Chat } from '../ui/Chat'
 import { Icon, Rich } from '../ui/bits'
+import { Homework, useClasses } from '../ui/Homework'
 
+const Chat = lazy(() => import('../ui/Chat').then((m) => ({ default: m.Chat })))
 const num = (v: number) => String(+v.toFixed(1)).replace('.', ',')
 const TABS = [['', 'اليوم'], ['ask', 'اسأل الأستاذ'], ['time', 'تنظيم الوقت']] as const
 export function CoachPage({ tab, id }: { tab?: string; id?: string }) {
@@ -19,35 +18,32 @@ export function CoachPage({ tab, id }: { tab?: string; id?: string }) {
 }
 function AskTab({ id = '' }: { id?: string }) {
   const past = recent().filter((r) => r && r !== id).slice(0, 6)
-  return <div className="asktab"><Chat key={id} id={id} />{(past.length > 0 || id) && <aside><h2>محادثاتك</h2>{id && <a href="#coach/ask">محادثة عامة</a>}{past.map((r) => <a key={r} href={`#coach/ask/${r}`}><Rich s={refTitle(r) ?? r} /></a>)}</aside>}</div>
+  return <div className="asktab"><Chat key={id} id={id} />{(past.length > 0 || id) && <aside><h2>محادثاتك</h2>{id && <a href="#coach/ask">محادثة عامة</a>}{past.map((r) => <a key={r} href={`#coach/ask/${r}`}><Rich s={titleOf(r) ?? r} /></a>)}</aside>}</div>
 }
-const ICON = { cards: 'cards', lesson: 'book', ex: 'pen', exam: 'clock' }, LABEL = { cards: 'مراجعة', lesson: 'درس', ex: 'تمرين بالوقت', exam: 'امتحان كامل' }
-const name = (x: Item) => (x.k === 'cards' ? 'بطاقات القوانين المستحقة' : x.k === 'exam' ? 'موضوع تجريبي كامل' : refTitle(`${x.k}-${x.id}`) ?? '')
-/** واجبات أستاذ القسم، إن كان للتلميذ حساب وقسم */
-export function useClasses() {
-  const a = useAccount(), [cs, setCs] = useState<Class[]>()
-  useEffect(() => { if (!a.user) { setCs(undefined); return } let on = true; classes().then((x) => on && setCs(x), () => on && setCs([])); return () => { on = false } }, [a.user?.id])
-  return [cs, setCs] as const
-}
-export function Homework({ cs }: { cs: Class[] }) {
-  const s = useStore(), now = day(), xs = cs.flatMap((c) => c.tasks.map((t) => ({ ...t, by: c.teacher, ok: t.ref.startsWith('ex-') ? !!s.marks[t.ref.slice(3)] || !!s.ex[t.ref.slice(3)] : !!s.done[t.ref.slice(7)] }))).filter((t) => refTitle(t.ref) && (!t.ok || t.due >= now)).sort((a, b) => +a.ok - +b.ok || (a.due < b.due ? -1 : 1)).slice(0, 8)
-  if (!xs.length) return null
-  return <section className="pane"><h2>واجبات أستاذك</h2><ul className="plan">{xs.map((t) => <li key={t.id} className={t.ok ? 'ok' : ''}><a href={`#${t.ref}`}><Icon n={t.ok ? 'check' : 'pen'} /><span><b><Rich s={refTitle(t.ref)!} /></b><small>{t.by && `${t.by} · `}{t.ok ? 'منجز' : t.due < now ? `فات موعده (${dm(t.due)})` : `قبل ${dm(t.due)}`}{t.note && ` · ${t.note}`}</small></span></a></li>)}</ul></section>
-}
-export const dm = (d: string) => `${+d.slice(8)}/${+d.slice(5, 7)}`
+const ICON = { cards: 'cards', errs: 'again', lesson: 'book', ex: 'pen', exam: 'clock' }, LABEL = { cards: 'مراجعة', errs: 'كراس الأخطاء', lesson: 'درس', ex: 'تمرين بالوقت', exam: 'امتحان كامل' }
+const name = (x: Item) => (x.k === 'cards' ? 'بطاقات القوانين المستحقة' : x.k === 'errs' ? 'أسئلة أخطأت فيها حان وقت إعادتها' : x.k === 'exam' ? 'موضوع تجريبي كامل' : titleOf(`${x.k}-${x.id}`) ?? '')
 function Today() {
   const s = useStore(), now = day(), [cs] = useClasses(), p = s.plan?.day === now && s.plan.stream === s.stream ? s.plan : undefined, all = p?.items.reduce((a, x) => a + x.min, 0) ?? 0, ok = p?.items.filter((x) => isDone(x, s, now)).length ?? 0, r = rhythm(s), lv = levels(s), left = daysTo(s.examDate)
   const make = (m: number) => set({ plan: makePlan(get(), m, now) }), weak = lv.filter((l) => l.started).sort((a, b) => a.v - b.v)[0]
   return <div className="coach"><div>
     <section className="pane"><h2>خطة اليوم</h2><p className="muted">كم من الوقت عندك اليوم للفيزياء؟</p><div className="chips" role="group" aria-label="وقت اليوم">{[30, 60, 90, 120, total(s.stream)].map((m) => <button key={m} aria-pressed={p?.mins === m} className={p?.mins === m ? 'on' : ''} onClick={() => make(m)}>{m === 60 ? 'ساعة' : m === 90 ? 'ساعة ونصف' : m === 120 ? 'ساعتان' : m > 120 ? 'نصف يوم' : `${m} دقيقة`}</button>)}</div>
-      {p && <><ul className="plan">{p.items.map((x) => { const d = isDone(x, s, now); return <li key={x.k + x.id} className={d ? 'ok' : ''}><a href={x.k === 'exam' ? '#exam' : x.k === 'cards' ? '#review' : `#${x.k}-${x.id}`}><Icon n={d ? 'check' : ICON[x.k]} /><span><b><Rich s={name(x)} /></b><small>{LABEL[x.k]}{x.k === 'lesson' && ` · ${unit(LESSONS.find((l) => l.id === x.id)!.unit).short}`}{x.k === 'ex' && ` · ${unit(EXERCISES.find((l) => l.id === x.id)!.unit).short}`}</small></span><em>{x.min} د</em></a></li> })}</ul>
+      {p && <><ul className="plan">{p.items.map((x) => { const d = isDone(x, s, now); return <li key={x.k + x.id} className={d ? 'ok' : ''}><a href={x.k === 'exam' ? '#exam' : x.k === 'cards' ? '#review' : x.k === 'errs' ? '#errors' : `#${x.k}-${x.id}`}><Icon n={d ? 'check' : ICON[x.k]} /><span><b><Rich s={name(x)} /></b><small>{LABEL[x.k]}{x.k === 'lesson' && ` · ${unit(LESSONS.find((l) => l.id === x.id)!.unit).short}`}{x.k === 'ex' && ` · ${unit(EXERCISES.find((l) => l.id === x.id)!.unit).short}`}</small></span><em>{x.min} د</em></a></li> })}</ul>
         <p className="muted">{ok === p.items.length ? 'أنهيت عمل اليوم. غدا خطة جديدة.' : `${mins(all)} في المجموع. خذ 5 دقائق راحة بعد كل 40 دقيقة عمل.`}</p></>}</section>
     {cs && <Homework cs={cs} />}
+    <Days />
     <section className="pane"><h2>إيقاعك</h2><p>{r.left === 0 ? `أنهيت كل الدروس. ${left > 0 ? `بقي ${plural(left, 'يوم', 'يومان', 'أيام')} للامتحان: ` : ''}ركز على المواضيع الكاملة بالوقت.` : left <= 0 ? 'موعد الامتحان المسجل قد مضى. عدّله من الصفحة الرئيسية.' : r.every >= 1 ? `بقي ${plural(r.left, 'درس', 'درسان', 'دروس')} و${plural(left, 'يوم', 'يومان', 'أيام')}. درس كل ${r.every < 2 ? 'يوم' : plural(Math.floor(r.every), 'يوم', 'يومان', 'أيام')} يكفي لإنهاء البرنامج قبل شهر ونصف من الامتحان، وتبقى تلك المدة للمواضيع الكاملة.` : `بقي ${plural(r.left, 'درس', 'درسان', 'دروس')} و${plural(left, 'يوم', 'يومان', 'أيام')}. الوقت ضيق: ادرس الملخص وأهم الأفكار لكل وحدة، ثم انتقل مباشرة إلى تمارينها.`}</p></section></div>
     <div><section className="pane"><h2>مستواك في كل وحدة</h2><ul className="levels">{lv.map((l) => <li key={l.n}><a href={`#unit-${l.n}`}><span>{unit(l.n).short}</span><i role="img" aria-label={`${Math.round(l.v * 100)} من 100`}><u style={{ width: `${Math.max(l.started ? 3 : 0, l.v * 100)}%` }} /></i><b dir="ltr">{Math.round(l.v * 100)}%</b></a><small>{l.started ? `${l.lessons} من ${l.of} دروس، ${l.tried ? plural(l.tried, 'تمرين', 'تمرينان', 'تمارين') : 'لا تمارين'} بعلامة` : 'لم تبدأها بعد'}</small></li>)}</ul><p className="muted">تقدير من الدروس المنجزة والاختبارات القصيرة وعلامات التمارين.</p></section>
       {weak && <section className="pane"><h2>تدرب على نقطة ضعفك</h2><p>أضعف وحدة بدأتها: {unit(weak.n).short}.</p><ul className="plan">{suggest(s, 3, now, weak.n).map((e) => <li key={e.id}><a href={`#ex-${e.id}`}><Icon n="pen" /><span><b>{e.title}</b><small>{num(e.pts)} نقاط</small></span></a></li>)}</ul></section>}
       <section className="pane"><h2>الصعب مشروح بالصوت</h2><p>لكل تمرين صعب ولكل فكرة شرح على السبورة: الفكرة، ثم مفتاح كل سؤال، ثم الحل سطرا سطرا.</p><a className="btn ghost sm" href="#teach"><Icon n="play" s={16} /> الأستاذ يشرح</a></section>
-      <section className="pane"><h2>المراجعة</h2><p>{dueCards(s, now) ? `${plural(dueCards(s, now), 'بطاقة', 'بطاقتان', 'بطاقات')} مستحقة اليوم.` : 'لا بطاقات مستحقة اليوم.'} <a href="#review">افتح البطاقات</a></p>{s.exams.length > 0 && <p>آخر المواضيع: {s.exams.slice(-4).map((e) => `${num(e.m)}/20`).join('، ')}.</p>}</section></div></div>
+      <section className="pane"><h2>المراجعة</h2><p>{dueCards(s, now) ? `${plural(dueCards(s, now), 'بطاقة', 'بطاقتان', 'بطاقات')} مستحقة اليوم.` : 'لا بطاقات مستحقة اليوم.'} <a href="#review">افتح البطاقات</a></p>{Object.keys(s.errs ?? {}).length > 0 && <p>{dueErrs(s, now).length ? `${plural(dueErrs(s, now).length, 'خطأ', 'خطآن', 'أخطاء')} للإعادة اليوم.` : 'لا أخطاء للإعادة اليوم.'} <a href="#errors">كراس الأخطاء</a></p>}<p>10 أسئلة مخلوطة من كل ما بدأته. <a href="#mix">تدريب مختلط</a></p>{s.exams.length > 0 && <p>آخر المواضيع: {s.exams.slice(-4).map((e) => `${num(e.m)}/20`).join('، ')}.</p>}</section></div></div>
+}
+const WEEK = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت']
+const tally = (d: Day) => [d.l && plural(d.l, 'درس', 'درسان', 'دروس'), d.s && `${plural(d.s, 'سؤال', 'سؤالان', 'أسئلة')} من التمارين`, d.q && `${plural(d.q, 'سؤال', 'سؤالان', 'أسئلة')} من الاختبارات القصيرة`, d.c && plural(d.c, 'بطاقة', 'بطاقتان', 'بطاقات')].filter(Boolean).join('، ')
+/** آخر 5 أسابيع: لون أقوى ليوم عمل فيه أكثر. لا سلاسل ولا عقوبة على يوم راحة */
+function Days() {
+  const s = useStore(), cs = calendar(s), last = cs.filter((c) => !c.later).slice(-7), n = last.filter((c) => c.v).length, sum = (k: 's' | 'q' | 'c' | 'l') => last.reduce((a, c) => a + (c.day?.[k] ?? 0), 0), lv = (v: number) => (v === 0 ? 0 : v < 8 ? 1 : v < 20 ? 2 : 3)
+  return <section className="pane"><h2>أيام دراستك</h2><p>{n ? `درست ${plural(n, 'يوما', 'يومين', 'أيام')} من آخر 7 أيام: ${tally({ l: sum('l'), s: sum('s'), q: sum('q'), c: sum('c') })}.` : 'يُلوَّن كل يوم تحل فيه سؤالا أو تراجع بطاقة أو تنهي درسا. ساعة كل يوم أنفع من سبع ساعات في يوم واحد.'}</p>
+    <div className="cal" role="img" aria-label={`عملت ${cs.filter((c) => c.v).length} يوما في آخر 5 أسابيع`}>{WEEK.map((d) => <small key={d}>{d}</small>)}{cs.map((c) => <i key={c.k} className={c.later ? 'later' : `v${lv(c.v)}`} title={c.day ? tally(c.day) : undefined}>{c.n}</i>)}</div></section>
 }
 function TimeTab() {
   const s = useStore(), st = STREAMS[s.stream], ps = phases([6, 7, 7], s.stream), T = total(s.stream), pp = perPoint(s.stream), [pts, setPts] = useState('1,5'), v = parseFloat(pts.replace(',', '.')), hm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`

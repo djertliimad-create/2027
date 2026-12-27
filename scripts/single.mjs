@@ -2,9 +2,10 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'fs'
 import { build } from 'vite'
 import react from '@vitejs/plugin-react'
+import { catalog } from './catalog.ts'
 const root = new URL('..', import.meta.url).pathname, b64 = (f) => readFileSync(f).toString('base64')
 const woff2only = { name: 'woff2-only', enforce: 'pre', transform: (c, id) => (id.includes('katex') && id.endsWith('.css') ? c.replace(/,url\([^)]*\.(woff|ttf)\) format\("[a-z]+"\)/g, '') : null) }
-const out = await build({ root, configFile: false, logLevel: 'warn', base: './', plugins: [woff2only, react()], build: { write: false, copyPublicDir: false, assetsInlineLimit: () => true, cssCodeSplit: false, chunkSizeWarningLimit: 9e3, rolldownOptions: { output: { codeSplitting: false } } } })
+const out = await build({ root, configFile: false, logLevel: 'warn', base: './', plugins: [woff2only, catalog(), react()], build: { write: false, copyPublicDir: false, assetsInlineLimit: () => true, cssCodeSplit: false, chunkSizeWarningLimit: 9e3, rolldownOptions: { output: { codeSplitting: false } } } })
 const files = [out].flat()[0].output, js = files.filter((f) => f.type === 'chunk'), css = files.find((f) => f.fileName.endsWith('.css'))
 if (js.length !== 1) throw new Error(`expected one script, got ${js.length}`)
 const img = Object.fromEntries(readdirSync(`${root}public/labs`).map((f) => [f.replace('.webp', ''), `data:image/webp;base64,${b64(`${root}public/labs/${f}`)}`]))

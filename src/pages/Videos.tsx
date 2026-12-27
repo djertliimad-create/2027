@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { UNITS, unit } from '../content/units'
-import { LESSONS, core } from '../lib/content'
+import { LESSONS, core } from '../lib/catalog'
 import { set, useStore } from '../lib/store'
 import { VIDEOS, VKINDS, plain, type Video } from '../lib/videos'
 import { Icon, Txt } from '../ui/bits'

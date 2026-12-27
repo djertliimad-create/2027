@@ -2,9 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import { ApiError, SERVER, account, onLeave, setLeft } from './account'
 import { recheck } from './evaltex'
-import { fileFor } from './file'
 import { compose, quote, systemFor, type Msg, type Source } from './prompt'
-import { passages } from './search'
 import { canOpen, subscribed } from './free'
 import { get } from './store'
 
@@ -81,7 +79,10 @@ export const verify = (t: string) => { try { return recheck(t.replace(/\\\(([\s\
 export async function ask(ref: string, text: string, img?: string, web = false) {
   const c = chats[ref] ?? none, e = engine(); if (c.busy || (e !== 'server' && e !== 'sample')) return
   const msgs = text || img ? [...c.msgs, { r: 'u' as const, t: text, ...(img && { img }) }] : c.msgs; if (msgs.at(-1)?.r !== 'u') return
-  web &&= canWeb(); const role = get().role, q = msgs.at(-1)!.t, ps = passages(q, get().stream, { sol: role === 'teacher' && subscribed(get(), account()), skip: ref, ...(ref && { budget: 4000, n: 4 }) }), refs = ps.map((p) => p.ref)
+  web &&= canWeb(); const role = get().role, q = msgs.at(-1)!.t
+  patch(ref, { msgs, busy: true, web: false, err: undefined, at: Date.now() })
+  const mods = await Promise.all([import('./brief'), import('./search')]).catch(() => null); if (!mods) { patch(ref, { busy: false, err: 'net' }); return } if (!chats[ref]?.busy) return
+  const [{ fileFor }, { passages }] = mods, ps = passages(q, get().stream, { sol: role === 'teacher' && subscribed(get(), account()), skip: ref, ...(ref && { budget: 4000, n: 4 }) }), refs = ps.map((p) => p.ref)
   const ctl = new AbortController(); live.set(ref, ctl); patch(ref, { msgs: [...msgs, { r: 'a', t: '' }], busy: true, web: false, err: undefined, at: Date.now() }); save()
   let got = '', raf = 0, src: Source[] = []
   const show = () => { raf = 0; if (live.get(ref) === ctl) patch(ref, { msgs: [...msgs, { r: 'a', t: got }] }) }

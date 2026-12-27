@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EXERCISES, PART, type Block } from '../src/lib/content'
-import { PER_DAY, appKey, ideaRows, ideasOf, leftToday, opened, placeOf, spend, subscribed } from '../src/lib/free'
+import { PER_DAY, leftToday, opened, placeOf, spend, subscribed } from '../src/lib/free'
+import { appKey, ideaRows, ideasOf } from '../src/lib/ideas'
 import { merge, tidy } from '../src/lib/store'
 
 const D = '2026-12-26', E = '2026-12-27', N = [1, 2, 3, 4, 5, 6, 7]

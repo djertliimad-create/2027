@@ -1,40 +1,46 @@
-import { useEffect, useState } from 'react'
+import { use, useEffect, useState } from 'react'
 import { STREAMS, UNITS, unit } from '../content/units'
-import { EXERCISES, core, forStream, theory, type Exercise } from '../lib/content'
+import type { Exercise } from '../lib/blocks'
+import { EXERCISES, core, exercise, forStream, theory, type ExMeta } from '../lib/catalog'
+import { loadEx, loadParts } from '../lib/load'
 import { CHECK, ORD, READ, budget, examReview, mins, mmss, noteTry, pace, phases, plural, review, spent, total } from '../lib/coach'
 import { day, set, useStore, type Exam as E } from '../lib/store'
 import { openTutor } from '../lib/tutor'
 import { Blocks, Icon, Rich } from '../ui/bits'
-import { Fab } from '../ui/Chat'
-import { FreeBar, LockBtn, LockCard } from '../ui/Gate'
-import { canOpen, explained, ideasIn, subscribed, teachHref, useOpen } from '../lib/free'
+import { Fab } from '../ui/Fab'
+import { FreeBar, LockBtn } from '../ui/Gate'
+import { Steps } from '../ui/Steps'
+import { canOpen, explained, subscribed, useOpen } from '../lib/free'
+import { ideasIn, teachHref } from '../lib/ideas'
 import { go } from '../lib/route'
 import { account } from '../lib/account'
 import { bacOf, nameOf, placeIn, worth } from '../lib/papers'
-import { ExGroups } from './Units'
+import { ExGroups } from '../ui/ExList'
 
 const n = (v: number) => String(+v.toFixed(2)).replace('.', ',')
+/** شروط القائمة تبقى حين يفتح تمرينا ثم يرجع */
+let kept = { u: 0, level: '', src: '', state: '', n: 30 }
 export function Exercises() {
-  const s = useStore(), [u, setU] = useState(0), xs = forStream(EXERCISES, s.stream).filter((e) => !u || e.unit === u)
-  return <><header className="top"><h1>تمارين محلولة</h1><p>{EXERCISES.length} تمرينا: مواضيع بكالوريا بصياغة جديدة، ونماذج اختبارات، وتمارين أصلية. كل سؤال بنقطته. حاول أولا، أو حل بالوقت كما في الامتحان، ثم اكشف الحل وصحح لنفسك.</p><p className="credit">المواضيع والنماذج مأخوذة من ملفات الأساتذة بن ثابت مختار وفكراش إلياس ومحفوظ صابر وعبد القادر قزوري وخالد سعيدي ومدور سيف الدين وبلعمري براهيم ومرازقة العيد وقطار أحمد يسين ومكي يونس وزملائهم المذكورين مع كل تمرين. الصياغة والحلول والرسوم من إعداد التطبيق ولم يراجعها أصحابها.</p><div className="acts"><a className="btn" href="#exam"><Icon n="clock" /> موضوع تجريبي كامل</a><a className="btn ghost" href="#bac"><Icon n="book" s={18} /> البكالوريات السابقة</a><a className="btn ghost" href="#teach"><Icon n="play" s={18} /> الأستاذ يشرح الصعبة</a></div></header><FreeBar />
-    <div className="wrap"><div className="chips">{[{ n: 0, short: 'الكل' }, ...UNITS.filter((x) => x.streams.includes(s.stream))].map((x) => <button key={x.n} className={u === x.n ? 'on' : ''} onClick={() => setU(x.n)}>{x.short}</button>)}</div>{(u ? [u] : [...new Set(xs.map((e) => e.unit))]).map((k) => <section key={k}>{!u && <h2>{unit(k).short}</h2>}<ExGroups xs={xs.filter((e) => e.unit === k)} /></section>)}</div></>
-}
-function Steps({ e, open, marks, mark }: { e: Exercise; open: boolean; marks: Record<string, number>; mark: (k: string, v: number) => void }) {
-  const [show, setShow] = useState<Record<number, boolean>>({}), id = `ex-${e.id}`, free = useOpen(id), see = (i: number) => setShow((o) => ({ ...o, [i]: true }))
-  return <>{open && !free && <LockCard k={id} t={e.title}>حل هذا التمرين مقفل: {e.steps.length} أسئلة محلولة خطوة خطوة مع سلم التنقيط.</LockCard>}<ol className="steps">{e.steps.map((q, i) => { const k = `${e.id}:${i}`, vis = free && (open || show[i]); return <li key={i}><p className="q"><Rich s={q.q} /> <em>{n(q.pts)} ن</em></p>
-    {!vis && !open && (free ? <button className="btn ghost sm" onClick={() => see(i)}>اكشف الحل</button> : <LockBtn k={id} t={e.title} label="اكشف الحل" then={() => see(i)} />)}
-    {vis && <div className="sol"><Blocks bs={q.a} /><div className="grade" role="group" aria-label="قيّم إجابتك"><span>إجابتي:</span>{([['كاملة', 1], ['جزئية', 0.5], ['خاطئة', 0]] as const).map(([l, f]) => <button key={l} aria-pressed={marks[k] === q.pts * f} className={marks[k] === q.pts * f ? 'on' : ''} onClick={() => mark(k, q.pts * f)}>{l}</button>)}</div></div>}</li> })}</ol></>
+  const s = useStore(), [f, setF] = useState(kept), u = UNITS[f.u - 1]?.streams.includes(s.stream) ? f.u : 0, put = (x: Partial<typeof kept>, n = 30) => { kept = { ...f, ...x, n }; setF(kept) }
+  const all = forStream(EXERCISES, s.stream), xs = all.filter((e) => { const m = s.marks[e.id]; return (!u || e.unit === u) && (!f.level || e.level === +f.level) && (!f.src || (f.src === 'bac') === !!placeIn(e.id)) && (!f.state || (f.state === 'new' ? !m && !s.ex[e.id] : f.state === 'again' ? !!m && m.m < 0.75 : !!m && m.m >= 0.75)) }), some = xs.slice(0, f.n)
+  return <><header className="top"><h1>تمارين محلولة</h1><p>{plural(all.length, 'تمرين', 'تمرينان', 'تمارين')} لشعبتك: مواضيع بكالوريا بصياغة جديدة، ونماذج اختبارات، وتمارين أصلية. كل سؤال بنقطته. حاول أولا، أو حل بالوقت كما في الامتحان، ثم اكشف الحل وصحح لنفسك.</p><div className="acts"><a className="btn" href="#exam"><Icon n="clock" /> موضوع تجريبي كامل</a><a className="btn ghost" href="#bac"><Icon n="book" s={18} /> البكالوريات السابقة</a><a className="btn ghost" href="#teach"><Icon n="play" s={18} /> الأستاذ يشرح الصعبة</a></div></header><FreeBar />
+    <div className="wrap"><div className="chips">{[{ n: 0, short: 'الكل' }, ...UNITS.filter((x) => x.streams.includes(s.stream))].map((x) => <button key={x.n} aria-pressed={u === x.n} className={u === x.n ? 'on' : ''} onClick={() => put({ u: x.n })}>{x.short}</button>)}</div>
+      <div className="filters">{([['level', 'المستوى', [['', 'الكل'], ['1', 'سهل'], ['2', 'متوسط'], ['3', 'صعب']]], ['src', 'المصدر', [['', 'الكل'], ['bac', 'بكالوريا'], ['own', 'تمارين أخرى']]], ['state', 'عملي', [['', 'الكل'], ['new', 'لم أحلها'], ['again', 'للإعادة'], ['ok', 'متقنة']]]] as const).map(([k, l, os]) => <label key={k}><span>{l}</span><select value={f[k]} onChange={(e) => put({ [k]: e.target.value })}>{os.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>)}<p role="status">{xs.length ? plural(xs.length, 'تمرين', 'تمرينان', 'تمارين') : 'لا تمرين'}</p></div>
+      {!xs.length && <div className="aside"><p>لا يوجد تمرين بهذه الشروط.</p><button className="btn sm" onClick={() => put({ level: '', src: '', state: '' })}>أزل الشروط</button></div>}
+      {(u ? [u] : [...new Set(some.map((e) => e.unit))]).map((k) => <section key={k}>{!u && <h2>{unit(k).short}</h2>}<ExGroups xs={some.filter((e) => e.unit === k)} /></section>)}
+      {some.length < xs.length && <button className="btn ghost more" onClick={() => put({}, f.n + 30)}>أظهر المزيد ({xs.length - some.length})</button>}<p className="credit">المواضيع والنماذج مأخوذة من ملفات الأساتذة بن ثابت مختار وفكراش إلياس ومحفوظ صابر وعبد القادر قزوري وخالد سعيدي ومدور سيف الدين وبلعمري براهيم ومرازقة العيد وقطار أحمد يسين ومكي يونس وزملائهم المذكورين مع كل تمرين. الصياغة والحلول والرسوم من إعداد التطبيق ولم يراجعها أصحابها.</p></div></>
 }
 /** ساعة تتحرك كل ثانية ما دام العمل جاريا */
 function useTick(on: boolean) { const [, t] = useState(0); useEffect(() => { if (!on) return; const i = setInterval(() => t((v) => v + 1), 1000); return () => clearInterval(i) }, [on]) }
 const Ask = ({ id }: { id: string }) => <button className="btn ghost sm" onClick={() => openTutor(id)}><Icon n="coach" s={18} /> اسأل الأستاذ</button>
 interface Run { on: number; since: number; log: number[]; end?: number }
 export function ExercisePage({ id }: { id: string }) {
-  const s = useStore(), open = useOpen(`ex-${id}`), e = EXERCISES.find((x) => x.id === id), [marks, setMarks] = useState<Record<string, number>>({}), [run, setRun] = useState<Run>(), going = !!run && !run.end, done = !!e && Object.keys(marks).length === e.steps.length
+  const s = useStore(), open = useOpen(`ex-${id}`), meta = exercise(id), e = meta && use(loadEx([id]))[0], [marks, setMarks] = useState<Record<string, number>>({}), [run, setRun] = useState<Run>(), going = !!run && !run.end, done = !!e && Object.keys(marks).length === e.steps.length
   useTick(going)
   const got = Object.values(marks).reduce((a, b) => a + b, 0), sec = run ? run.log.map((t, i) => t + (going && i === run.on ? (Date.now() - run.since) / 1000 : 0)) : [], time = sec.reduce((a, b) => a + b, 0)
   useEffect(() => { if (done && e) set((o) => ({ ex: { ...o.ex, [id]: 1 }, marks: { ...o.marks, [id]: { m: got / e.pts, d: day(), ...(run?.end && { t: Math.round(time) }) } } })) }, [done, got, id])
   if (!e) return <p className="aside">هذا التمرين غير موجود. <a href="#exercises">كل التمارين</a></p>
+  use(loadParts([e.unit]))
   const u = unit(e.unit), same = ideasIn(id, e.unit), all = budget(e.pts, s.stream), last = s.marks[id]
   const to = (on: number) => setRun({ on, since: Date.now(), log: sec }), stop = () => { setRun({ ...run!, log: sec, end: Date.now() }); if (!canOpen(`ex-${id}`)) noteTry(`ex-${id}`); scrollTo(0, 0) }, left = going ? budget(e.steps[run.on].pts, s.stream) * 60 - sec[run.on] : 0
   return <article className="prose solo"><header style={{ background: u.color }}><a href="#exercises">التمارين · {u.short}</a><h1>{e.title}</h1><p>{n(e.pts)} نقاط · {mins(all)} في الامتحان{e.source && ` · ${e.source}`}</p></header>
@@ -59,15 +65,15 @@ export function Times({ rows }: { rows: { k: string; t: number; b: number }[] })
   return <ul className="times">{rows.map((r) => <li key={r.k}><span>{r.k}</span><i className={r.t > r.b ? 'over' : ''} role="img" aria-label={`${mins(r.t / 60)} من ${mins(r.b / 60)}`}><u style={{ width: `${(100 * r.t) / max}%` }} /><s style={{ insetInlineStart: `${(100 * r.b) / max}%` }} /></i>{max >= 3600 ? <bdi>{Math.round(r.t / 60)} من {Math.round(r.b / 60)} د</bdi> : <bdi dir="ltr">{mmss(r.t)} / {mmss(r.b)}</bdi>}</li>)}<li className="tkey">الخط العمودي هو الحصة حسب النقاط.</li></ul>
 }
 /** كيمياء + فيزياء + ثالث من وحدة مختلفة. نختار الوحدة أولا حتى لا تطغى الوحدة الأكثر تمارين. */
-export const pickPaper = (xs: Exercise[], rnd = Math.random) => {
+export const pickPaper = (xs: ExMeta[], rnd = Math.random) => {
   const r = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)], all = [...new Set(xs.map((e) => e.unit))], of = (k: string) => r(all.filter((u) => unit(u).kind === k)), a = of('كيمياء'), b = of('فيزياء')
   return [a, b, r(all.filter((u) => u !== a && u !== b))].map((u) => r(xs.filter((e) => e.unit === u)).id)
 }
-const Paper = ({ ids, title }: { ids: string[]; title: (i: number) => string }) => <>{ids.map((id, i) => { const e = EXERCISES.find((x) => x.id === id)!; return <article key={id} className="prose solo"><h2>{title(i)}: {e.title} <em>{unit(e.unit).short}</em></h2><Blocks bs={e.intro} /><ol className="steps">{e.steps.map((q, j) => <li key={j}><p className="q"><Rich s={q.q} /></p></li>)}</ol></article> })}</>
+const Paper = ({ ids, title }: { ids: string[]; title: (i: number) => string }) => <>{use(loadEx(ids)).map((e, i) => { const id = e.id; return <article key={id} className="prose solo"><h2>{title(i)}: {e.title} <em>{unit(e.unit).short}</em></h2><Blocks bs={e.intro} /><ol className="steps">{e.steps.map((q, j) => <li key={j}><p className="q"><Rich s={q.q} /></p></li>)}</ol></article> })}</>
 export function ExamPage() {
   const s = useStore(), x = s.exam, dur = (x ? STREAMS[x.stream] : STREAMS[s.stream]).hours * 3600e3, left = x ? x.start + dur - Date.now() : 0, st = STREAMS[s.stream]
   useTick(!!x && !x.end)
-  const es = (x?.ids ?? []).map((i) => EXERCISES.find((e) => e.id === i)!).filter(Boolean), of = es.map((e) => (x?.bac && worth(e.id)) || e.pts), raw = of.reduce((a, b) => a + b, 0) || 1, pts = of.map((v) => (20 * v) / raw), all = es.reduce((a, e) => a + e.steps.length, 0), marked = Object.keys(x?.marks ?? {}).length, got = es.map((e) => e.steps.reduce((a, _, j) => a + (x?.marks[`${e.id}:${j}`] ?? 0), 0) / e.pts), tot = got.reduce((a, v, i) => a + v * pts[i], 0)
+  const es = x ? use(loadEx(x.ids)) : [], of = es.map((e) => (x?.bac && worth(e.id)) || e.pts), raw = of.reduce((a, b) => a + b, 0) || 1, pts = of.map((v) => (20 * v) / raw), all = es.reduce((a, e) => a + e.steps.length, 0), marked = Object.keys(x?.marks ?? {}).length, got = es.map((e) => e.steps.reduce((a, _, j) => a + (x?.marks[`${e.id}:${j}`] ?? 0), 0) / e.pts), tot = got.reduce((a, v, i) => a + v * pts[i], 0)
   const up = (q: Partial<E>) => x && set({ exam: { ...x, ...q } }), log = () => spent(x!), to = (on?: number) => up({ on, since: on === undefined ? undefined : Date.now(), log: log() })
   // انتهاء الوقت يُحسب من ساعة البداية، حتى لو فُتحت الصفحة بعده
   const finish = () => { const end = Math.min(Date.now(), x!.start + dur); up({ end, log: spent({ ...x!, end }), on: undefined, since: undefined }); if (!subscribed(s, account())) noteTry('exam'); scrollTo(0, 0) }

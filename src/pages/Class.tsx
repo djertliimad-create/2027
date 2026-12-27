@@ -2,15 +2,14 @@ import { useEffect, useState } from 'react'
 import { STREAMS, UNITS, unit } from '../content/units'
 import { SERVER, classes, say, useAccount, type Class, type Pupil } from '../lib/account'
 import { levels, mins, plural } from '../lib/coach'
-import { EXERCISES, LESSONS } from '../lib/content'
-import { refTitle } from '../lib/file'
+import { EXERCISES, LESSONS, titleOf } from '../lib/catalog'
 import { addDays, day } from '../lib/store'
 import { Form, Icon, Rich } from '../ui/bits'
 import { useSend } from './Account'
-import { dm } from './Coach'
+import { dm } from '../ui/Homework'
+import { TeacherTools } from '../ui/TeacherTools'
 
 const num = (v: number) => String(+v.toFixed(1)).replace('.', ',')
-const TOOLS = [['prep', 'book', 'حضّر درسا', 'مذكرة بالأهداف ومراحل الحصة والوقت، جاهزة للطباعة'], ['build', 'cube', 'أنشئ محاكاة', 'اختر الظاهرة، اضبط القيم، وأضف أسئلتك'], ['maker', 'text', 'اصنع فرضا أو اختبارا', 'فرض، اختبار فصلي أو بكالوريا تجريبية، مع شبكة التصحيح'], ['exam', 'clock', 'موضوع تجريبي', 'ثلاثة تمارين من 20 نقطة، جاهزة للعرض على القسم'], ['exercises', 'pen', 'التمارين المحلولة', 'بسلم التنقيط، مصنفة حسب الوحدة'], ['lab', 'lab', 'المخابر', 'اعرض الظاهرة ثلاثية الأبعاد في الدرس'], ['videos', 'play', 'ملفات PDF وفيديو', 'درس وملخص وتمارين كل وحدة، للطباعة'], ['coach/ask', 'coach', 'الأستاذ الذكي', 'مذكرة درس، سؤال جديد بسلمه، أو خطة معالجة'], ['search', 'search', 'البحث', 'أين يوجد كل قانون أو برهان أو تجربة'], ['tools/data', 'calc', 'معطيات وحاسبة', 'ثوابت، كتل مولية، وحدات، ومعلومات البكالوريا']]
 export function ClassPage({ id }: { id?: string }) {
   const a = useAccount(), [cs, setCs] = useState<Class[]>(), [err, setErr] = useState(''), ok = a.user?.role === 'teacher'
   useEffect(() => { if (!ok) return; let on = true; classes().then((x) => on && setCs(x), (x) => on && setErr(say(x))); return () => { on = false } }, [ok])
@@ -18,7 +17,7 @@ export function ClassPage({ id }: { id?: string }) {
   return <><header className="top"><h1>أقسامي</h1><p>{ok ? 'أعط رمز القسم لتلاميذك، ثم تابع دروسهم وعلاماتهم وأعطهم واجبات بموعد.' : 'أدوات التحضير مفتوحة لك من الآن.'}</p></header>
     {!ok ? <section className="pane narrow"><h2>متابعة التلاميذ</h2>{SERVER ? a.user ? <p>هذه الصفحة لحسابات الأساتذة. حسابك حساب تلميذ.</p> : <><p>أنشئ حساب أستاذ لتفتح أقساما وترى تقدم كل تلميذ.</p><a className="btn" href="#entry/new">حساب أستاذ</a></> : <p>الأقسام والواجبات وتقدم التلاميذ تحتاج خادما، وهي غير مفعّلة في هذه النسخة التجريبية.</p>}</section>
       : err ? <p className="aside bad">{err}</p> : !cs ? <p className="vwait">لحظة…</p> : <><div className="classbar"><div className="chips">{cs.map((x) => <a key={x.id} className={x === c ? 'on' : ''} aria-current={x === c ? 'page' : undefined} href={`#class/${x.id}`}>{x.name}</a>)}</div><NewClass on={setCs} first={!cs.length} /></div>{c && <One key={c.id} c={c} on={setCs} />}</>}
-    <section className="tools"><h2>للتحضير</h2><div className="today">{TOOLS.map(([h, i, t, p]) => <a key={h} className="panel" href={`#${h}`}><Icon n={i} s={24} /><h3>{t}</h3><p>{p}</p></a>)}</div></section></>
+    <TeacherTools /></>
 }
 type On = (c: Class[]) => void
 function NewClass({ on, first }: { on: On; first: boolean }) {
@@ -41,7 +40,7 @@ function One({ c, on }: { c: Class; on: On }) {
     {one && <section className="pane"><h2>{one.p.name}</h2><p className="muted">{STREAMS[one.p.stream].name}</p><ul className="levels">{one.d.lv.map((l) => <li key={l.n}><span className="row1"><span>{unit(l.n).short}</span><i role="img" aria-label={`${Math.round(l.v * 100)} من 100`}><u style={{ width: `${l.v * 100}%` }} /></i><b dir="ltr">{Math.round(l.v * 100)}%</b></span><small>{l.lessons} من {l.of} دروس، تمارين بعلامة: {l.tried}</small></li>)}</ul>
       <h3>آخر التمارين</h3>{one.d.n ? <ul className="has">{Object.entries(one.p.marks).sort((a, b) => (a[1].d < b[1].d ? 1 : -1)).slice(0, 6).flatMap(([k, m]) => { const e = EXERCISES.find((x) => x.id === k); return e ? [<li key={k}>{e.title}: <bdi dir="ltr">{num(m.m * e.pts)} / {num(e.pts)}</bdi>{m.t ? ` في ${mins(m.t / 60)}` : ''}، يوم {dm(m.d)}</li>] : [] })}</ul> : <p>لم يصحح أي تمرين بعد.</p>}{one.p.exams.length > 0 && <p>مواضيع تجريبية: {one.p.exams.slice(-5).map((e) => `${num(e.m)}/20`).join('، ')}.</p>}
       <button className="lnk bad" disabled={f.busy} onClick={() => f.send(async () => { on(await classes('DELETE', `classes/${c.id}/members/${one.p.id}`)); setSel(undefined) })}>أخرج هذا التلميذ من القسم</button></section>}</div>
-    <div><Give c={c} on={on} /><section className="pane"><h2>الواجبات</h2>{c.tasks.length ? <ul className="plan">{c.tasks.map((t) => <li key={t.id}><span className="crow"><span><b><a href={`#${t.ref}`}><Rich s={refTitle(t.ref) ?? t.ref} /></a></b><small>{t.due < day() ? 'انتهى' : 'قبل'} {dm(t.due)} · أنجزه {ps.filter((x) => did(x.p, t.ref)).length} من {ps.length}{t.note && ` · ${t.note}`}</small></span><button aria-label="احذف الواجب" onClick={() => f.send(async () => on(await classes('DELETE', `tasks/${t.id}`)))}><Icon n="trash" s={18} /></button></span></li>)}</ul> : <p>لا واجبات بعد.</p>}{f.note}</section>
+    <div><Give c={c} on={on} /><section className="pane"><h2>الواجبات</h2>{c.tasks.length ? <ul className="plan">{c.tasks.map((t) => <li key={t.id}><span className="crow"><span><b><a href={`#${t.ref}`}><Rich s={titleOf(t.ref) ?? t.ref} /></a></b><small>{t.due < day() ? 'انتهى' : 'قبل'} {dm(t.due)} · أنجزه {ps.filter((x) => did(x.p, t.ref)).length} من {ps.length}{t.note && ` · ${t.note}`}</small></span><button aria-label="احذف الواجب" onClick={() => f.send(async () => on(await classes('DELETE', `tasks/${t.id}`)))}><Icon n="trash" s={18} /></button></span></li>)}</ul> : <p>لا واجبات بعد.</p>}{f.note}</section>
       <section className="pane">{!del ? <button className="lnk bad" onClick={() => setDel(true)}>احذف هذا القسم</button> : <><p>يُحذف القسم وواجباته. حسابات التلاميذ وتقدمهم لا تتأثر.</p><div className="acts"><button className="btn sm danger" disabled={f.busy} onClick={() => f.send(async () => on(await classes('DELETE', `classes/${c.id}`)))}>احذف القسم</button><button className="btn ghost sm" onClick={() => setDel(false)}>تراجع</button></div></>}</section></div></div>
 }
 function Give({ c, on }: { c: Class; on: On }) {

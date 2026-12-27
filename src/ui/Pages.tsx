@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { unit } from '../content/units'
-import type { Block } from '../lib/content'
+import type { Block } from '../lib/blocks'
 import { clear, paginate, type Page } from '../lib/paginate'
 import { set, useStore } from '../lib/store'
 import { Sections } from './Sheet'

@@ -13,6 +13,8 @@ import './teach.css'
 import './bac.css'
 import App from './App'
 createRoot(document.getElementById('root')!).render(<App />)
+// حفظ كل الملفات للعمل دون إنترنت يبدأ بعد ظهور الصفحة، حتى لا ينافسها على الاتصال
 if (import.meta.env.PROD && 'serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
-  try { navigator.serviceWorker.register('./sw.js').catch(() => { /* غير مسموح في هذا السياق: التطبيق يعمل دون وضع عدم الاتصال */ }) } catch { /* مثل ما سبق */ }
+  const keep = () => setTimeout(() => { try { navigator.serviceWorker.register('./sw.js').catch(() => { /* غير مسموح في هذا السياق: التطبيق يعمل دون وضع عدم الاتصال */ }) } catch { /* مثل ما سبق */ } }, 3000)
+  if (document.readyState === 'complete') keep(); else addEventListener('load', keep, { once: true })
 }

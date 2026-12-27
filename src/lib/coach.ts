@@ -1,7 +1,8 @@
 /** المرافق: خطة اليوم، توزيع الوقت، ونصائح مبنية على نتائج التلميذ. حساب محض يعمل دون إنترنت */
 import { STREAMS, UNITS, type Stream } from '../content/units'
-import { EXERCISES, FORMULAS, LESSONS, core, forStream, type Exercise } from './content'
-import { day, daysTo, set, type Exam, type Mark, type State } from './store'
+import { keyed, type Exercise, type Keyed, type Question } from './blocks'
+import { EXERCISES, FORMULAS, LESSONS, core, forStream, type ExMeta } from './catalog'
+import { FIXED, day, daysTo, set, type Day, type Exam, type Mark, type State } from './store'
 
 /** دقائق محجوزة في الامتحان: قراءة الموضوعين والاختيار، ثم مراجعة الورقة */
 export const READ = 15, CHECK = 15
@@ -47,24 +48,55 @@ export function levels(s: Pick<State, 'stream' | 'done' | 'quiz' | 'marks'>): Le
 /** ترتيب ثابت يتغير كل يوم، حتى لا تتبدل الاقتراحات داخل اليوم نفسه */
 const seed = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return ((h ^ (h >>> 13)) >>> 0) / 2 ** 32 }
 /** تمارين مقترحة: من الوحدات التي بدأها، الأضعف أولا. ما خسر فيه النقاط يعود بعد 3 أيام */
-export function suggest(s: State, k = 1, today = day(), unit?: number): Exercise[] {
+export function suggest(s: State, k = 1, today = day(), unit?: number): ExMeta[] {
   const lv = levels(s), on = lv.filter((l) => l.started), us = (unit ? lv.filter((l) => l.n === unit) : on.length ? on : lv.slice(0, 1)).sort((a, b) => a.v - b.v)
   const old = (m: Mark) => m.m < 0.7 && (Date.parse(today) - Date.parse(m.d)) / 864e5 >= 3
   const by = us.map((l) => { const want = l.tried < 2 ? 1 : l.v < 0.6 ? 2 : 3; return forStream(EXERCISES, s.stream).filter((e) => e.unit === l.n && (!s.marks[e.id] ? !s.ex[e.id] : old(s.marks[e.id]))).sort((a, b) => Math.abs(a.level - want) - Math.abs(b.level - want) || seed(today + a.id) - seed(today + b.id)) })
-  const out: Exercise[] = []
+  const out: ExMeta[] = []
   for (let i = 0; out.length < k && by.some((x) => x[i]); i++) for (const x of by) if (x[i] && out.length < k) out.push(x[i])
   return out
 }
 
-export interface Item { k: 'cards' | 'lesson' | 'ex' | 'exam'; id: string; min: number }
+export interface Item { k: 'cards' | 'errs' | 'lesson' | 'ex' | 'exam'; id: string; min: number }
 export interface Plan { day: string; mins: number; stream: Stream; items: Item[] }
 export const dueCards = (s: State, today = day()) => core(FORMULAS).filter((f) => UNITS[f.unit - 1].streams.includes(s.stream) && s.cards[f.id] && s.cards[f.id].due <= today).length
+/** بطاقات جديدة في اليوم: عشر تكفي، والباقي للأيام القادمة */
+export const NEW_CARDS = 10
+/** بطاقات اليوم: ما حل موعد مراجعته، ثم بطاقات جديدة من الوحدات التي بدأها */
+export function cardsToday(s: State, today = day(), unit = 0, /** طلب بطاقات جديدة أخرى */ more = 0) {
+  const mine = core(FORMULAS).filter((f) => UNITS[f.unit - 1].streams.includes(s.stream)), deck = unit ? FORMULAS.filter((f) => f.unit === unit) : mine, on = levels(s).filter((l) => l.started).map((l) => l.n), from = unit ? [unit] : on.length ? on : [mine[0].unit]
+  const due = deck.filter((f) => s.cards[f.id] && s.cards[f.id].due <= today), left = Math.max(0, NEW_CARDS + more - (s.days?.[today]?.n ?? 0)), all = deck.filter((f) => !s.cards[f.id] && from.includes(f.unit))
+  return { deck, due: due.map((f) => f.id), fresh: all.slice(0, left).map((f) => f.id), /** جديدة تنتظر أياما أخرى */ later: Math.max(0, all.length - left) }
+}
+/** أخطاء حل يوم إعادتها، الأقدم أولا */
+export const dueErrs = (s: Pick<State, 'errs'>, today = day()) => Object.entries(s.errs ?? {}).filter(([, e]) => e.b < FIXED && e.due <= today).sort((a, b) => (a[1].due < b[1].due ? -1 : 1)).map(([k]) => k)
+const mixed = <T,>(a: T[], rnd: () => number) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1));[b[i], b[j]] = [b[j], b[i]] } return b }
+/** تدريب مختلط: ما حل يوم إعادته أولا، ثم سؤال من كل وحدة بالدور، فلا يعرف التلميذ مسبقا أي قانون يستعمل */
+export function pickMix(ls: { id: string; unit: number; quiz: Question[] }[], s: Pick<State, 'errs' | 'done'>, k = 10, rnd = Math.random, today = day()): (Keyed & { unit: number })[] {
+  const due = new Set(dueErrs(s, today)), of = (l: (typeof ls)[number]) => keyed(l).map((q) => ({ ...q, unit: l.unit })), all = ls.flatMap(of), back = mixed(all.filter((q) => due.has(q.k)), rnd).slice(0, Math.ceil(k / 2)), got = new Set(back.map((q) => q.k))
+  // من الدروس التي أنهاها. وحدة لم ينه فيها درسا: من كل دروسها
+  const pools = mixed([...new Set(ls.map((l) => l.unit))], rnd).map((u) => { const own = ls.filter((l) => l.unit === u), done = own.filter((l) => s.done[l.id]); return mixed((done.length ? done : own).flatMap(of).filter((q) => !got.has(q.k)), rnd) })
+  const rest: typeof all = []
+  for (let i = 0; back.length + rest.length < k && pools.some((p) => p[i]); i++) for (const p of pools) if (p[i] && back.length + rest.length < k) rest.push(p[i])
+  // لا سؤالان متتاليان من وحدة واحدة ما دام ذلك ممكنا
+  const left = [...back, ...rest], out: typeof all = []
+  while (left.length) { const count = (u: number) => left.filter((q) => q.unit === u).length, ok = left.filter((q) => q.unit !== out.at(-1)?.unit), from = ok.length ? ok : left, q = from.reduce((a, b) => (count(b.unit) > count(a.unit) ? b : a)); left.splice(left.indexOf(q), 1); out.push(q) }
+  return out
+}
+/** آخر أسابيع الدراسة، من الأحد إلى السبت: لكل يوم مجموع ما أجاب عنه وراجعه */
+export const work = (d?: Day) => (d ? (d.s ?? 0) + (d.q ?? 0) + (d.c ?? 0) + 3 * (d.l ?? 0) : 0)
+export function calendar(s: Pick<State, 'days'>, weeks = 5, now = new Date()) {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() - 7 * (weeks - 1))
+  return Array.from({ length: weeks * 7 }, (_, i) => { const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = day(d); return { k, n: d.getDate(), m: d.getMonth(), v: work(s.days?.[k]), day: s.days?.[k], later: d > now } })
+}
+
 /** خطة تملأ وقت التلميذ: مراجعة قصيرة، ثم الدرس الموالي، ثم تمرين بالوقت. موضوع كامل كل أسبوع عند اقتراب الامتحان */
 export function makePlan(s: State, min: number, today = day()): Plan {
   const items: Item[] = [], room = () => min - items.reduce((a, x) => a + x.min, 0), ls = core(forStream(LESSONS, s.stream)), left = ls.filter((l) => !s.done[l.id])
   const last = s.exams.at(-1), old = !last || (Date.parse(today) - Date.parse(last.d)) / 864e5 >= 7
   if (old && (left.length <= ls.length * 0.25 || daysTo(s.examDate) < 45) && min >= 120) return { day: today, mins: min, stream: s.stream, items: [{ k: 'exam', id: 'exam', min: total(s.stream) }] }
   const due = dueCards(s, today); if (due) items.push({ k: 'cards', id: 'review', min: Math.min(15, Math.max(3, Math.ceil(due / 2))) })
+  const wrong = dueErrs(s, today).length; if (wrong) items.push({ k: 'errs', id: 'errors', min: Math.min(15, wrong * 3) })
   // درس اليوم يُقتطع من وقته إن كان أطول: الأهم أن يبدأ
   if (left[0]) items.push({ k: 'lesson', id: left[0].id, min: Math.min(left[0].minutes, Math.max(15, room())) })
   for (const e of suggest(s, 4, today)) { const b = budget(e.pts, s.stream); if (b <= room() + 5) items.push({ k: 'ex', id: e.id, min: b }) }
@@ -75,7 +107,7 @@ export function makePlan(s: State, min: number, today = day()): Plan {
 const tried = (s: State, k: string, today: string) => s.tried?.d === today && s.tried.k.includes(k)
 /** أنهى تمرينا أو موضوعا بالوقت وحله مقفل عنده */
 export const noteTry = (k: string) => set((s) => ({ tried: { d: day(), k: [...(s.tried?.d === day() ? s.tried.k : []), k] } }))
-export const isDone = (x: Item, s: State, today = day()) => (x.k === 'lesson' ? !!s.done[x.id] : x.k === 'ex' ? s.marks[x.id]?.d === today || tried(s, `ex-${x.id}`, today) : x.k === 'exam' ? s.exams.some((e) => e.d === today) || tried(s, 'exam', today) : !dueCards(s, today))
+export const isDone = (x: Item, s: State, today = day()) => (x.k === 'lesson' ? !!s.done[x.id] : x.k === 'ex' ? s.marks[x.id]?.d === today || tried(s, `ex-${x.id}`, today) : x.k === 'exam' ? s.exams.some((e) => e.d === today) || tried(s, 'exam', today) : x.k === 'errs' ? !dueErrs(s, today).length : !dueCards(s, today))
 /** الإيقاع المطلوب لإنهاء الدروس قبل شهر ونصف من الامتحان */
 export function rhythm(s: State): { left: number; days: number; every: number } {
   const left = core(forStream(LESSONS, s.stream)).filter((l) => !s.done[l.id]).length, days = daysTo(s.examDate)
@@ -93,7 +125,7 @@ export function review(e: Exercise, sec: number[], marks: number[], s: Stream): 
   if (got < 0.5) out.push('أقل من نصف العلامة. أعد قراءة الدرس، ثم أعد هذا التمرين بعد 3 أيام دون النظر إلى الحل.')
   else if (got >= 0.85 && all <= max) out.push('علامة عالية داخل الوقت. انتقل إلى تمرين أصعب في هذه الوحدة، أو إلى وحدة أخرى.')
   else if (got >= 0.85) out.push('الفهم جيد، وينقصك الوقت فقط. أعد تمرينا من النوع نفسه وحاول ربح بضع دقائق.')
-  return out.length ? out : ['الوقت مضبوط. ركز على الأسئلة التي ضاعت منها نقاط، واكتب خطأك في كراس الأخطاء.']
+  return out.length ? out : ['الوقت مضبوط. ركز على الأسئلة التي ضاعت منها نقاط، واختر سبب كل خطأ: يُحفظ في كراس الأخطاء ويعود إليك.']
 }
 export function examReview(x: Exam, pts: number[]): string[] {
   const sp = spent(x), ps = phases(pts, x.stream), used = ((x.end ?? Date.now()) - x.start) / 6e4, out: string[] = [], none = sp.findIndex((t) => t < 60)
@@ -113,5 +145,5 @@ export const TIPS: [string, string][] = [
   ['اكتب ما يراه المصحح', 'القانون بالحروف، ثم التعويض، ثم النتيجة بوحدتها. القانون الصحيح يأخذ نقطته ولو أخطأت في الحساب.'],
   ['البيان مفتاح التمرين', 'اقرأ المحورين والسلم قبل أي شيء، وارسم المماس والإسقاط على الورقة: للرسم نقاطه.'],
   ['ربع الساعة الأخيرة للمراجعة', 'الوحدات، الإشارات، الأرقام المعنوية، رقم كل سؤال، والأسئلة المتروكة.'],
-  ['في الأيام العادية', 'حل التمارين بالوقت من الآن، وموضوع كامل كل أسبوع في الشهرين الأخيرين، وكراس تكتب فيه أخطاءك.'],
+  ['في الأيام العادية', 'حل التمارين بالوقت من الآن، وموضوع كامل كل أسبوع في الشهرين الأخيرين، وافتح كراس الأخطاء كل يوم: كل سؤال أخطأت فيه يعود إليك حتى تصححه.'],
 ]

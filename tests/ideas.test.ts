@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EXERCISES, PART, strings } from '../src/lib/content'
-import { ideasIn, taughtOf, teachHref } from '../src/lib/free'
+import { ideasIn, taughtOf, teachHref } from '../src/lib/ideas'
 import { PAPERS, placeIn } from '../src/lib/papers'
 
 const units = [1, 2, 3, 4, 5, 6, 7], rows = units.flatMap((u) => taughtOf(u).ideas.map((x, i) => ({ u, no: i + 1, x })))

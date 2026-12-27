@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactNode, useRef } from 'react'
 import { STREAMS } from '../content/units'
 import { SERVER, account, isSub, recover, remove, rename, savedCode, say, signIn, signOut, signUp, useAccount, classes, type Role } from '../lib/account'
 import { weakPassword } from '../lib/login'
 import { go } from '../lib/route'
-import { set, useStore } from '../lib/store'
+import { backup, day, restore, set, useStore } from '../lib/store'
 import { Form, Frame, Icon } from '../ui/bits'
-import { useClasses } from './Coach'
+import { useClasses } from '../ui/Homework'
 import { StreamPick } from './Home'
 
 const ROLES: { k: Role; t: string; p: string; c: string }[] = [{ k: 'student', t: 'تلميذ', p: 'أتعلم وأتدرب، ومعي أستاذ يرافقني حتى البكالوريا.', c: '#a6cffa' }, { k: 'teacher', t: 'أستاذ', p: 'أنشئ أقساما، أعطي واجبات، وأتابع تقدم تلاميذي.', c: '#9cdbbe' }]
@@ -67,7 +67,14 @@ export function AccountPage() {
       <div><section className="pane"><h2>الاشتراك</h2>{u && isSub(u) ? <p>مشترك إلى غاية <b dir="ltr">{until(u.until)}</b>. كل الحلول والأفكار مفتوحة، ولك {a.cfg.sub} رسالة مع الأستاذ الذكي كل يوم.</p> : <p>لك كل يوم حل تمرين واحد أو فكرة واحدة مجانا. الاشتراك يفتح كل الحلول والأفكار.</p>}<a className="btn ghost sm" href="#subscribe">{u && isSub(u) ? 'تمديد الاشتراك' : 'الأسعار وطريقة الدفع'}</a></section>
         {role === 'teacher' && <section className="pane"><h2>أقسامي</h2><p>رمز الانضمام، والواجبات، وتقدم كل تلميذ.</p><a className="btn sm" href="#class">افتح الأقسام</a></section>}
         {u ? <section className="pane"><h2>هذا الجهاز</h2><p>تقدمك محفوظ في حسابك. اخرج إذا كان الجهاز لا يخصك: يُمحى تقدمك منه ويبقى في حسابك.</p><button className="btn ghost sm" disabled={g.busy} onClick={async () => { if (await g.send(signOut)) go('entry') }}>خروج</button>{!del ? <button className="lnk bad" onClick={() => setDel(true)}>احذف حسابي نهائيا</button> : <Form className="form" send={async () => { if (await g.send(() => remove(pw))) go('entry') }}><p>{role === 'teacher' ? 'يُحذف حسابك وأقسامك وواجباتها.' : 'يُحذف حسابك وتقدمك واشتراكك.'} لا يمكن التراجع.</p><Pass v={pw} on={setPw} /><div className="acts"><button className="btn sm danger" disabled={g.busy}>احذف الحساب</button><button type="button" className="btn ghost sm" onClick={() => setDel(false)}>تراجع</button></div></Form>}{g.note}</section>
-          : <section className="pane"><h2>هذا الجهاز</h2><p>تقدمك محفوظ في هذا الجهاز فقط، لأن هذه نسخة دون خادم.</p><a className="btn ghost sm" href="#entry">غيّر الدخول: تلميذ أو أستاذ</a></section>}</div></div></>
+          : <section className="pane"><h2>هذا الجهاز</h2><p>تقدمك محفوظ في هذا الجهاز فقط، لأن هذه نسخة دون خادم.</p><Backup /><a className="btn ghost sm" href="#entry">غيّر الدخول: تلميذ أو أستاذ</a></section>}</div></div></>
+}
+/** لمن لا حساب له: ملف يحمل تقدمه إلى هاتف آخر */
+function Backup() {
+  const [say, setSay] = useState(''), file = useRef<HTMLInputElement>(null)
+  const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([backup()], { type: 'application/json' })); a.download = `massar-${day()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); setSay('حُفظت النسخة في تنزيلات الجهاز.') }
+  const load = async (f?: File) => { if (!f) return; const ok = f.size < 2e6 && restore(await f.text()); setSay(ok ? 'أضيف التقدم الموجود في النسخة إلى ما في هذا الجهاز.' : 'هذا الملف ليس نسخة من تقدم التطبيق.'); if (file.current) file.current.value = '' }
+  return <><p>احفظ نسخة منه لتنقله إلى هاتف آخر، أو قبل مسح بيانات المتصفح.</p><div className="acts" style={{ marginBottom: 14 }}><button className="btn ghost sm" onClick={save}>احفظ نسخة</button><button className="btn ghost sm" onClick={() => file.current?.click()}>استرجع نسخة</button><input ref={file} type="file" accept="application/json,.json" hidden aria-label="ملف النسخة" onChange={(e) => load(e.target.files?.[0])} /></div>{say && <p role="status" className="muted">{say}</p>}</>
 }
 function MyClasses() {
   const [cs, setCs] = useClasses(), [code, setCode] = useState(''), f = useSend()

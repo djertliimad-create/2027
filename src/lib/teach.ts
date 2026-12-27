@@ -7,8 +7,8 @@ import t5 from '../content/teach/t5.md?raw'
 import t6 from '../content/teach/t6.md?raw'
 import t7 from '../content/teach/t7.md?raw'
 import tb from '../content/teach/tb.md?raw'
-import { parseBlocks, type Block, type Exercise } from './content'
-import type { Idea } from './free'
+import { parseBlocks, type Block, type Exercise } from './blocks'
+import type { Idea } from './ideas'
 import { speech, say } from './speak'
 
 export const RAW = [t1, t2, t3, t4, t5, t6, t7, tb]

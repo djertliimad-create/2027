@@ -30,11 +30,11 @@ function evaluate(src: string): number {
   function sum(): number { let v = prod(); for (;;) { ws(); if (s[i] === '+') { i++; v += prod() } else if (s[i] === '-') { i++; v -= prod() } else return v } }
   const v = sum(); ws(); if (i < s.length || !Number.isFinite(v)) throw new Skip(); return v
 }
-const UNIT = /\\mathrm\{((?:[^{}]|\{[^{}]*\})*)\}((?:\^\{?-?\d+\}?)?)/g
+export const UNIT = /\\mathrm\{((?:[^{}]|\{[^{}]*\})*)\}((?:\^\{?-?\d+\}?)?)/g
 // وحدة بلا قوسين (\mathrm V)، أو مكتوبة نصا بعد العدد (368\ \text{jours})
-const clean = (t: string) => t.replace(/\\mathrm\s*([A-Za-z])(?![A-Za-z])/g, '\\mathrm{$1}').replace(/(\d(?:\s|~|\\[,;: ])*)\\text\{([^{}]*)\}/g, '$1\\mathrm{$2}').replace(/\\(?:left|right|displaystyle)(?![a-z])/g, '').replace(/\\[dt]frac/g, '\\frac').replace(/\\(?:,|;|!|:| )/g, ' ')
+export const clean = (t: string) => t.replace(/\\mathrm\s*([A-Za-z])(?![A-Za-z])/g, '\\mathrm{$1}').replace(/(\d(?:\s|~|\\[,;: ])*)\\text\{([^{}]*)\}/g, '$1\\mathrm{$2}').replace(/\\(?:left|right|displaystyle)(?![a-z])/g, '').replace(/\\[dt]frac/g, '\\frac').replace(/\\(?:,|;|!|:| )/g, ' ')
   .replace(/\\overrightarrow\{[^}]*\}|\\vec\s*\w/g, 'V').replace(/\{#\w+\}/g, '')
-const bare = (t: string) => t.replace(UNIT, '§').replace(/\\%/g, '').replace(/\\cdot\s*§/g, '').replace(/§(\s*\/\s*§)*/g, '')
+export const bare = (t: string) => t.replace(UNIT, '§').replace(/\\%/g, '').replace(/\\cdot\s*§/g, '').replace(/§(\s*\/\s*§)*/g, '')
 /** بادئة أو وحدة تفسر فرقا بقوة عشرة أو بعامل زمني */
 const conv = (t: string) => t.includes('\\%') || [...t.matchAll(UNIT)].some((m) => /(^|[\s\\/,(])(m(mol|L|J|S|A|V|s|g|m|H|W)|k(g|J|m|W|Pa|V)|M(eV|W|Pa)|h|hPa|nm|cm|bar|atm|eV|min|u|L|g|mol|km|ans|jours|j|°)/.test(m[1].replace(/\\mu|\\Omega/g, 'mm')))
 const units = (t: string) => [...t.matchAll(UNIT)].map((m) => m[1].trim() + m[2]).join(' ')

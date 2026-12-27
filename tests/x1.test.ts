@@ -3,6 +3,7 @@ import { EXERCISES, figIds, strings } from '../src/lib/content'
 import { GR1 } from '../src/figures/g1'
 import { slopeAt } from '../src/figures/graph'
 import { pickPaper } from '../src/pages/Practice'
+import { EXERCISES as META } from '../src/lib/catalog'
 import { unit } from '../src/content/units'
 
 /** كل رقم في تمارين الوحدة 1 محسوب من جديد هنا، وكل قراءة بيانية تُقارن بالمنحنى المرسوم. */
@@ -79,5 +80,5 @@ describe('تمارين الوحدة 1: ضغط الغاز', () => {
 describe('تنظيم التمارين', () => {
   it('كل بيان مرسوم له تمرين يستعمله', () => { const used = new Set(EXERCISES.flatMap((e) => figIds([...e.intro, ...e.steps.flatMap((s) => s.a)]))); expect(Object.keys(GR1).filter((id) => !used.has(id))).toEqual([]) })
   it('مجموع نقاط كل تمرين معقول، ولكل سؤال حل', () => EXERCISES.forEach((e) => { expect(e.pts, e.id).toBeGreaterThanOrEqual(3); expect(e.pts, e.id).toBeLessThanOrEqual(12); e.steps.forEach((s) => expect(strings(s.a).length, `${e.id}: ${s.q}`).toBeGreaterThan(0)) }))
-  it('الموضوع التجريبي: كيمياء وفيزياء وثلاث وحدات مختلفة', () => { for (let i = 0; i < 50; i++) { const us = pickPaper(EXERCISES).map((id) => EXERCISES.find((e) => e.id === id)!.unit); expect(new Set(us).size).toBe(3); expect(new Set(us.map((u) => unit(u).kind)).size).toBe(2) } })
+  it('الموضوع التجريبي: كيمياء وفيزياء وثلاث وحدات مختلفة', () => { for (let i = 0; i < 50; i++) { const us = pickPaper(META).map((id) => EXERCISES.find((e) => e.id === id)!.unit); expect(new Set(us).size).toBe(3); expect(new Set(us.map((u) => unit(u).kind)).size).toBe(2) } })
 })

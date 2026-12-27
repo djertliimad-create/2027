@@ -3,9 +3,10 @@ import { UNITS, unit } from '../content/units'
 import { EXERCISES, FORMULAS, LESSONS, PART, core, type Block } from '../lib/content'
 import { Art, Blocks, Icon, M, Rich } from '../ui/bits'
 import { DOCS } from '../ui/docs'
-import { appKey, opened, useSub } from '../lib/free'
+import { opened, useSub } from '../lib/free'
+import { appKey } from '../lib/ideas'
 import { useStore } from '../lib/store'
-import { IdeaBlocks } from '../ui/Gate'
+import { IdeaBlocks } from '../ui/Ideas'
 import { Paper, Sections } from '../ui/Sheet'
 
 /** داخل إطار معزول يتجاهل المتصفح أمر الطباعة */

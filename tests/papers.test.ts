@@ -5,7 +5,7 @@ import { PAGES, refTitle } from '../src/lib/file'
 import { LAB, grade } from '../src/lib/maker'
 import { EXPERIMENT, PAPERS, bacOf, idsOf, nameOf, official, placeIn, shares, worth } from '../src/lib/papers'
 import { search } from '../src/lib/search'
-import { sheetOf } from '../src/pages/Bac'
+import { sheetOf } from '../src/lib/paper'
 
 const EX = new Map(EXERCISES.map((e) => [e.id, e])), all = PAPERS.flatMap((p) => idsOf(p).flat())
 describe('البكالوريات السابقة', () => {

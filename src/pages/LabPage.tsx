@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { unit } from '../content/units'
-import { LESSONS } from '../lib/content'
+import { LESSONS } from '../lib/catalog'
 import { set } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
 import type { SimDef } from '../sims/types'

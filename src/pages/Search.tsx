@@ -7,8 +7,8 @@ import { useSub } from '../lib/free'
 import { ask, useEngine } from '../lib/tutor'
 import type { Video } from '../lib/videos'
 import { Extra, Form, Icon, M, Rich } from '../ui/bits'
+import { link } from '../ui/SearchBox'
 
-export const link = (q: string) => `search/${encodeURIComponent(q)}`
 /** يفتح محادثة عامة ويرسل السؤال */
 export const askAbout = (q: string) => { ask('', q); go('coach/ask') }
 const TRY: [string, string[]][] = [['بالعربية', ['زمن نصف العمر', 'قانون كبلر الثالث', 'تمرين عن القذيفة', 'برهان عبارة السرعة الحدية']], ['بالفرنسية', ['condensateur', 'demi-vie', 'dosage acide base', 'vitesse limite']], ['برمز أو صيغة', ['τ', 't1/2', 'CH3COOH', 'pKa']]]
@@ -23,11 +23,6 @@ function Videos({ q }: { q: string }) {
   const vs = useMemo(() => (m ? searchVideos(m.VIDEOS, q) as Video[] : []), [m, q])
   return <section className="svid"><h2>فيديوهات</h2>{err ? <p className="muted">تعذر تحميل قائمة الفيديوهات. تحقق من الاتصال.</p> : !m ? <p className="muted">لحظة…</p> : <>{vs.length > 0 && <div className="rows">{vs.map((v) => <a key={v.id} className="row vid" target="_blank" rel="noopener" href={`https://www.youtube.com/${v.list ? 'playlist?list=' : 'watch?v='}${v.id}`}><i className="play" style={{ background: v.unit ? unit(v.unit).color : 'var(--s1)' }}><Icon n={v.list ? 'list' : 'play'} s={18} /></i><span><b>{v.title}</b><small><bdi>{v.by}</bdi>{v.len && <> · {v.list ? `${v.len} فيديو` : <bdi dir="ltr">{v.len}</bdi>}</>}</small></span></a>)}</div>}
     <a className="btn ghost sm" target="_blank" rel="noopener" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(q + ' 3 ثانوي فيزياء بكالوريا الجزائر')}`}>{vs.length ? 'المزيد على يوتيوب' : 'ابحث عنه في يوتيوب'}</a></>}</section>
-}
-/** خانة البحث وحدها: في الرئيسية */
-export function SearchBox() {
-  const [q, setQ] = useState('')
-  return <Form className="sform" send={() => { go(q.trim() ? link(q.trim()) : 'search') }}><Icon n="search" /><input type="search" id="hq" value={q} onChange={(x) => setQ(x.target.value)} placeholder="ابحث: قانون، تجربة، برهان، تمرين…" aria-label="ابحث في كل المحتوى" /><button className="btn sm">ابحث</button></Form>
 }
 export function SearchPage({ q: q0 }: { q: string }) {
   const s = useStore(), e = useEngine(), [q, setQ] = useState(q0), [kind, setKind] = useState<Kind>(), [un, setUn] = useState(0), [n, setN] = useState(STEP), box = useRef<HTMLInputElement>(null)

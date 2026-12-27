@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import katex from 'katex'
 import { EXERCISES, PART, strings } from '../src/lib/content'
-import { explained, taughtOf, teachHref } from '../src/lib/free'
+import { explained } from '../src/lib/free'
+import { taughtOf, teachHref } from '../src/lib/ideas'
 import { chunks, num, pickVoice, say, species, speech, unit } from '../src/lib/speak'
 import { NOTES, PROOFS, RAW, TALKS, exScenes, ideaScenes, proofScenes, type Scene } from '../src/lib/teach'
 

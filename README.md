@@ -12,6 +12,8 @@ The interface borrows from the Figma editor: a canvas, a layers panel, an inspec
 | Lessons | 30 lessons in 6 units, with derivations, lab protocols, common mistakes and a quiz. 5 extra lessons are kept apart. Lessons, summaries, data and key ideas are laid out as numbered A4 sheets, on screen and on paper, with an adjustable font size |
 | 3D labs | 17 scenes driven by the real equations: change a value and the scene, the readings and the chart follow. Each lab lists its own equations, substitutes the current values step by step, checks the result a second way, and shows how a 1% measurement error changes it. Results use 3 to 6 significant digits |
 | Exercises | 577 exercises with a mark for every question: 366 from the official bac papers, reworded, model tests and teachers' series (units 1 to 5) with all their sub-questions, theory question banks, and original ones (all of units 6 and 7). Graphs are drawn on millimetre paper and read by counting divisions |
+| Answer box | On any exercise the student types the result of a question before opening its solution. The unit is shown beside the box. The app compares the number with the value found in the solution and says where to look (sign, power of ten, time unit, a factor of 2, rounding) without giving the value. The solution then opens one line at a time or whole (`src/lib/result.ts`, `src/ui/Steps.tsx`) |
+| Error notebook (`#errors`) and mixed practice (`#mix`) | A quiz question answered wrongly, or an exercise question the student marks as partly or fully missed, goes to the notebook, where they note the cause. It comes back the next day, then after 3 and 7 days, and leaves after three correct answers. Mixed practice draws 10 short questions, up to half of them from the notebook and the rest from the lessons finished in each unit |
 | Past bac papers (`#bac`) | The 41 papers from 2008 to 2026, second sessions included, both subjects of each (82 subjects), solved. Shows how often each unit and each idea came back, opens a whole subject as a timed mock exam with the official marks, sends it to the test maker, and links to the official text and its correction |
 | Ideas that come back | 39 of the key ideas are the ones the bac keeps asking. Each lists every official exercise where it appears, and each of those exercises lists its ideas |
 | Teacher « أستاذي » | A plan for today from the time the student has and their weakest unit, a time map of the exam (minutes per point), tips, a « حل بالوقت » mode on every exercise with a share of time for each question, and advice after each attempt |
@@ -23,6 +25,7 @@ The interface borrows from the Figma editor: a canvas, a layers panel, an inspec
 | Simulation builder (`#build`) | A teacher starts from one of the 17 labs or writes the equations of a motion or of up to 3 quantities, sets the values, chooses what students may change, adds questions (numeric answers are checked), and shares a link that holds the whole simulation, or prints the question sheet |
 | Lesson preparation (`#prep`) | A lesson plan for each of the 35 lessons: goals, prior knowledge, opening question, phases with teacher and student activities that add up to 60, 90 or 120 minutes, board summary, quick questions, homework. Every cell can be edited, saved on the device and printed |
 | Mock exam | Two papers of 3 exercises scaled to 20 points: read both, choose one. Timed for the chosen stream, with a clock for each exercise and a review of how the time was spent |
+| Backup | Without an account, progress can be saved to a file and restored on another device (`#account`) |
 | Accounts | Student or teacher, by email or Algerian phone number. Teachers open classes with a join code, set homework and follow progress. Server build only |
 | Free and paid | Lessons, summaries, labs, quizzes, flashcards and all exercise statements are free. Solutions, key ideas and proofs are for subscribers, with one free solution or idea per day. Prices, BaridiMob/CCP details and payment requests are managed in `#admin`; codes serve cash payments. The lock runs in the browser: the text ships in the bundle |
 | Videos | 3256 YouTube videos and 237 playlists by Algerian teachers, sorted by unit, lesson and type (explanation, summary, exercises, past bac papers), with search. Links only: the videos belong to their authors |
@@ -57,6 +60,10 @@ npm run build:single   # the whole app in one file, dist/almassar.html, opens of
 For GitHub Pages: open Settings > Pages, choose **GitHub Actions** as the source, then push to `main`. The workflow in `.github/workflows/ci.yml` publishes it.
 
 Accounts, classes, subscriptions and the AI teacher need a small server: a Cloudflare Worker with a D1 database, described in `wrangler.jsonc`. `npm run deploy` publishes both from one address. Steps, settings, costs and privacy notes: [docs/server.md](docs/server.md) (Arabic).
+
+## How the code is split
+
+The first load holds the interface and a small catalogue: ids, titles, units, streams and marks of every lesson, exercise and idea, written at build time by `scripts/catalog.ts` (`virtual:catalog`). The text of a unit, the 3D engine, the search index and the video list are fetched when a page needs them (`src/lib/load.ts`), then kept by the service worker for offline use.
 
 ## Edit the content
 

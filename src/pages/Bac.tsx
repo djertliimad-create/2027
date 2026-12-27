@@ -1,18 +1,17 @@
 /** البكالوريات السابقة: كل المواضيع الرسمية، ما يتكرر فيها، وحل موضوع كامل بالوقت */
-import { useState } from 'react'
+import { use, useState } from 'react'
 import { STREAMS, UNITS, unit, type Stream } from '../content/units'
 import { ORD, plural } from '../lib/coach'
-import { EXERCISES } from '../lib/content'
-import { taughtOf } from '../lib/free'
-import { share, type Item } from '../lib/maker'
-import { fix, newPaper } from '../lib/paper'
+import { EXERCISES } from '../lib/catalog'
+import { taughtOf } from '../lib/ideas'
+import { loadParts } from '../lib/load'
 import { NAMES, PAPERS, bacOf, idsOf, nameOf, official, placeIn, session, shares, sideOf, type Bac } from '../lib/papers'
 import { go } from '../lib/route'
 import { set, useStore } from '../lib/store'
 import { Icon, Rich } from '../ui/bits'
 import { FreeBar } from '../ui/Gate'
 import { StreamPick } from './Home'
-import { ExRow } from './Units'
+import { ExRow } from '../ui/ExList'
 
 const n = (v: number) => String(+v.toFixed(2)).replace('.', ','), EX = new Map(EXERCISES.map((e) => [e.id, e])), unitOf = (id: string) => EX.get(id)?.unit
 const LAST = PAPERS[0].y, FIRST = PAPERS.at(-1)!.y, NOW = 2018
@@ -27,6 +26,7 @@ export default function BacPage({ at }: { at?: string }) {
 /** أكثر الأفكار تكرارا في مواضيع الشعبة */
 const common = (side: Bac['st'], us: number[], from: number) => us.flatMap((u) => taughtOf(u).ideas.map((x, i) => ({ u, i, t: x.t.replace(/\*\*/g, ''), k: x.refs?.filter((id) => { const { p } = placeIn(id)!; return p.st === side && p.y >= from }).length ?? 0 }))).filter((x) => x.k > 1).sort((a, b) => b.k - a.k).slice(0, 8)
 function All() {
+  use(loadParts())
   const s = useStore(), side = sideOf(s.stream), mine = PAPERS.filter((p) => p.st === side), [u, setU] = useState(0), [from, setFrom] = useState(0), us = UNITS.filter((x) => x.streams.includes(s.stream))
   const all = mine.flatMap((p) => idsOf(p).flat()), done = all.filter((id) => s.ex[id]).length, sh = shares(side, unitOf, from), top = sh.rows[0]?.pts || 1, xs = all.filter((id) => unitOf(id) === u), pick = (k: number) => { setU(k); scrollTo(0, 0) }
   return <><header className="top"><h1>البكالوريات السابقة</h1><p>كل مواضيع العلوم الفيزيائية الرسمية لشعبة {NAMES[side]} من {FIRST} إلى {LAST}: {papers(mine.length * 2)}، فيها {all.length} تمرينا محلولا بسلم التنقيط. أنجزت منها {done}.</p><StreamPick /></header>
@@ -43,14 +43,12 @@ function All() {
           <footer><i><u style={{ width: `${(100 * ok) / ids.length}%` }} /></i><small>{ok} من {ids.length}</small></footer></a> })}</div></>}
       <p className="credit">الأسئلة بصياغة التطبيق وحلولها من إعداده، والمعطيات والنقاط من المواضيع الرسمية للديوان الوطني للامتحانات والمسابقات. في صفحة كل موضوع رابطان إلى نصه وتصحيحه في أرشيف <bdi dir="ltr">eddirasa.com</bdi>.</p></div></>
 }
-/** الورقة الرسمية في أداة الأستاذ: نقاط كل تمرين كما جاءت، موزعة على أسئلة التطبيق */
-export const sheetOf = (p: Bac, stream: Stream) => newPaper(stream, { w: { stream, units: [...new Set(idsOf(p).flat().map((id) => unitOf(id)!))].sort(), min: 0, level: 0, kind: 'bac' }, title: nameOf(p), subj: p.subj.map((x) => x.flatMap((t) => { const q = Math.round(t.pts * 4), cut = share(t.at.map((id) => EX.get(id)!.pts), q); return t.at.map((id, i): Item => ({ id, q: share(EX.get(id)!.steps.map((y) => y.pts), cut[i]) })) })) })
 function One({ p }: { p: Bac }) {
-  const s = useStore(), [sure, setSure] = useState(false), stream: Stream = sideOf(s.stream) === p.st ? s.stream : p.st === 'SE' ? 'SE' : 'TM', st = STREAMS[stream], [text, key] = official(p), subj = idsOf(p), x = s.exam, left = x && (!x.end || Object.keys(x.marks).length < x.ids.reduce((a, id) => a + (EX.get(id)?.steps.length ?? 0), 0)), teacher = s.role === 'teacher'
+  const s = useStore(), [sure, setSure] = useState(false), stream: Stream = sideOf(s.stream) === p.st ? s.stream : p.st === 'SE' ? 'SE' : 'TM', st = STREAMS[stream], [text, key] = official(p), subj = idsOf(p), x = s.exam, left = x && (!x.end || Object.keys(x.marks).length < x.ids.reduce((a, id) => a + (EX.get(id)?.n ?? 0), 0)), teacher = s.role === 'teacher'
   const mine = PAPERS.filter((y) => y.st === p.st), i = mine.indexOf(p), old = subj.some((ids) => ids.some((id) => !unit(unitOf(id)!).streams.includes(stream)))
   const start = () => { set({ exam: { ids: subj[0], alt: subj[1], stream, start: Date.now(), marks: {}, bac: p.key } }); go('exam') }
   // الورقة التي يعمل عليها الأستاذ تُحفظ أولا في أوراقه
-  const make = () => { set((o) => { const now = o.sheet && fix(o.sheet, o.stream), keep = now?.subj.some((y) => y.length) && !o.papers?.some((y) => y.id === now.id); return { ...(keep && { papers: [now!, ...(o.papers ?? [])].slice(0, 40) }), sheet: sheetOf(p, stream) } }); go('maker') }
+  const make = async () => { const { fix, sheetOf } = await import('../lib/paper'); set((o) => { const now = o.sheet && fix(o.sheet, o.stream), keep = now?.subj.some((y) => y.length) && !o.papers?.some((y) => y.id === now.id); return { ...(keep && { papers: [now!, ...(o.papers ?? [])].slice(0, 40) }), sheet: sheetOf(p, stream) } }); go('maker') }
   return <><header className="top"><a href="#bac">البكالوريات السابقة</a><h1>{nameOf(p)}</h1><p>{NAMES[p.st]}. موضوعان على 20 نقطة يختار التلميذ أحدهما. المدة {st.hours === 3.5 ? '3 ساعات و30 دقيقة' : '4 ساعات و30 دقيقة'}، والمعامل {st.coef}.</p>
     <div className="acts"><button className="btn" onClick={() => (left ? setSure(true) : start())}><Icon n="clock" s={18} /> حل هذا الموضوع بالوقت</button>{teacher && <button className="btn ghost" onClick={make}><Icon n="list" s={18} /> افتحه في أداة الاختبارات</button>}<a className="btn ghost" href={text} target="_blank" rel="noopener noreferrer"><Icon n="globe" s={18} /> الموضوع الرسمي</a><a className="btn ghost" href={key} target="_blank" rel="noopener noreferrer"><Icon n="globe" s={18} /> التصحيح الرسمي</a></div>
     {sure && <div className="aside" role="alert"><p>{x?.end ? 'لديك موضوع أنهيته ولم تكمل تصحيحه.' : 'لديك موضوع بالوقت لم تنهه.'} إذا بدأت هذا فستفقده.</p><div className="acts"><a className="btn sm" href="#exam">عد إليه</a><button className="btn ghost sm" onClick={start}>ابدأ الموضوع الجديد</button></div></div>}</header>

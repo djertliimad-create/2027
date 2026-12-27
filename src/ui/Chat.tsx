@@ -5,7 +5,7 @@ import { refTitle } from '../lib/file'
 import type { Msg, Source } from '../lib/prompt'
 import { useStore } from '../lib/store'
 import { sig } from '../lib/tools'
-import { ask, canSee, canWeb, clear, openTutor, shrink, stop, useChat, useEngine, useSide, verify, type Engine } from '../lib/tutor'
+import { ask, canSee, canWeb, clear, shrink, stop, useChat, useEngine, verify, type Engine } from '../lib/tutor'
 import { Form, Icon, M, Rich } from './bits'
 
 /** سطر من جواب الأستاذ: [[ex-…]] و[[lesson-…/h-3]] تصبح رابطا إذا كان المعرّف موجودا في التطبيق، و[[w1]] رقم صفحة من الويب */
@@ -73,5 +73,3 @@ export function Drawer({ id, close }: { id: string; close: () => void }) {
   useEffect(() => { ref.current!.focus({ preventScroll: true }); const f = (e: KeyboardEvent) => e.key === 'Escape' && close(); addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   return <aside ref={ref} tabIndex={-1} className="drawer" role="dialog" aria-label="الأستاذ"><header><Icon n="coach" /><div><b>الأستاذ</b>{t && <small><Rich s={t} /></small>}</div><button aria-label="إغلاق" onClick={close}><Icon n="close" /></button></header><Chat key={id} id={id} drawer /></aside>
 }
-/** زر ثابت في صفحات الدروس والتمارين */
-export const Fab = ({ id }: { id: string }) => (useSide() ? null : <button className="fab" onClick={() => openTutor(id)}><Icon n="coach" s={22} /> اسأل الأستاذ</button>)
