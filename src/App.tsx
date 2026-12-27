@@ -29,9 +29,9 @@ import { Paywall } from './ui/Gate'
 import { useSub } from './lib/free'
 
 /** قائمة الفيديوهات كبيرة: تُحمّل عند فتحها فقط */
-const VideosPage = lazy(() => import('./pages/Videos')), TeachPage = lazy(() => import('./pages/Teach'))
+const VideosPage = lazy(() => import('./pages/Videos')), TeachPage = lazy(() => import('./pages/Teach')), BacPage = lazy(() => import('./pages/Bac'))
 const NAV = [['home', 'الرئيسية', 'home'], ['units', 'الدروس', 'book'], ['lab', 'المخبر', 'lab'], ['exercises', 'التمارين', 'pen'], ['review', 'المراجعة', 'cards'], ['coach', 'أستاذي', 'coach']] as const
-const section = (r: string) => (/^(unit|lesson|index|videos)/.test(r) ? 'units' : r.startsWith('lab') ? 'lab' : /^(ex|teach)/.test(r) ? 'exercises' : /^(review|formulas|glossary|tools)/.test(r) ? 'review' : /^(coach|class|maker|build|sim|prep)/.test(r) ? 'coach' : r === 'home' ? 'home' : '')
+const section = (r: string) => (/^(unit|lesson|index|videos)/.test(r) ? 'units' : r.startsWith('lab') ? 'lab' : /^(ex|teach|bac)/.test(r) ? 'exercises' : /^(review|formulas|glossary|tools)/.test(r) ? 'review' : /^(coach|class|maker|build|sim|prep)/.test(r) ? 'coach' : r === 'home' ? 'home' : '')
 const plainQuery = (x = '') => { try { return decodeURIComponent(x) } catch { return x } }
 function Page({ r }: { r: string }) {
   const [id, sub] = r.slice(r.indexOf('-') + 1).split('/'), [p, x, y, z] = r.split('/'), s = useStore()
@@ -56,6 +56,7 @@ function Page({ r }: { r: string }) {
   if (p === 'sim') return <SimPage code={x ?? ''} />
   if (p === 'prep') return <PrepPage id={x} />
   if (p === 'teach') return <Suspense fallback={<p className="vwait">جار تحضير السبورة…</p>}><TeachPage kind={x} a={y} b={z} /></Suspense>
+  if (p === 'bac') return <Suspense fallback={<p className="vwait">جار فتح الأرشيف…</p>}><BacPage at={x} /></Suspense>
   if (p === 'coach') return <CoachPage tab={x} id={y} />
   if (p === 'class') return <ClassPage id={x} />
   if (p === 'account') return <AccountPage />
@@ -77,7 +78,7 @@ function Finder({ close }: { close: () => void }) {
 export default function App() {
   const r = useRoute(), s = useStore(), a = useAccount(), side = useSide(), sub = useSub(), teacher = s.role === 'teacher', on = section(r), [find, setFind] = useState(false), main = useRef<HTMLElement>(null), first = useRef(true)
   // في هذه الأدوات كل عنوان فرعي صفحة كاملة: نبدأ من أعلاها
-  const page = /^(maker|build|prep|teach)\//.test(r) ? r : r.split('/')[0], at = r.split('/').slice(1).find((x) => /^[hft]-/.test(x)), was = useRef(page)
+  const page = /^(maker|build|prep|teach|bac)\//.test(r) ? r : r.split('/')[0], at = r.split('/').slice(1).find((x) => /^[hft]-/.test(x)), was = useRef(page)
   useEffect(() => {
     // رابط من المحادثة إلى نفس الصفحة: على الشاشة الواسعة تبقى المحادثة مفتوحة بجانبه
     if (was.current !== page || innerWidth < 1080) openTutor(null); was.current = page

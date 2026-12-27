@@ -9,7 +9,7 @@ import type { Prep } from './prep'
 export interface Card { box: number; due: string }
 export interface Exam { ids: string[]; stream: Stream; start: number; end?: number; marks: Record<string, number>
   /** التمرين الجاري، ووقت بدايته، والثواني المسجلة لكل تمرين */ on?: number; since?: number; log?: number[]
-  /** الموضوع الثاني قبل أن يختار */ alt?: string[] }
+  /** الموضوع الثاني قبل أن يختار */ alt?: string[]; /** موضوع رسمي: مفتاح دورته */ bac?: string }
 /** نتيجة تمرين: العلامة من 0 إلى 1، والوقت بالثواني إن حُل بالوقت، واليوم */
 export interface Mark { m: number; t?: number; d: string }
 export interface State {

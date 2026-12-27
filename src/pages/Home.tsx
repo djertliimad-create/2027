@@ -1,6 +1,7 @@
 import { UNITS, STREAMS, type Stream } from '../content/units'
 import { LESSONS, EXERCISES, FORMULAS, core, forStream } from '../lib/content'
 import { isDone, mins } from '../lib/coach'
+import { PAPERS } from '../lib/papers'
 import { refTitle } from '../lib/file'
 import { day, daysTo, set, useStore } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
@@ -47,6 +48,7 @@ export default function Home() {
     <section className="board"><SearchBox /><h2>الوحدات</h2><UnitFrames /></section>
     <FreeBar />
     <CoachStrip />
+    <a className="strip two" href="#bac"><Icon n="book" s={30} /><span><b>البكالوريات السابقة</b><small>كل المواضيع الرسمية من {PAPERS.at(-1)!.y} إلى {PAPERS[0].y} بموضوعيها: محلولة سؤالا بسؤال، وتُحل بالوقت كما في القاعة.</small></span></a>
     <section className="today">
       <a className="panel" href="#review"><Icon n="cards" s={24} /><h3>بطاقات القوانين</h3><b>{due}</b><p>بطاقة تنتظر المراجعة اليوم</p></a>
       <a className="panel" href="#exam"><Icon n="clock" s={24} /><h3>موضوع تجريبي</h3><b dir="ltr">{STREAMS[s.stream].hours === 3.5 ? '3h30' : '4h30'}</b><p>3 تمارين من 20 نقطة، بتوقيت الامتحان</p></a>

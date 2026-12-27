@@ -22,6 +22,12 @@ const S = 1, cells: [number, string, string, number?][][] = [
   [[82, 'Pb-208', '', S], [83, 'Bi-209', '', S], [84, 'Po-210', 'α']], [[82, 'Pb-207', '', S], [83, 'Bi-208', ''], [84, 'Po-209', 'α']], [[82, 'Pb-206', '', S], [83, 'Bi-207', ''], [84, 'Po-208', 'α']]]
 export const B21: Record<string, Fig> = {
   ...graphs(GB21),
+  'fbd-21-bag': fig(204, () => { const G: [number, number] = [150, 88]; return <>
+    <L d="M24 108H300" c="ink" w={2} /><path d="M118 72h64v28h-64z" fill={C.fill} stroke={C.ink} strokeWidth="1.5" /><circle cx={130} cy={104} r={4} fill={C.mut} /><circle cx={170} cy={104} r={4} fill={C.mut} />
+    <A p={[G[0], G[1], G[0], G[1] + 90]} c="r" l="→P" dx={-14} dy={-2} /><A p={[G[0], G[1], G[0], G[1] - 37]} c="g" l="→R" dx={-14} dy={8} />
+    <A p={[G[0], G[1], G[0] + 30.5, G[1] - 52.8]} c="b" l="→F" dx={14} dy={6} /><A p={[G[0], G[1], G[0] - 30, G[1]]} c="o" l="→f" dx={-10} dy={-10} />
+    <L d={`M${G[0]} ${G[1]}H292`} c="mut" w={1} dash="4 3" /><T x={292} y={G[1] - 6} s="x" c="mut" /><T x={186} y={G[1] - 7} s="60°" z={12} a="s" /><Dot x={G[0]} y={G[1]} />
+  </> }),
   'nz-21': fig(270, () => { const x = (z: number) => 74 + (z - 82) * 68, y = (r: number) => 24 + r * 29
     return <>{cells.map((row, r) => <g key={r}><T x={64} y={y(r) + 19} s={String(130 - r)} a="e" z={12} />{row.map(([z, n, m, s]) => { const c: Col = m === 'α' ? 'o' : 'b'; return <g key={n}><rect x={x(z)} y={y(r)} width="68" height="29" fill={s ? C.g : C.bg} fillOpacity={s ? 0.22 : 1} stroke={C.mut} strokeWidth="1" /><T x={x(z) + 8} y={y(r) + 19} s={n} a="s" z={12.5} b /><T x={x(z) + 60} y={y(r) + 19} s={m} a="e" z={12.5} c={c} b /></g> })}</g>)}
       <A p={[74, y(7), 74, 8]} w={1.7} /><A p={[74, y(7), 300, y(7)]} w={1.7} /><T x={62} y={16} s="N" b /><T x={300} y={y(7) + 18} s="Z" b />{[82, 83, 84].map((z) => <T key={z} x={x(z) + 34} y={y(7) + 18} s={String(z)} z={12} />)}</> }),

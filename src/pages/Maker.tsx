@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { STREAMS, UNITS, unit, type Stream } from '../content/units'
-import { mins } from '../lib/coach'
+import { ORD, mins } from '../lib/coach'
 import { EXERCISES, type Block, type Exercise } from '../lib/content'
 import { useOpen } from '../lib/free'
 import { KINDS, LAB, LEVEL, TIMES, compose, length, levelIn, partial, planOf, pool, solve, spec, swap, work, type Graded, type Item, type Kind, type Want } from '../lib/maker'
@@ -13,7 +13,7 @@ import { FreeBar, LockCard } from '../ui/Gate'
 import { back } from './MakerEdit'
 
 const FRAMED = (() => { try { return self !== top } catch { return true } })()
-const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس'], q = (v: number) => String(+v.toFixed(2)).replace('.', ','), pts = (v: number) => (v === 1 ? 'نقطة واحدة' : v === 2 ? 'نقطتان' : `${q(v)} ${v > 10 || v < 3 ? 'نقطة' : 'نقاط'}`)
+const q = (v: number) => String(+v.toFixed(2)).replace('.', ','), pts = (v: number) => (v === 1 ? 'نقطة واحدة' : v === 2 ? 'نقطتان' : `${q(v)} ${v > 10 || v < 3 ? 'نقطة' : 'نقاط'}`)
 const LEVELS = ['منوع', 'سهل', 'متوسط', 'صعب'], dur = (m: number) => `${Math.floor(m / 60)} سا${m % 60 ? ` و${m % 60} د` : ''}`
 const VIEWS = [['paper', 'ورقة التلميذ'], ['key', 'الإجابة والسلم'], ['check', 'المراجعة']] as const
 type View = (typeof VIEWS)[number][0]

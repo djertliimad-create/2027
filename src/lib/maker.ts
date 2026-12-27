@@ -3,6 +3,7 @@ import { unit, type Stream } from '../content/units'
 import { CHECK, READ, perPoint, total } from './coach'
 import { EXERCISES, forStream, theory, type Block, type Exercise } from './content'
 import { find } from './mine'
+import { EXPERIMENT } from './papers'
 
 export type Kind = 'quiz' | 'exam' | 'bac'
 export interface Want { stream: Stream; units: number[]; /** دقائق، أو 0 لموضوع كامل بمدة البكالوريا */ min: number; /** 1 سهل، 2 متوسط، 3 صعب، 0 منوع */ level: number; kind?: Kind }
@@ -13,7 +14,7 @@ export const OFFICIAL: Record<Stream, number[]> = { SE: [6, 7, 7], M: [4, 4, 6, 
 /** هيكلة الورقة، أو لا شيء حين تُوزع النقاط حسب طول التمارين */
 export const planOf = (w: Want): number[] | undefined => (w.kind === 'bac' || (w.kind === 'exam' && !w.min) ? OFFICIAL[w.stream] : w.kind === 'exam' && w.min >= 180 ? [6, 7, 7] : undefined)
 /** تمارين مبنية على تجربة أو قياس: تصلح للجزء الثاني */
-export const LAB = new Set('kin-iodine kin-zinc bac23-fe bac15-zn bac15-thio bac18-iodine bac12-iodine bac14-h2o2 tit-h2o2 tit-bromate tit-persulfate tit-javel con-lactic con-tablet con-benzyl con-zinc-iodine con-chalk con-ester-two con-tertiobutyl gas-zinc gas-bicarbonate gas-h2o2 gas-coffee gas-calcium gas-cosmetic gas-stoich fall-kv2 fall-power fall-co2 inc-chrono inc-pulley inc-pull inc-strobe proj-angle elec-rc el-cst el-lamps el-scope rc-ln rc-match rl-train rl-emf rl-core mix-kit mix-phone mix-shared acid-ethanoic acid-vinegar acid-ammonia ac-sigma ac-line ka-log pr-milk pr-indic ti-table ti-strong ti-two ti-soda ti-ammonia ti-benzoic ti-descaler ti-cond ti-judge pf-during nu-geiger chem-ester es-titration es-family es-four es-dean es-sapon-sigma pl-volt osc-spring os-t2m os-pend-g os-tc os-lc'.split(' '))
+export const LAB = new Set(['kin-iodine kin-zinc bac23-fe bac15-zn bac15-thio bac18-iodine bac12-iodine bac14-h2o2 tit-h2o2 tit-bromate tit-persulfate tit-javel con-lactic con-tablet con-benzyl con-zinc-iodine con-chalk con-ester-two con-tertiobutyl gas-zinc gas-bicarbonate gas-h2o2 gas-coffee gas-calcium gas-cosmetic gas-stoich fall-kv2 fall-power fall-co2 inc-chrono inc-pulley inc-pull inc-strobe proj-angle elec-rc el-cst el-lamps el-scope rc-ln rc-match rl-train rl-emf rl-core mix-kit mix-phone mix-shared acid-ethanoic acid-vinegar acid-ammonia ac-sigma ac-line ka-log pr-milk pr-indic ti-table ti-strong ti-two ti-soda ti-ammonia ti-benzoic ti-descaler ti-cond ti-judge pf-during nu-geiger chem-ester es-titration es-family es-four es-dean es-sapon-sigma pl-volt osc-spring os-t2m os-pend-g os-tc os-lc'.split(' '), EXPERIMENT].flat())
 export const chem = (e: { unit: number }) => unit(e.unit).kind === 'كيمياء'
 export const length = (w: Want) => w.min || total(w.stream)
 /** وقت الحل الفعلي: دون القراءة والمراجعة. الموضوع القصير يحتاج منهما أقل */

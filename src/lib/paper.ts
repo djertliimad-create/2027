@@ -1,6 +1,6 @@
 /** ورقة الأستاذ: رأسها، مواضيعها، ومراجعتها قبل الطباعة */
 import { STREAMS, unit } from '../content/units'
-import { mins, plural } from './coach'
+import { ORD, mins, plural } from './coach'
 import { LAB, chem, grade, length, levelIn, planOf, spec, work, type Graded, type Item, type Want } from './maker'
 import { isMine } from './mine'
 
@@ -24,7 +24,7 @@ export const gradeAll = (p: Paper) => p.subj.map((x) => grade(x, planOf(p.w)))
 export const sum = (gs: Graded[]) => gs.reduce((a, g) => a + g.pts, 0)
 
 export interface Note { ok: boolean; t: string; d: string }
-const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس'], q = (v: number) => String(+v.toFixed(2)).replace('.', ','), names = (xs: number[]) => (xs.length === 1 ? `التمرين ${ORD[xs[0]]}` : `التمارين ${xs.map((i) => ORD[i]).join(' و')}`)
+const q = (v: number) => String(+v.toFixed(2)).replace('.', ','), names = (xs: number[]) => (xs.length === 1 ? `التمرين ${ORD[xs[0]]}` : `التمارين ${xs.map((i) => ORD[i]).join(' و')}`)
 /** وحدات لا تتسع لها الورقة: في كل موضوع مهيكل تمرين كيمياء واحد والباقي فيزياء */
 const spare = (w: Want, k: number, n: number) => {
   const plan = planOf(w), c = w.units.filter((x) => unit(x).kind === 'كيمياء').length, f = w.units.length - c

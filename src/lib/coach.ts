@@ -22,7 +22,8 @@ export function phases(pts: number[], s: Stream): Phase[] {
   const xs = pts.map((p, i) => { const from = at; acc += p; at = READ + Math.round((work * acc) / sum); return { k: `التمرين ${ORD[i] ?? i + 1}`, i, at: from, min: at - from } })
   return [{ k: 'القراءة والاختيار', at: 0, min: READ }, ...xs, { k: 'مراجعة الورقة', at, min: CHECK }]
 }
-export const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس']
+/** بعض المواضيع القديمة فيها ستة تمارين أو سبعة */
+export const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن']
 /** ثواني كل تمرين حتى الآن، ومنها الجاري */
 export const spent = (x: Exam, now = Date.now()) => x.ids.map((_, i) => (x.log?.[i] ?? 0) + (x.on === i && x.since ? Math.max(0, ((x.end ?? now) - x.since) / 1000) : 0))
 export interface Pace { text: string; late: boolean }
