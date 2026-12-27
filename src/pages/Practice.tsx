@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { STREAMS, UNITS, unit } from '../content/units'
 import { EXERCISES, core, forStream, theory, type Exercise } from '../lib/content'
-import { CHECK, ORD, READ, budget, examReview, mins, mmss, noteTry, pace, phases, review, spent, total } from '../lib/coach'
+import { CHECK, ORD, READ, budget, examReview, mins, mmss, noteTry, pace, phases, plural, review, spent, total } from '../lib/coach'
 import { day, set, useStore, type Exam as E } from '../lib/store'
 import { openTutor } from '../lib/tutor'
 import { Blocks, Icon, Rich } from '../ui/bits'
 import { Fab } from '../ui/Chat'
 import { FreeBar, LockBtn, LockCard } from '../ui/Gate'
-import { canOpen, explained, subscribed, useOpen } from '../lib/free'
+import { canOpen, explained, ideasIn, subscribed, teachHref, useOpen } from '../lib/free'
 import { go } from '../lib/route'
 import { account } from '../lib/account'
 import { bacOf, nameOf, placeIn, worth } from '../lib/papers'
@@ -35,7 +35,7 @@ export function ExercisePage({ id }: { id: string }) {
   const got = Object.values(marks).reduce((a, b) => a + b, 0), sec = run ? run.log.map((t, i) => t + (going && i === run.on ? (Date.now() - run.since) / 1000 : 0)) : [], time = sec.reduce((a, b) => a + b, 0)
   useEffect(() => { if (done && e) set((o) => ({ ex: { ...o.ex, [id]: 1 }, marks: { ...o.marks, [id]: { m: got / e.pts, d: day(), ...(run?.end && { t: Math.round(time) }) } } })) }, [done, got, id])
   if (!e) return <p className="aside">هذا التمرين غير موجود. <a href="#exercises">كل التمارين</a></p>
-  const u = unit(e.unit), all = budget(e.pts, s.stream), last = s.marks[id]
+  const u = unit(e.unit), same = ideasIn(id, e.unit), all = budget(e.pts, s.stream), last = s.marks[id]
   const to = (on: number) => setRun({ on, since: Date.now(), log: sec }), stop = () => { setRun({ ...run!, log: sec, end: Date.now() }); if (!canOpen(`ex-${id}`)) noteTry(`ex-${id}`); scrollTo(0, 0) }, left = going ? budget(e.steps[run.on].pts, s.stream) * 60 - sec[run.on] : 0
   return <article className="prose solo"><header style={{ background: u.color }}><a href="#exercises">التمارين · {u.short}</a><h1>{e.title}</h1><p>{n(e.pts)} نقاط · {mins(all)} في الامتحان{e.source && ` · ${e.source}`}</p></header>
     {going ? <div className={`exambar${left < 0 ? ' late' : ''}`}><b dir="ltr" role="timer">{left < 0 ? '+' : ''}{mmss(Math.abs(left))}</b><span>{left < 0 ? `انتهت حصة السؤال ${run.on + 1}. اترك فراغا وانتقل، ثم عد إليه.` : `بقي للسؤال ${run.on + 1} من ${mins(budget(e.steps[run.on].pts, s.stream))}`}<br />المجموع: <bdi dir="ltr">{mmss(time)}</bdi> من {mins(all)}</span>{run.on < e.steps.length - 1 && <button className="btn" onClick={() => to(run.on + 1)}>السؤال الموالي</button>}<button className={`btn${run.on < e.steps.length - 1 ? ' ghost' : ''}`} onClick={stop}>أنهيت</button></div>
@@ -45,7 +45,9 @@ export function ExercisePage({ id }: { id: string }) {
     <Blocks bs={e.intro} />
     {going ? <ol className="steps timed">{e.steps.map((q, i) => <li key={i} className={i === run.on ? 'now' : ''}><p className="q"><Rich s={q.q} /> <em>{n(q.pts)} ن · {budget(q.pts, s.stream)} د</em></p>{i === run.on ? <p className="muted">أجب على ورقتك.</p> : <button className="btn ghost sm" onClick={() => to(i)}>{sec[i] ? <>عد إليه · <bdi dir="ltr">{mmss(sec[i])}</bdi></> : 'انتقل إليه'}</button>}</li>)}</ol>
       : <Steps key={run?.end} e={e} open={!!run?.end} marks={marks} mark={(k, v) => setMarks({ ...marks, [k]: v })} />}
-    {!going && <div className="total" role="status"><b dir="ltr">{n(got)} / {n(e.pts)}</b><span>{done ? 'سُجّل التمرين ضمن المنجز.' : !open ? 'افتح الحل لتقيّم إجابتك ويُحسب مجموعك.' : run ? 'قارن ورقتك بالحل وقيّم كل سؤال ليُحسب مجموعك.' : 'قيّم كل سؤال بعد كشف حله ليُحسب مجموعك.'}</span></div>}{!going && <Fab id={`ex-${id}`} />}</article>
+    {!going && <div className="total" role="status"><b dir="ltr">{n(got)} / {n(e.pts)}</b><span>{done ? 'سُجّل التمرين ضمن المنجز.' : !open ? 'افتح الحل لتقيّم إجابتك ويُحسب مجموعك.' : run ? 'قارن ورقتك بالحل وقيّم كل سؤال ليُحسب مجموعك.' : 'قيّم كل سؤال بعد كشف حله ليُحسب مجموعك.'}</span></div>}
+    {!going && same.length > 0 && <section className="inside np"><h2>في هذا التمرين أفكار تتكرر في البكالوريا</h2><ul>{same.map((x) => <li key={x.k}><a href={`#${teachHref(x.k)}`}><Icon n="bulb" s={18} /><span><Rich s={x.t.replace(/\*\*/g, '')} /><small>جاءت في {plural(x.refs!.length, 'تمرين', 'تمرينين', 'تمارين')}</small></span></a></li>)}</ul></section>}
+    {!going && <Fab id={`ex-${id}`} />}</article>
 }
 /** وقت كل سؤال أمام حصته، ثم نصيحة واحدة أو اثنتان للمرة القادمة */
 function Result({ e, sec, marks, done }: { e: Exercise; sec: number[]; marks: number[]; done: boolean }) {

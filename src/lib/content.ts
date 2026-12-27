@@ -29,7 +29,8 @@ export type Block =
   | { t: 'h' | 'p' | 'tip' | 'warn'; s: string }
   /** معادلة، ومعها إن وُجد سبب الخطوة */
   | { t: 'math'; s: string; note?: string }
-  | { t: 'ul' | 'ol'; items: string[] }
+  /** from: رقم أول عنصر إن لم يكن 1. refs: تمارين البكالوريا الرسمية التي جاءت فيها كل فكرة، بعد @@ في آخر السطر */
+  | { t: 'ul' | 'ol'; items: string[]; from?: number; refs?: string[][] }
   | { t: 'table'; head: string[]; rows: string[][] }
   | { t: 'demo'; s: string; blocks: Block[] }
   /** رسوم متجاورة: الشرح ثم ما نقرأه من الرسم */
@@ -75,7 +76,11 @@ export function parseBlocks(lines: string[]): Block[] {
     } else if (l.startsWith('> ')) out.push({ t: 'tip', s: l.slice(2) })
     else if (l.startsWith('! ')) out.push({ t: 'warn', s: l.slice(2) })
     else if (l.startsWith('- ')) last?.t === 'ul' ? last.items.push(l.slice(2)) : out.push({ t: 'ul', items: [l.slice(2)] })
-    else if (/^\d+\. /.test(l)) { const s = l.replace(/^\d+\. /, ''); last?.t === 'ol' ? last.items.push(s) : out.push({ t: 'ol', items: [s] }) }
+    else if (/^\d+\. /.test(l)) {
+      const [s, at] = l.replace(/^\d+\. /, '').split(' @@ '), no = parseInt(l), ol = last?.t === 'ol' ? last : { t: 'ol' as const, items: [] as string[], refs: undefined as string[][] | undefined, ...(no > 1 && { from: no }) }
+      ol.items.push(s); if (at) (ol.refs ??= [])[ol.items.length - 1] = at.trim().split(/\s+/).map((x) => 'bac' + x)
+      if (ol !== last) out.push(ol)
+    }
     else if (l.startsWith('|') && l.endsWith('|')) last?.t === 'table' ? last.rows.push(cells(l)) : out.push({ t: 'table', head: cells(l), rows: [] })
     else out.push({ t: 'p', s: l })
   }

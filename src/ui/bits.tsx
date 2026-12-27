@@ -35,7 +35,7 @@ export function Blocks({ bs, anchors }: { bs: Block[]; anchors?: boolean }) {
       case 'p': return <p key={i}><Rich s={b.s} /></p>
       case 'math': return b.note ? <div key={i} className="step"><M t={b.s} d /><small><Rich s={b.note} /></small></div> : <M key={i} t={b.s} d />
       case 'ul': return <ul key={i}>{b.items.map((x, j) => <li key={j}><Rich s={x} /></li>)}</ul>
-      case 'ol': return <ol key={i}>{b.items.map((x, j) => <li key={j}><Rich s={x} /></li>)}</ol>
+      case 'ol': return <ol key={i} start={b.from}>{b.items.map((x, j) => <li key={j}><Rich s={x} /></li>)}</ol>
       case 'tip': return <aside key={i} className="note tip"><Icon n="bulb" /><p><Rich s={b.s} /></p></aside>
       case 'warn': return <aside key={i} className="note warn"><Icon n="warn" /><p><b>خطأ شائع: </b><Rich s={b.s} /></p></aside>
       case 'table': return <div key={i} className="scroll"><table><thead><tr>{b.head.map((c, j) => <th key={j}><Rich s={c} /></th>)}</tr></thead><tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, l) => <td key={l}><Rich s={c} /></td>)}</tr>)}</tbody></table></div>

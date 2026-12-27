@@ -10,7 +10,9 @@ const inline = (s: string, where: string) => {
   if ((s.match(/\$/g)?.length ?? 0) % 2) bad.push(`${where}: $ فردي → ${s}`)
   for (const m of s.matchAll(/\$([^$]+)\$/g)) check(m[1], where)
 }
-const check = (t: string, where: string, d = false) => { try { tex(t, d, true) } catch (e) { bad.push(`${where}: ${t} → ${(e as Error).message}`) } }
+/** نفس الصيغة تتكرر آلاف المرات: تُعرض مرة واحدة */
+const seen = new Set<string>()
+const check = (t: string, where: string, d = false) => { if (seen.has(d + t)) return; seen.add(d + t); try { tex(t, d, true) } catch (e) { bad.push(`${where}: ${t} → ${(e as Error).message}`) } }
 /** كل الكتل بما فيها المتداخلة */
 const flat = (bs: Block[]): Block[] => bs.flatMap((b) => [b, ...(b.t === 'demo' ? flat(b.blocks) : b.t === 'app' ? flat([...b.blocks, ...b.sol]) : b.t === 'laws' ? b.laws.flatMap((l) => flat(l.blocks)) : [])])
 const walk = (bs: Block[], where: string) => {
@@ -26,7 +28,8 @@ describe('المحتوى', () => {
     FORMULAS.forEach((f) => { check(f.tex, f.id, true); inline(f.note, f.id) })
     parts.forEach((p) => walk(p.bs, `p${p.n}/${p.k}`))
     expect(bad).toEqual([])
-  })
+  }, 30_000)
+  it('عنوان التمرين ومصدره نص عادي دون صيغ', () => { expect(EXERCISES.filter((e) => /[$*]/.test(e.title + e.source)).map((e) => e.id)).toEqual([]) })
   it('المعرفات فريدة وصالحة للروابط', () => {
     for (const ids of [LESSONS, EXERCISES, FORMULAS].map((x) => x.map((y) => y.id))) {
       expect(new Set(ids).size).toBe(ids.length); ids.forEach((i) => expect(i).toMatch(/^[a-z0-9-]+$/))

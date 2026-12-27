@@ -8,7 +8,7 @@ import { set, useStore } from '../lib/store'
 import { NOTES, PROOFS, TALKS, exScenes, ideaScenes, proofScenes, type Line, type Scene } from '../lib/teach'
 import { openTutor, useSide } from '../lib/tutor'
 import { Blocks, Icon, Rich } from '../ui/bits'
-import { FreeBar, LockCard } from '../ui/Gate'
+import { Came, FreeBar, LockCard } from '../ui/Gate'
 
 const RATES = [0.8, 1, 1.2], LABEL: Partial<Record<Line['k'], [string, string]>> = { open: ['bulb', 'فكرة التمرين'], key: ['key', 'المفتاح'], keep: ['check', 'احفظ هذا'] }
 /** الصوت العربي في الجهاز. undefined: لم نعرف بعد. null: لا يوجد */
@@ -72,6 +72,7 @@ function IdeaTalk({ n, j, proof }: { n: number; j: number; proof?: boolean }) {
   const scenes = useMemo(() => (!x ? [] : proof ? proofScenes(x, PROOFS[`${n}.${j}`]) : ideaScenes(x, TALKS[`${n}.${j}`])), [x])
   if (!x) return <Gone />
   return <article className="teach one"><header className="thead" style={{ background: unit(n).color }}><a href={`#unit-${n}/ideas`}>أهم الأفكار · {unit(n).short}</a><h1><small>{name} {j} من {list.length}</small><Rich s={x.t.replace(/\*\*/g, '')} /></h1></header>
+    {x.refs && <Came ids={x.refs} />}
     {!open && <FreeBar />}
     {open ? <Board key={x.k} scenes={scenes} end={<>{list[j] && <a className="btn sm" href={`#teach/${kind}/${n}/${j + 1}`}>{proof ? 'البرهان الموالي' : 'الفكرة الموالية'} <Icon n="next" s={18} /></a>}<a className="btn ghost sm" href={`#unit-${n}/ideas`}>كل أفكار الوحدة</a></>} />
       : <LockCard k={x.k} t={x.t} label={proof ? 'افتح البرهان' : 'افتح الفكرة'}>{proof ? 'هذا البرهان مقفل: سببه أولا، ثم خطواته واحدة واحدة.' : 'هذه الفكرة مقفلة: لماذا هي صحيحة، ومثال بالأرقام، والخطأ الذي يقع فيه التلاميذ.'}</LockCard>}</article>

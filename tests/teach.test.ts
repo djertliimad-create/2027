@@ -17,12 +17,12 @@ describe('الأستاذ يشرح: التغطية', () => {
   it('كل فكرة مرقمة وكل برهان لهما شرح، ولا شرح بلا فكرة', () => {
     const ids = units.flatMap((n) => taughtOf(n).ideas.map((_, i) => `${n}.${i + 1}`)), ds = units.flatMap((n) => taughtOf(n).proofs.map((_, i) => `${n}.${i + 1}`))
     expect(Object.keys(TALKS).sort()).toEqual(ids.sort()); expect(Object.keys(PROOFS).sort()).toEqual(ds.sort())
-    expect(ids.length).toBe(93)
+    expect(ids.length).toBe(132)
     for (const [k, t] of Object.entries(TALKS)) expect([k, t.bs.length > 1, t.keep.length > 10]).toEqual([k, true, true])
     for (const n of units) expect(PART[n].ideas.filter((b) => b.t === 'demo').length).toBe(taughtOf(n).proofs.length)
   })
   it('رابط كل فكرة يفتح شرحها', () => { expect(teachHref(taughtOf(3).ideas[4].k)).toBe('teach/idea/3/5'); expect(teachHref(taughtOf(5).proofs[1].k)).toBe('teach/proof/5/2'); expect(teachHref('idea-1-999')).toBeUndefined() })
-  it('صيغ الشرح كلها صحيحة', () => { for (const [, sc] of all) for (const l of sc.flatMap((s) => s.lines)) for (const x of strings(l.bs)) for (const t of x.math ? [x.s] : [...x.s.matchAll(/\$([^$]+)\$/g)].map((m) => m[1])) katex.renderToString(t.replace(/(\d),(?=\d)/g, '$1{,}'), { macros: { '\\nuc': '{}^{#1}_{#2}\\mathrm{#3}' }, strict: false }) })
+  it('صيغ الشرح كلها صحيحة', () => { for (const [, sc] of all) for (const l of sc.flatMap((s) => s.lines)) for (const x of strings(l.bs)) for (const t of x.math ? [x.s] : [...x.s.matchAll(/\$([^$]+)\$/g)].map((m) => m[1])) katex.renderToString(t.replace(/(\d),(?=\d)/g, '$1{,}'), { macros: { '\\nuc': '{}^{#1}_{#2}\\mathrm{#3}' }, strict: false }) }, 30_000)
   it('لا رموز تنصيص ولا شرطات طويلة في نص الشرح', () => { for (const r of RAW) expect(r).not.toMatch(/—|–|\*\*/) })
 })
 describe('الأستاذ يشرح: النطق', () => {

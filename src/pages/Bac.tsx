@@ -3,9 +3,10 @@ import { useState } from 'react'
 import { STREAMS, UNITS, unit, type Stream } from '../content/units'
 import { ORD, plural } from '../lib/coach'
 import { EXERCISES } from '../lib/content'
+import { taughtOf } from '../lib/free'
 import { share, type Item } from '../lib/maker'
 import { fix, newPaper } from '../lib/paper'
-import { NAMES, PAPERS, bacOf, idsOf, nameOf, official, session, shares, sideOf, type Bac } from '../lib/papers'
+import { NAMES, PAPERS, bacOf, idsOf, nameOf, official, placeIn, session, shares, sideOf, type Bac } from '../lib/papers'
 import { go } from '../lib/route'
 import { set, useStore } from '../lib/store'
 import { Icon, Rich } from '../ui/bits'
@@ -23,6 +24,8 @@ export default function BacPage({ at }: { at?: string }) {
   const p = bacOf(at)
   return p ? <One key={p.key} p={p} /> : <All />
 }
+/** أكثر الأفكار تكرارا في مواضيع الشعبة */
+const common = (side: Bac['st'], us: number[], from: number) => us.flatMap((u) => taughtOf(u).ideas.map((x, i) => ({ u, i, t: x.t.replace(/\*\*/g, ''), k: x.refs?.filter((id) => { const { p } = placeIn(id)!; return p.st === side && p.y >= from }).length ?? 0 }))).filter((x) => x.k > 1).sort((a, b) => b.k - a.k).slice(0, 8)
 function All() {
   const s = useStore(), side = sideOf(s.stream), mine = PAPERS.filter((p) => p.st === side), [u, setU] = useState(0), [from, setFrom] = useState(0), us = UNITS.filter((x) => x.streams.includes(s.stream))
   const all = mine.flatMap((p) => idsOf(p).flat()), done = all.filter((id) => s.ex[id]).length, sh = shares(side, unitOf, from), top = sh.rows[0]?.pts || 1, xs = all.filter((id) => unitOf(id) === u), pick = (k: number) => { setU(k); scrollTo(0, 0) }
@@ -33,6 +36,7 @@ function All() {
         <section className="pane again"><header><h2>ما الذي يتكرر؟</h2><div className="seg" role="group" aria-label="السنوات">{([[0, `منذ ${FIRST}`], [NOW, `منذ ${NOW}`]] as const).map(([y, l]) => <button key={y} aria-pressed={from === y} className={from === y ? 'on' : ''} onClick={() => setFrom(y)}>{l}</button>)}</div></header>
           <p className="muted">متوسط نقاط كل وحدة في الموضوع الواحد، وفي كم موضوع جاءت من {sh.of}. اضغط على وحدة لترى تمارينها.</p>
           <ul>{sh.rows.map((r) => { const off = !unit(r.n).streams.includes(s.stream), body = <><Tag u={r.n} /><span>{unit(r.n).short}{off && <small>لم تعد في برنامج شعبتك</small>}</span><b><u style={{ width: `${(100 * r.pts) / top}%` }} /></b><em>{n(+r.pts.toFixed(1))} ن</em><small>{r.times} من {sh.of}</small></>; return <li key={r.n}>{off ? <div>{body}</div> : <button onClick={() => pick(r.n)}>{body}</button>}</li> })}</ul></section>
+        <section><h2>الأفكار الأكثر تكرارا</h2><p className="muted">عدد التمارين الرسمية التي جاءت فيها كل فكرة في شعبتك{from ? ` منذ ${from}` : ''}. اضغط على فكرة ليشرحها الأستاذ.</p><div className="rows">{common(side, us.map((x) => x.n), from).map((x) => <a key={`${x.u}.${x.i}`} className="row" href={`#teach/idea/${x.u}/${x.i + 1}`}><Tag u={x.u} /><span><b><Rich s={x.t} /></b><small>{unit(x.u).short}</small></span><em>{plural(x.k, 'تمرين', 'تمرينان', 'تمارين')}</em></a>)}</div></section>
         <h2>المواضيع حسب السنة</h2>
         <div className="years">{mine.map((p) => { const ids = idsOf(p).flat(), ok = ids.filter((id) => s.ex[id]).length; return <a key={p.key} className="year" href={`#bac/${p.key}`} aria-label={`${nameOf(p)}، أنجزت ${ok} من ${ids.length}`}><h3 dir="ltr">{p.y}</h3>{p.n > 1 && <small>{session(p)}</small>}
           {p.subj.map((_, k) => <p key={k}><span>{ORD[k]}</span>{idsOf(p)[k].map((id) => <Tag key={id} u={unitOf(id)!} />)}</p>)}
