@@ -17,6 +17,7 @@ export const GB13: Record<string, Gr> = {
   'g-13-free': { x: 't (s)', y: 'v (m/s)', n: [5, 5], d: [2, 20], c: [{ ...line(0, 0, 8, 80), end: true }] },
   'g-13-chute': { x: 't (s)', y: 'v (m/s)', n: [6, 9], d: [2, 10], c: [{ f: (t) => 40 / Math.tanh(t / 4 + Math.atanh(0.5)), c: 'r' }] },
   'g-13-clo': { x: 't (semaines)', y: '[ClO^-] (mol/L)', n: [7, 6], d: [4, 0.5], c: [{ f: ex(2.75, 0, 20), n: [17, 1.45, '30 °C'] }, { f: ex(2.75, 0, 10), c: 'r', n: [13, 0.3, '40 °C'] }] },
+  'g-13-vi': { x: 'V_b (mL)', y: 'pH', n: [13, 6], d: [2, 2], c: ph({ kind: 'a', pKa: 4.8, c: 0.01, v0: 18, t: 0.01 }, 18, 26) },
 }
 export const B13: Record<string, Fig> = {
   ...graphs(GB13),

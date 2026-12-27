@@ -23,5 +23,6 @@ export const GB12: Record<string, Gr> = {
   'g-12-ibu': { x: 'V_a (mL)', y: 'pH', n: [8, 7], d: [2, 2], c: [{ f: ibu, r: [0, 9.8] }, { f: ibu, r: [9.8, 10.8] }, { f: ibu, r: [10.8, 16] }] },
   'g-12-per': { x: 't (min)', y: '[I_2] (10⁻² mol/L)', n: [6, 6], d: [5, 1], c: [{ f: thru(per), r: [0, 25], c: 'g' }], tg: [[20]], pt: per.map(([a, b]) => [a, b] as [number, number]) },
   'g-12-ang': { x: 't (s)', y: 'v (m/s)', n: [5, 6], d: [0.5, 1.75], o: 3, c: [{ ...line(0, 3.5, 2, -3.5), end: true }] },
+  'g-12-rl': { x: 't (ms)', y: 'i (mA)', n: [5, 5], d: [5, 5], c: [{ f: ex(0, 18, 4) }] },
 }
 export const B12 = graphs(GB12)
