@@ -46,7 +46,7 @@ export function audit(p: Paper, k: number, all = gradeAll(p)): Note[] {
   add(!flat.length, 'النهاية بسؤال تحليل أو تركيب', flat.length ? `${names(flat)}: لا سؤال تحليل في آخره. أضف «استنتج» أو «قارن» أو «ناقش».` : 'آخر كل تمرين يدفع التلميذ إلى التفكير.')
   const units = new Set(all.flat().map((g) => g.e.unit)), gone = w.units.filter((n) => !units.has(n))
   add(gone.length <= Math.max(0, spare(w, all.length, all.flat().length)), 'تغطية الوحدات', gone.length ? `لا تمرين من: ${gone.map((n) => unit(n).short).join('، ')}.` : 'كل الوحدات المختارة موجودة.')
-  const twice = gs.filter((g, i) => gs.some((h, j) => j < i && (h.e.id === g.e.id || (!!g.e.group && h.e.group === g.e.group)))), again = k ? gs.filter((g) => all[0].some((h) => h.e.id === g.e.id)) : []
+  const twice = gs.filter((g, i) => gs.some((h, j) => j < i && (h.e.id === g.e.id || (!!g.e.group && h.e.unit === g.e.unit && h.e.group === g.e.group)))), again = k ? gs.filter((g) => all[0].some((h) => h.e.id === g.e.id)) : []
   add(!twice.length && !again.length, 'لا تكرار', twice.length ? 'تمرينان من نفس الموضوع يقيسان الكفاءة نفسها.' : again.length ? 'تمرين من الموضوع الأول مكرر هنا.' : 'كل تمرين يقيس شيئا مختلفا.')
   const bare = gs.flatMap((g, i) => (isMine(g.e.id) && g.on.some((j) => !g.e.steps[j].a.length) ? [i] : [])); if (gs.some((g) => isMine(g.e.id))) add(!bare.length, 'أجوبة تمارينك', bare.length ? `${names(bare)}: سؤال بلا جواب في ورقة الإجابة.` : 'كل أسئلتك لها جواب.')
   return out

@@ -26,7 +26,7 @@ const need = (w: Want) => (length(w) <= 60 ? [1, 2] : length(w) <= 120 ? [2, 3] 
 const steep = new Map<string, number>()
 const uneven = (e: Exercise) => { let v = steep.get(e.id); if (v === undefined) { const l = e.steps.map((x) => levelOf(x.q)); steep.set(e.id, (v = (l[0] === 3 ? 1 : 0) + (l.length > 2 && !l.slice(-2).includes(3) ? 1 : 0))) } return v }
 /** عيوب تراها المراجعة: تمرين بلا تدرج، أو تمرينان من الموضوع نفسه */
-const flaws = (xs: Exercise[]) => xs.reduce((a, e, i) => a + uneven(e) * 0.45 + (e.group && xs.some((x, j) => j < i && x.group === e.group) ? 1.2 : 0), 0)
+const flaws = (xs: Exercise[]) => xs.reduce((a, e, i) => a + uneven(e) * 0.45 + (e.group && xs.some((x, j) => j < i && x.unit === e.unit && x.group === e.group) ? 1.2 : 0), 0)
 /** يجرب تركيبات عشوائية ويأخذ أقربها إلى المدة، وأكثرها تغطية للوحدات. keep: تمارين يثبتها الأستاذ */
 export function draw(w: Want, keep: string[] = [], avoid: string[] = [], rnd = Math.random): string[] {
   const all = pool(w).filter((e) => !theory(e)), fixed = keep.flatMap((id) => find(id) ?? []), free = all.filter((e) => !keep.includes(e.id) && !avoid.includes(e.id)), aim = work(w), sizes = need(w)
