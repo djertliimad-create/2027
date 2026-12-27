@@ -125,18 +125,20 @@ let rules: Rule[] | undefined
 const getRules = () => (rules ??= [...SAME.split('\n').flatMap((l) => { const [a, b] = l.split(' = '), to = key(b), ar = words(b).map(bare); return a.split(', ').map((x) => ({ from: key(x), to, ar })) }), ...TERMS.flatMap((t) => [t.fr, t.en].flatMap((x) => x.split('/')).map((x) => ({ from: key(x), to: key(t.ar.split('/')[0]), ar: words(t.ar.split('/')[0]).map(bare) })))].filter((r) => r.from.length && r.to.length).sort((a, b) => b.from.length - a.from.length))
 
 // ---- الفهرس ----
-type Post = { d: number[]; f: number[] }
-export interface Index { docs: Doc[]; post: Map<string, Post>; len: number[]; avg: number; vocab: string[] }
+/** c: عدد فقرات الدرس التي فيها الكلمة. وزن الكلمة يؤخذ من الدرس وحده، فلا يتغير الترتيب كلما أضيفت تمارين */
+type Post = { d: number[]; f: number[]; c: number }
+export interface Index { docs: Doc[]; post: Map<string, Post>; len: number[]; avg: number; size: number; vocab: string[] }
 export function build(docs: Doc[]): Index {
   const post = new Map<string, Post>(), len: number[] = [], seen = new Map<string, string[]>()
   const forms = (w: string) => { let x = seen.get(w); if (!x) { x = STOP.has(w) ? [] : [stem(w)]; const c = x.length && !ONE[w] ? clitic(w) : ''; if (c && c !== x[0]) x.push(c); seen.set(w, x) } return x }
+  const all = docs.every((d) => d.kind === 'ex'), core = (d: Doc) => all || d.kind !== 'ex'
   docs.forEach((d, i) => {
     const tf = new Map<string, number>(); let n = 0
     const add = (s: string, k: number) => { for (const w of words(s)) { const xs = forms(w); if (!xs.length) continue; n++; xs.forEach((x, j) => tf.set(x, (tf.get(x) ?? 0) + (j ? k * 0.7 : k))) } }
     add(d.text, 1); const body = n; if (d.more) add(d.more, 0.25); n = 0; add(d.title, d.kind === 'term' || d.kind === 'formula' ? 5 : 4); add(d.sub, 1.2)
-    len.push(body + 6); for (const [t, f] of tf) { let p = post.get(t); if (!p) post.set(t, (p = { d: [], f: [] })); p.d.push(i); p.f.push(f) }
+    len.push(body + 6); for (const [t, f] of tf) { let p = post.get(t); if (!p) post.set(t, (p = { d: [], f: [], c: 0 })); p.d.push(i); p.f.push(f); if (core(d)) p.c++ }
   })
-  return { docs, post, len, avg: len.reduce((a, b) => a + b, 0) / Math.max(1, len.length), vocab: [...post.keys()] }
+  return { docs, post, len, avg: len.reduce((a, b) => a + b, 0) / Math.max(1, len.length), size: docs.filter(core).length, vocab: [...post.keys()] }
 }
 /** عدد التعديلات بين كلمتين، يتوقف عند max: حرف زائد أو ناقص أو مبدل أو حرفان معكوسان */
 export function edits(a: string, b: string, max: number): number {
@@ -191,14 +193,14 @@ const flats = new WeakMap<Doc, string>()
 const eqs = (d: Doc) => { let x = flats.get(d); if (x === undefined) flats.set(d, (x = ` ${(`${d.title} ${d.text}`.match(/\$[^$]+\$/g) ?? []).map(flat).filter((y) => y.includes('=')).join(' ')} `)); return x }
 const K1 = 1.4, B = 0.6
 /** ترتيب النوع عند التساوي: الشرح أولا، ثم القانون، ثم التمرين */
-const BASE: Record<Kind, number> = { lesson: 1.12, formula: 1.05, summary: 0.95, term: 1, lab: 1, ex: 0.88, page: 0.9, video: 1 }
+const BASE: Record<Kind, number> = { lesson: 1.12, formula: 1.05, summary: 0.95, term: 1.06, lab: 1, ex: 0.88, page: 0.9, video: 1 }
 export interface Opt { stream?: Stream; kind?: Kind; unit?: number; typing?: boolean; n?: number }
 export function find(ix: Index, q: string, o: Opt = {}): { hits: Hit[]; count: Partial<Record<Kind, number>>; q: Query } {
-  const p = parse(q, ix, o.typing), N = ix.docs.length, sc = new Map<number, number>(), cov = new Map<number, number>(); let all = 0
+  const p = parse(q, ix, o.typing), N = ix.size, sc = new Map<number, number>(), cov = new Map<number, number>(); let all = 0
   const idf = (n: number) => Math.log(1 + (N - n + 0.5) / (n + 0.5))
   for (const t of p.terms) {
     const got = new Map<number, number>(); let top = 0
-    for (const [s, w] of t.alts) { const x = ix.post.get(s); if (!x) continue; const id = idf(x.d.length); top = Math.max(top, id * w); x.d.forEach((d, i) => { const f = x.f[i], v = w * id * (f * (K1 + 1)) / (f + K1 * (1 - B + (B * ix.len[d]) / ix.avg)); if (v > (got.get(d) ?? 0)) got.set(d, v) }) }
+    for (const [s, w] of t.alts) { const x = ix.post.get(s); if (!x) continue; const id = idf(x.c); top = Math.max(top, id * w); x.d.forEach((d, i) => { const f = x.f[i], v = w * id * (f * (K1 + 1)) / (f + K1 * (1 - B + (B * ix.len[d]) / ix.avg)); if (v > (got.get(d) ?? 0)) got.set(d, v) }) }
     const need = t.w * (top || idf(0)); all += need
     for (const [d, v] of got) { sc.set(d, (sc.get(d) ?? 0) + t.w * v); cov.set(d, (cov.get(d) ?? 0) + need) }
   }
