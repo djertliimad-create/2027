@@ -7,7 +7,7 @@ window.SHEET = (() => {
   const rows = a => a.map(([k, v]) => `<div><b>${T(k)}:</b> ${T(v)}</div>`).join('');
   const headOf = p => p.kind === 'lesson' ? `<div class="tri"><div>${rows(p.top.r)}</div><div class="ti"><h2>${T(p.top.t)}</h2><bdi dir="ltr">${T(p.top.sub)}</bdi></div><div>${rows(p.top.l)}</div></div>` : p.kind === 'sum' ? `<div class="cap">${GEAR}<h2>${T(p.title)}</h2><bdi>${T(p.sub || '')}</bdi></div>` : '';
   const footOf = (p, n) => `<div class="foot"><span>${p.foot ? T(p.foot[0]) : ''}</span><b class="no">${n}</b><span>${p.foot ? T(p.foot[1]) : ''}</span></div>`;
-  const leaf = (p, first, flow, tight) => { const e = document.createElement('section'); e.className = `leaf ${p.kind || 'plain'}${flow ? ' flow' : ''}${tight ? ' t' + tight : ''}`; e.innerHTML = `${first ? headOf(p) : ''}<div class="frame">${'<div class="col"></div>'.repeat(p.kind === 'sum' && !flow ? 2 : 1)}</div>${footOf(p, '')}`; return e; };
+  const leaf = (p, first, flow, tight) => { const e = document.createElement('section'); e.className = `leaf ${p.kind || 'plain'}${flow ? ' flow' : ''}${tight ? ' t' + tight : ''}`; e.innerHTML = `${first ? headOf(p) : ''}<div class="frame">${'<div class="col"></div>'.repeat(p.kind === 'sum' && !flow ? 2 : 1)}</div>${footOf(p, flow ? '' : '&nbsp;')}`; return e; }; // the foot has its height before the page is filled
 
   const over = c => c.scrollHeight > c.clientHeight + 1, title = e => e && (/^H\d$/.test(e.tagName) || e.classList.contains('q'));
   // the part of a list or of a table that still fits stays; the rest is given back for the next column

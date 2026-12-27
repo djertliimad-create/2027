@@ -38,12 +38,12 @@ window.EXPLAIN = (() => {
   const hook = l => SPOKEN[l[0]][0];
   const mix = (a, r = Math.random) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  // one question with three answers; done(true/false) after the first try, right() when the good one is found
+  // one question with three answers: a lesson, or a question of the teacher written like those of simple.js. first(good or not, which answer) after the first try, right() when the good one is found
   const ask = (host, id, { first, right, once }) => {
-    const [, , q, good, b, c, why] = SIMPLE[id]; let tried = false;
-    host.innerHTML = `<p class="qq">${T(q)}</p><div class="opts">${mix([good, b, c]).map(o => `<button type="button" data-o="${esc(o)}"><span>${T(o)}</span></button>`).join('')}</div><div class="why" role="status"></div>`;
+    const [, , q, good, b, c, why] = Array.isArray(id) ? id : SIMPLE[id], three = [good, b, c].filter(Boolean); let tried = false;
+    host.innerHTML = `<p class="qq">${T(q)}</p><div class="opts">${mix(three).map(o => `<button type="button" data-o="${esc(o)}"><span>${T(o)}</span></button>`).join('')}</div><div class="why" role="status"></div>`;
     host.querySelector('.opts').onclick = e => { const o = e.target.closest('button'); if (!o || o.disabled) return; const ok = o.dataset.o === good, all = [...host.querySelectorAll('.opts button')];
-      o.classList.add(ok ? 'ok' : 'no'); o.disabled = true; if (!tried) { tried = true; first?.(ok); }
+      o.classList.add(ok ? 'ok' : 'no'); o.disabled = true; if (!tried) { tried = true; first?.(ok, three.indexOf(o.dataset.o)); }
       if (ok || once) { all.forEach(x => { x.disabled = true; if (x.dataset.o === good) x.classList.add('ok'); }); }
       host.querySelector('.why').innerHTML = ok ? `<b>صحيح. أحسنت!</b> ${T(why)}` : once ? `<b>الجواب الصحيح: ${T(good)}.</b> ${T(why)}` : '<b>ليس هذا.</b> فكر في مثال الدرس، ثم حاول مرة أخرى.';
       if (ok || once) right?.(ok, why); };
@@ -71,7 +71,7 @@ window.EXPLAIN = (() => {
     else if (!last) { $('bub').innerHTML = `<h2>${T(s.h)}</h2><p class="big">${T(s.x)}</p><div id="more" hidden></div>`; $('act').innerHTML = `<button class="main" id="xn">فهمت، أكمل</button><button id="xa">أعد الشرح</button>${s.more ? '<button id="xm" aria-expanded="false">وضح أكثر</button>' : ''}${back}`;
       const b = $('bd'); $('xa').onclick = () => { const v = $('xv'); if (v && s.b) v.currentTime = Math.max(0, s.a - .2); play(s); }; if ($('xm')) $('xm').onclick = () => { const o = $('more').hidden; $('more').hidden = !o; $('xm').setAttribute('aria-expanded', o); if (o) { $('more').innerHTML = `<p>${T(s.more)}</p>`; halt(); mark(); say(s.more); if (s.f) { b.classList.remove('on', 'end'); $('pic').innerHTML = `<div class="sheetlet">${s.f(true)}</div>`; const g = $('pic').querySelector('svg'); if (g.viewBox.baseVal.width < 420) g.style.minWidth = 0; } } else { hush(); if (s.f) $('pic').innerHTML = still(L, i - 1); } }; if (run) play(s); }
     else { $('bub').innerHTML = '<h2>هل فهمت؟ أجب عن هذا السؤال</h2><div id="qz"></div>'; $('act').innerHTML = `${back}<button id="xs">أعد الدرس من البداية</button>`; $('xs').onclick = () => page(0); const k = X.next(L);
-      ask($('qz'), L[0], { right: (_, why) => { X.done(L[0]); say('صحيح. أحسنت! ' + why); $('act').innerHTML = `${k ? `<a class="btn main" href="#explain-${k[0]}">الدرس التالي: ${esc(k[3])}</a>` : ''}<a class="btn" href="#task-${L[0]}">تمارين الدرس</a><button id="xs">أعد الدرس من البداية</button>`; $('xs').onclick = () => page(0); } }); if (run) say(`${E[1]} ${E[2]}`); }
+      ask($('qz'), L[0], { first: ok => X.first?.(L[0], ok), right: (_, why) => { X.done(L[0]); say('صحيح. أحسنت! ' + why); $('act').innerHTML = `${k ? `<a class="btn main" href="#explain-${k[0]}">الدرس التالي: ${esc(k[3])}</a>` : ''}<a class="btn" href="#task-${L[0]}">تمارين الدرس</a><button id="xs">أعد الدرس من البداية</button>`; $('xs').onclick = () => page(0); } }); if (run) say(`${E[1]} ${E[2]}`); }
     if ($('xn')) $('xn').onclick = () => page(at + 1, true); if ($('xb')) $('xb').onclick = () => page(at - 1, true); mark(); hints(); };
 
   // ---- questions to the teacher (Claude answers)

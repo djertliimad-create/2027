@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>هندسة ميكانيكية بالفيديو</title>
-<meta name="claude:search" content="Mechanical engineering course app in Arabic for final-year technical students in Algeria. Pupils and teachers sign in or register. 87 lessons listed and written on white sheets like a printed course, each with a 3D animated video and a drawn teacher who explains it step by step. Summaries, exercises with corrections, self-tests, 13 moving simulations and a Claude assistant. Teachers make lessons, tests, exam papers (PDF and Word) and their own simulations. Also known as a tutor, worksheet and exam builder.">
+<meta name="claude:search" content="Mechanical engineering course app in Arabic for final-year technical students in Algeria. 87 written lessons with 3D animated videos and a drawn teacher who explains them. Pupils get a revision plan until the bac, flashcards, a mistakes notebook, timed mock exams, exercises with step-by-step corrections, a grade average calculator, simulations and a Claude assistant. Teachers get lesson preparation, exam papers (PDF and Word), class marks, absences, results analysis, homework codes, a year plan and a lesson register.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="app/app.css">
@@ -14,10 +14,10 @@
 <div class="wel"><div><h1>هندسة ميكانيكية</h1><p>السنة الثالثة ثانوي تقني رياضي. دروس مكتوبة، وأستاذ يشرح كل درس خطوة بخطوة، وفيديوهات ومحاكاة وتمارين.</p></div><div id="face"></div></div>
 <div class="pick" id="pick">
 <section class="role pu" aria-labelledby="rp"><h2 id="rp">تلميذ</h2>
-<ul><li>كل درس على ورقة بيضاء واضحة، مع ملخصه وفيديو ثلاثي الأبعاد</li><li>أستاذ يشرح الدرس بكلمات بسيطة وبالصوت</li><li>محاكاة تغير قيمها، وتمارين مع التصحيح، واختبار في كل محور</li><li>مساعد ذكي تسأله وترسل إليه حلك</li></ul>
+<ul><li>كل درس على ورقة بيضاء واضحة، مع ملخصه وفيديو ثلاثي الأبعاد</li><li>أستاذ يشرح الدرس بكلمات بسيطة وبالصوت</li><li>خطة مراجعة حتى البكالوريا، وبطاقات، ودفتر أخطاء، وموضوع كامل بالوقت</li><li>محاكاة تغير قيمها، وتمارين تصحح خطوة خطوة، واختبار في كل محور</li><li>مساعد ذكي تسأله وترسل إليه حلك</li></ul>
 <div class="row"><button class="main" id="pupil-in">دخول</button><button id="pupil-up">اشتراك جديد</button></div></section>
 <section class="role te" aria-labelledby="rt"><h2 id="rt">أستاذ</h2>
-<ul><li>تحضير الدروس: وثيقة التلميذ ووثيقة الأستاذ</li><li>تمارين وفروض واختبارات وبكالوريا تجريبية مع سلم التنقيط</li><li>كل الوثائق PDF للطباعة و Word للتعديل</li><li>إنشاء محاكاة بقيمك، ومساعد ذكي يكتب معك</li></ul>
+<ul><li>تحضير الدروس: وثيقة التلميذ ووثيقة الأستاذ</li><li>تمارين وفروض واختبارات وبكالوريا تجريبية مع سلم التنقيط</li><li>أقسامك: العلامات والمعدلات والغيابات وتحليل النتائج وواجبات برمز</li><li>توزيع سنوي ودفتر نصوص، وكل الوثائق PDF و Word</li><li>إنشاء محاكاة بقيمك، ومساعد ذكي يكتب معك</li></ul>
 <div class="row"><button class="main" id="teacher-in">دخول</button><button id="teacher-up">اشتراك جديد</button></div></section>
 </div>
 <form id="login" hidden></form>
@@ -159,6 +159,10 @@ const LESSONS = [
 <script src="app/key.js"></script>
 <script src="app/account.js"></script>
 <script src="app/explain.js"></script>
+<script src="app/words.js"></script>
+<script src="app/tools.js"></script>
+<script src="app/study.js"></script>
+<script src="app/class.js"></script>
 <script src="app/app.js"></script>
 </body>
 </html>

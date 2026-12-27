@@ -84,5 +84,5 @@ window.WORD = (() => {
       ...feet.map((x, i) => [`word/footer${i}.xml`, enc(`${X}<w:ftr ${NS}>${x}</w:ftr>`)]), ...heads.map((x, i) => [`word/header${i}.xml`, enc(`${X}<w:hdr ${NS}>${x}</w:hdr>`)]),
       ...pics.map((p, i) => [`word/media/image${i + 1}.${p.ext}`, p.data])]);
   };
-  return { build };
+  return { build, zip };
 })();
