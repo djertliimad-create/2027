@@ -17,7 +17,7 @@ const page = <P,>(f: () => Promise<ComponentType<P>>) => lazy(async () => ({ def
 const unitFile = () => import('./pages/Unit'), exFile = () => import('./pages/Practice')
 const UnitPage = page(() => unitFile().then((m) => m.UnitPage)), LessonPage = page(() => unitFile().then((m) => m.LessonPage)), IndexPage = page(() => import('./pages/Index').then((m) => m.IndexPage))
 const Exercises = page(() => exFile().then((m) => m.Exercises)), ExercisePage = page(() => exFile().then((m) => m.ExercisePage)), ExamPage = page(() => exFile().then((m) => m.ExamPage)), BacPage = page(() => import('./pages/Bac').then((m) => m.default)), TeachPage = page(() => import('./pages/Teach').then((m) => m.default))
-const Labs = page(() => import('./pages/Labs').then((m) => m.Labs)), LabPage = page(() => import('./pages/LabPage').then((m) => m.default)), VideosPage = page(() => import('./pages/Videos').then((m) => m.default)), ProfsPage = page(() => import('./pages/Profs').then((m) => m.default)), PrintPage = page(() => import('./pages/Print').then((m) => m.PrintPage))
+const Labs = page(() => import('./pages/Labs').then((m) => m.Labs)), LabPage = page(() => import('./pages/LabPage').then((m) => m.default)), VideosPage = page(() => import('./pages/Videos').then((m) => m.default)), ProfsPage = page(() => import('./pages/Profs').then((m) => m.default)), LivePage = page(() => import('./pages/Live').then((m) => m.default)), PrintPage = page(() => import('./pages/Print').then((m) => m.PrintPage))
 const Cards = page(() => import('./pages/Review').then((m) => m.Cards)), Formulas = page(() => import('./pages/Review').then((m) => m.Formulas)), Glossary = page(() => import('./pages/Review').then((m) => m.Glossary)), ToolsPage = page(() => import('./pages/Tools').then((m) => m.ToolsPage)), SearchPage = page(() => import('./pages/Search').then((m) => m.SearchPage))
 const ErrorsPage = page(() => import('./pages/Errors').then((m) => m.ErrorsPage)), MixPage = page(() => import('./pages/Errors').then((m) => m.MixPage))
 const CoachPage = page(() => import('./pages/Coach').then((m) => m.CoachPage)), ClassPage = page(() => import('./pages/Class').then((m) => m.ClassPage)), SubscribePage = page(() => import('./pages/Subscribe').then((m) => m.SubscribePage)), AdminPage = page(() => import('./pages/Subscribe').then((m) => m.AdminPage))
@@ -32,7 +32,7 @@ class Guard extends Component<{ children: ReactNode; at: string; close?: () => v
   render() { return !this.state.bad ? this.props.children : <div className="aside" role="alert"><p>تعذر فتح هذا الجزء. تحقق من الاتصال بالإنترنت ثم أعد المحاولة.</p><div className="acts"><button className="btn sm" onClick={() => location.reload()}>أعد المحاولة</button>{this.props.close && <button className="btn ghost sm" onClick={this.props.close}>إغلاق</button>}</div></div> }
 }
 const NAV = [['home', 'الرئيسية', 'home'], ['units', 'الدروس', 'book'], ['lab', 'المخبر', 'lab'], ['exercises', 'التمارين', 'pen'], ['review', 'المراجعة', 'cards'], ['coach', 'أستاذي', 'coach']] as const
-const section = (r: string) => (/^(unit|lesson|index|videos|profs)/.test(r) ? 'units' : r.startsWith('lab') ? 'lab' : /^(ex|teach|bac)/.test(r) ? 'exercises' : /^(review|errors|mix|formulas|glossary|tools)/.test(r) ? 'review' : /^(coach|class|maker|build|sim|prep)/.test(r) ? 'coach' : r === 'home' ? 'home' : '')
+const section = (r: string) => (/^(unit|lesson|index|videos|profs|live)/.test(r) ? 'units' : r.startsWith('lab') ? 'lab' : /^(ex|teach|bac)/.test(r) ? 'exercises' : /^(review|errors|mix|formulas|glossary|tools)/.test(r) ? 'review' : /^(coach|class|maker|build|sim|prep)/.test(r) ? 'coach' : r === 'home' ? 'home' : '')
 const plainQuery = (x = '') => { try { return decodeURIComponent(x) } catch { return x } }
 function Page({ r }: { r: string }) {
   const [id, sub] = r.slice(r.indexOf('-') + 1).split('/'), [p, x, y, z] = r.split('/'), s = useStore()
@@ -40,6 +40,7 @@ function Page({ r }: { r: string }) {
   if (/^unit-[1-7](\/|$)/.test(r)) return <UnitPage key={id} n={+id} part={PARTS.find(([k]) => k === sub)?.[0] ?? ('lesson' satisfies Part)} />
   if (r === 'videos') return <VideosPage />
   if (p === 'profs') return <ProfsPage at={x} />
+  if (p === 'live') return <LivePage id={x} code={y && plainQuery(y)} />
   if (/^print-[1-7](\/|$)/.test(r)) return <PrintPage key={r} n={+id} doc={sub} />
   if (r === 'index') return <IndexPage />
   if (r.startsWith('lesson-')) return <LessonPage key={id} id={id} />
@@ -89,7 +90,7 @@ export default function App() {
   // تبقى الصفحة الحالية ظاهرة حتى تجهز الموالية
   const now = useRoute(), r = useDeferredValue(now), s = useStore(), a = useAccount(), side = useSide(), sub = useSub(), teacher = s.role === 'teacher', on = section(now), [find, setFind] = useState(false), main = useRef<HTMLElement>(null)
   // في هذه الأدوات كل عنوان فرعي صفحة كاملة: نبدأ من أعلاها
-  const page = /^(maker|build|prep|teach|bac|profs)\//.test(r) ? r : r.split('/')[0], at = r.split('/').slice(1).find((x) => /^[hft]-/.test(x))
+  const page = /^(maker|build|prep|teach|bac|profs|live)\//.test(r) ? r : r.split('/')[0], at = r.split('/').slice(1).find((x) => /^[hft]-/.test(x))
   // الدروس والتمارين أكثر ما يُفتح بعد الرئيسية: نجهز ملفيها حين يهدأ الجهاز
   useEffect(() => { const t = setTimeout(() => { unitFile().catch(() => {}); exFile().catch(() => {}) }, 2500); return () => clearTimeout(t) }, [])
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && (e.key === '/' || e.key === 'k')) { e.preventDefault(); setFind(true) } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])

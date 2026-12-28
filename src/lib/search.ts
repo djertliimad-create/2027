@@ -6,6 +6,7 @@ import { EXERCISES } from './exercises'
 import { LESSONS, PART } from './lessons'
 import { FORMULAS, TERMS } from './refs'
 import { PAGES, plain } from './file'
+import { LIST } from '../live'
 
 export type Kind = 'lesson' | 'summary' | 'formula' | 'ex' | 'term' | 'lab' | 'video' | 'page'
 export const KINDS: Record<Kind, string> = { lesson: 'درس', summary: 'ملخص', formula: 'قانون', ex: 'تمرين', term: 'مصطلح', lab: 'مخبر', video: 'فيديو', page: 'صفحة' }
@@ -275,6 +276,7 @@ export const content = (): Index => (main ??= build([
   ...TERMS.map((t, i): Doc => ({ ref: `glossary/t-${i}`, kind: 'term', unit: t.unit, title: t.ar, sub: `${t.fr} · ${t.en}`, text: t.def })),
   ...SIMS.map((d): Doc => ({ ref: `lab-${d.id}`, kind: 'lab', unit: d.unit, title: d.title, sub: d.fr, text: '', streams: unit(d.unit).streams })),
   ...UNITS.map((u): Doc => ({ ref: `unit-${u.n}`, kind: 'page', unit: u.n, title: `الوحدة ${u.n}: ${u.title}`, sub: u.fr, text: u.blurb, streams: u.streams })),
+  ...LIST.map((m): Doc => ({ ref: `live/${m.id}`, kind: 'page', unit: m.n, title: `ورقة حية: ${m.t}`, sub: 'غيّر المعطيات', text: m.tool ?? '', streams: unit(m.n).streams })),
   ...PAGES.map(([ref, title, x]): Doc => ({ ref, kind: 'page', unit: 0, title, sub: x, text: '' })),
 ]))
 export const search = (q: string, o?: Opt) => find(content(), q, o)

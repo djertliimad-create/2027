@@ -17,7 +17,7 @@ export const useSub = () => subscribed(useStore(), useAccount())
 export const canOpen = (k: string) => subscribed(get(), account()) || opened(get(), k)
 export const useOpen = (k: string) => { const s = useStore(), sub = useSub(); return sub || opened(s, k) }
 /** الصفحة التي يوجد فيها الشيء */
-export const placeOf = (k: string) => (k.startsWith('ex-') ? k : `unit-${k.split('-')[1]}/${k.startsWith('app-') ? 'apps' : 'ideas'}`)
+export const placeOf = (k: string) => (k.startsWith('ex-') ? k : k.includes('-live-') ? `live/${k.split('-live-')[1]}` : `unit-${k.split('-')[1]}/${k.startsWith('app-') ? 'apps' : 'ideas'}`)
 
 // ---- نافذة القفل ----
 export interface Want { k: string; t: string; then?(): void }

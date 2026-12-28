@@ -6,7 +6,7 @@ import { loadUnit } from '../lib/load'
 import { ExGroups } from '../ui/ExList'
 import { Fab } from '../ui/Fab'
 import { FreeBar } from '../ui/Gate'
-import { AppBlocks, IdeaBlocks } from '../ui/Ideas'
+import { AppBlocks, IdeaBlocks, UnitTools } from '../ui/Ideas'
 import { set, useStore, studied } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
 import { Extra, Icon } from '../ui/bits'
@@ -32,6 +32,7 @@ export function UnitPage({ n, part }: { n: number; part: Part }) {
     {doc && <Contents label={`محتوى الصفحة: ${title}`}><b>{title}</b><HeadList hs={heads(bs)} /></Contents>}
     <div className="dmain"><UnitTabs n={n} on={part} />
       {(part === 'ideas' || part === 'apps') && <FreeBar />}
+      {(part === 'data' || part === 'ideas' || part === 'apps') && <UnitTools n={n} t={part === 'data' ? 'بيانات تتحكم فيها' : part === 'ideas' ? 'أدوات لتجربة الأفكار' : 'أدوات خاصة بهذه الوحدة'} />}
       {doc ? <Pages key={'p-' + part} n={n} tag={title} title={title} fr={u.fr} bs={bs} print="summary" body={part === 'ideas' ? (x) => <IdeaBlocks n={n} bs={x} /> : undefined} /> : bs.length > 0 ? <Sheet key={'p-' + part} n={n} tag={u.kind} title={title} fr={u.fr} bs={bs} print="exercises" body={(x) => <AppBlocks n={n} bs={x} />} /> : <header className="phead"><small>الوحدة {n}: {u.title}</small><h1>{title}</h1></header>}
       <div className="upart prose" key={part}>
         {part === 'labs' && <><p>غيّر المقادير وراقب المشهد والمنحنى معا، ثم قارن مع القانون في الملخص.</p><div className="grid labs">{SIMS.filter((d) => d.unit === n).map((d) => <LabCard key={d.id} d={d} />)}</div></>}

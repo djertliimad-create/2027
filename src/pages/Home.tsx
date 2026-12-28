@@ -9,6 +9,7 @@ import { FreeBar } from '../ui/Gate'
 import { MiniLab } from '../ui/Lab'
 import { SearchBox } from '../ui/SearchBox'
 import { TeacherTools } from '../ui/TeacherTools'
+import { LIST } from '../live'
 
 const HERO = { h: 35.8, e: 0, pl: 0 }
 export function StreamPick() {
@@ -56,6 +57,7 @@ export default function Home() {
       <a className="panel" href="#review"><Icon n="cards" s={24} /><h3>بطاقات القوانين</h3><b>{due}</b><p>{due ? 'بطاقة لمراجعة اليوم' : 'أنهيت بطاقات اليوم'}</p></a>
       <a className="panel" href={wrong ? '#errors' : '#mix'}><Icon n="again" s={24} /><h3>{wrong ? 'كراس الأخطاء' : 'تدريب مختلط'}</h3><b>{wrong || 10}</b><p>{wrong ? 'سؤال أخطأت فيه حان وقت إعادته' : 'أسئلة قصيرة من كل ما بدأته'}</p></a>
       <a className="panel" href="#exam"><Icon n="clock" s={24} /><h3>موضوع تجريبي</h3><b dir="ltr">{STREAMS[s.stream].hours === 3.5 ? '3h30' : '4h30'}</b><p>3 تمارين من 20 نقطة، بتوقيت الامتحان</p></a>
+      <a className="panel" href="#live"><Icon n="sliders" s={24} /><h3>الأوراق الحية</h3><b>{LIST.length}</b><p>غيّر الأعداد، فيتغير الحل والجدول والبيان</p></a>
       <a className="panel" href="#exercises"><Icon n="pen" s={24} /><h3>تمارين محلولة</h3><b>{forStream(EXERCISES, s.stream).length}</b><p>أنجزت منها {forStream(EXERCISES, s.stream).filter((e) => s.ex[e.id]).length}</p></a>
       <div className="panel"><Icon n="check" s={24} /><h3><label htmlFor="exam-date">موعد البكالوريا</label></h3><b>{left > 0 ? left : 0}</b><p>يوما متبقيا. التاريخ تقديري، عدّله عند صدور الرزنامة الرسمية. <a href="#tools/info">معلومات البكالوريا</a></p><input id="exam-date" type="date" value={s.examDate} onChange={(e) => e.target.value && set({ examDate: e.target.value })} /></div>
     </section>}
