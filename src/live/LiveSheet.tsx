@@ -18,15 +18,17 @@ const SIG = 3
 function useNumber(d: Par, v: number, put: (v: number) => void) {
   const [t, setT] = useState<string | null>(null)
   const done = () => { const x = parseFloat((t ?? '').replace(/[٫،,]/, '.').replace('−', '-')); if (Number.isFinite(x)) put(clamp(d, x)); setT(null) }
-  return { value: t ?? full(v), inputMode: 'decimal' as const, dir: 'ltr' as const, autoComplete: 'off', 'aria-label': `${d.t}${d.u ? `، بين ${full(d.r[0])} و ${full(d.r[1])}` : ''}`, style: { width: `${Math.max(2, (t ?? full(v)).length) + 0.9}ch` }, onFocus: (e: React.FocusEvent<HTMLInputElement>) => e.target.select(), onChange: (e: React.ChangeEvent<HTMLInputElement>) => setT(e.target.value), onBlur: done, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') { done(); (e.target as HTMLElement).blur() } const k = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; if (k) { e.preventDefault(); setT(null); put(snap(d, v + k * d.st)) } } }
+  return { value: t ?? full(v), inputMode: 'decimal' as const, dir: 'ltr' as const, autoComplete: 'off', 'aria-label': `${bare(d.t)}${d.u ? `، بين ${full(d.r[0])} و ${full(d.r[1])}` : ''}`, style: { width: `${Math.max(2, (t ?? full(v)).length) + 0.9}ch` }, onFocus: (e: React.FocusEvent<HTMLInputElement>) => e.target.select(), onChange: (e: React.ChangeEvent<HTMLInputElement>) => setT(e.target.value), onBlur: done, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') { done(); (e.target as HTMLElement).blur() } const k = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; if (k) { e.preventDefault(); setT(null); put(snap(d, v + k * d.st)) } } }
 }
 type Put = (k: string, v: number) => void
+/** الاسم بلا رموز الصيغ، للقارئ الصوتي */
+const bare = (s: string) => s.replace(/[$_{}^\\]/g, '')
 function Num({ d, v, put, bare }: { d: Par; v: number; put: Put; bare?: boolean }) {
   const x = useNumber(d, v, (y) => put(d.k, y))
   return <span className={`lvn${v !== d.v ? ' ch' : ''}`} dir="ltr">{!bare && d.s && <M t={`${d.s}=`} />}<input {...x} />{d.u && <M t={unit(d.u).replace(/^\\[, ]/, '')} />}</span>
 }
 /** اختيار داخل النص: النقرة تنتقل إلى الاختيار الموالي الذي له معنى */
-const Opt = ({ d, p, l, put }: { d: Par; p: P; l: Live; put: Put }) => <button className={`lvo${p[d.k] !== d.v ? ' ch' : ''}`} title={`${d.t}: انقر للتغيير`} onClick={() => { const n = d.opt!.length; for (let i = 1; i < n; i++) { const v = (p[d.k] + i) % n; if (!l.ok?.({ ...p, [d.k]: v })) return put(d.k, v) } put(d.k, (p[d.k] + 1) % n) }}><Rich s={d.opt![p[d.k]]} /></button>
+const Opt = ({ d, p, l, put }: { d: Par; p: P; l: Live; put: Put }) => <button className={`lvo${p[d.k] !== d.v ? ' ch' : ''}`} title={`${bare(d.t)}: انقر للتغيير`} onClick={() => { const n = d.opt!.length; for (let i = 1; i < n; i++) { const v = (p[d.k] + i) % n; if (!l.ok?.({ ...p, [d.k]: v })) return put(d.k, v) } put(d.k, (p[d.k] + 1) % n) }}><Rich s={d.opt![p[d.k]]} /></button>
 /** النص: كل معطى فيه حقل يُكتب فيه */
 export function Statement({ l, p, hide, put }: { l: Live; p: P; hide: string[]; put?: Put }) {
   // القوس وحرف العطف والنقطة تبقى مع العدد في نفس السطر
@@ -47,9 +49,9 @@ const Answer = memo(function Answer({ rs }: { rs: Row[] }) { const box = useFit(
 function Knob({ d, v, put, eye, hid }: { d: Par; v: number; put: Put; eye?: () => void; hid?: boolean }) {
   const id = useId(), x = useNumber(d, v, (y) => put(d.k, y)), log = d.r[0] > 0 && d.r[1] / d.r[0] > 60, to = (u: number) => (log ? d.r[0] * (d.r[1] / d.r[0]) ** u : d.r[0] + u * (d.r[1] - d.r[0])), at = log ? Math.log(v / d.r[0]) / Math.log(d.r[1] / d.r[0]) : (v - d.r[0]) / (d.r[1] - d.r[0])
   const eyeBtn = eye && <button className={`eye${hid ? ' on' : ''}`} aria-pressed={hid} title={hid ? 'أظهر هذا المعطى للتلميذ' : 'أخف هذا المعطى عن التلميذ'} onClick={eye}>{hid ? 'مخفي' : 'أخف'}</button>
-  if (d.opt) return <div className="lvk opt"><span id={id}>{d.t}{eyeBtn}</span><div className="chips" role="radiogroup" aria-labelledby={id}>{d.opt.map((o, i) => <button key={i} role="radio" aria-checked={v === i} className={v === i ? 'on' : ''} onClick={() => put(d.k, i)}><Rich s={o} /></button>)}</div></div>
-  return <div className={`lvk${v !== d.v ? ' ch' : ''}`}><label htmlFor={id}>{d.t} {d.s && <M t={d.s} />}</label><span className="inp" dir="ltr"><button aria-label="أنقص" onClick={() => put(d.k, snap(d, v - d.st))}><Icon n="minus" s={15} /></button><input id={id} {...x} /><button aria-label="زد" onClick={() => put(d.k, snap(d, v + d.st))}><Icon n="plus" s={15} /></button>{d.u && <M t={unit(d.u).replace(/^\\[, ]/, '')} />}</span>
-    <input type="range" dir="ltr" min={0} max={1000} value={Math.round(at * 1000)} aria-label={`${d.t}: مزلاج`} onChange={(e) => put(d.k, snap(d, log ? +to(+e.target.value / 1000).toPrecision(2) : to(+e.target.value / 1000)))} style={{ '--v': `${100 * at}%` } as React.CSSProperties} />{eyeBtn}</div>
+  if (d.opt) return <div className="lvk opt"><span id={id}><Rich s={d.t} />{eyeBtn}</span><div className="chips" role="radiogroup" aria-labelledby={id}>{d.opt.map((o, i) => <button key={i} role="radio" aria-checked={v === i} className={v === i ? 'on' : ''} onClick={() => put(d.k, i)}><Rich s={o} /></button>)}</div></div>
+  return <div className={`lvk${v !== d.v ? ' ch' : ''}`}><label htmlFor={id}><Rich s={d.t} /> {d.s && <M t={d.s} />}</label><span className="inp" dir="ltr"><button aria-label="أنقص" onClick={() => put(d.k, snap(d, v - d.st))}><Icon n="minus" s={15} /></button><input id={id} {...x} /><button aria-label="زد" onClick={() => put(d.k, snap(d, v + d.st))}><Icon n="plus" s={15} /></button>{d.u && <M t={unit(d.u).replace(/^\\[, ]/, '')} />}</span>
+    <input type="range" dir="ltr" min={0} max={1000} value={Math.round(at * 1000)} aria-label={`${bare(d.t)}: مزلاج`} onChange={(e) => put(d.k, snap(d, log ? +to(+e.target.value / 1000).toPrecision(2) : to(+e.target.value / 1000)))} style={{ '--v': `${100 * at}%` } as React.CSSProperties} />{eyeBtn}</div>
 }
 export const Knobs = ({ l, p, hide, put, eye }: { l: Live; p: P; hide: string[]; put: Put; eye?: (k: string) => void }) => <div className="lvp">{l.ps.map((d) => (hide.includes(d.k) && !eye ? null : <Knob key={d.k} d={d} v={p[d.k]} put={put} hid={hide.includes(d.k)} eye={eye && words(l, p).includes(`{${d.k}`) ? () => eye(d.k) : undefined} />))}</div>
 
@@ -79,9 +81,9 @@ function WhatIf({ h, code }: { h: SheetState; code: string }) {
   const q = xs[i % xs.length]; if (!q) return null
   const f = (v: number) => `${full(v)}`.replace('−', '-')
   return <section className="lvw np"><h3><Icon n="bulb" s={19} /> ماذا لو؟ توقّع قبل أن تجرب</h3>
-    <p>{q.up ? 'ضاعفنا' : 'أنقصنا إلى النصف'} <b>{q.d.t}</b> {q.d.s && <M t={`${q.d.s}:\\ ${f(h.p[q.d.k])}\\to${f(q.to)}${unit(q.d.u)}`} />} وبقيت المعطيات الأخرى كما هي. ماذا يحدث للمقدار <M t={q.s.key!} />؟</p>
+    <p>{q.up ? 'ضاعفنا' : 'أنقصنا إلى النصف'} <b><Rich s={q.d.t} /></b> {q.d.s && <M t={`${q.d.s}:\\ ${f(h.p[q.d.k])}\\to${f(q.to)}${unit(q.d.u)}`} />} وبقيت المعطيات الأخرى كما هي. ماذا يحدث للمقدار <M t={q.s.key!} />؟</p>
     <div className="chips">{CHOICE.map((c, k) => <button key={c} aria-pressed={got === k} className={got === undefined ? '' : k === q.k ? 'yes' : got === k ? 'no' : ''} onClick={() => got === undefined && setGot(k)}>{c}</button>)}</div>
-    {got !== undefined && <p role="status" className={got === q.k ? 'good' : 'bad'}>{got === q.k ? 'صحيح.' : `لا: ${CHOICE[q.k]}.`} {q.k !== 2 && <>النسبة بين القيمتين: <M t={num(q.b / q.a, 3)} />. </>}ارجع إلى العلاقة التي تعطي <M t={q.s.key!} /> وانظر أين يظهر {q.d.s ? <M t={q.d.s} /> : q.d.t}.</p>}
+    {got !== undefined && <p role="status" className={got === q.k ? 'good' : 'bad'}>{got === q.k ? 'صحيح.' : `لا: ${CHOICE[q.k]}.`} {q.k !== 2 && <>النسبة بين القيمتين: <M t={num(q.b / q.a, 3)} />. </>}ارجع إلى العلاقة التي تعطي <M t={q.s.key!} /> وانظر أين يظهر {q.d.s ? <M t={q.d.s} /> : <Rich s={q.d.t} />}.</p>}
     {got !== undefined && <div className="acts"><button className="btn sm" onClick={() => setI(i + 1)}>سؤال آخر</button><button className="btn ghost sm" onClick={() => h.put(q.d.k, q.to)}>طبّق التغيير على الورقة</button></div>}</section>
 }
 /** الأسئلة: جواب يُكتب ثم حل يُكشف، سؤالا سؤالا أو كله */
