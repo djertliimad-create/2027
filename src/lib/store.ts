@@ -28,6 +28,7 @@ export interface State {
   /** الورقة التي يعمل عليها الأستاذ، والأوراق التي حفظها */ sheet?: Paper; papers?: Paper[]
   /** تمارينه الخاصة، والتمرين الذي يكتبه الآن ومكانه في الورقة */ mine?: Mine[]; edit?: { m: Mine; at?: [number, number] }
   /** محاكيات الأستاذ */ sims?: Own[]; /** مذكراته، حسب الدرس */ preps?: Record<string, Prep>; /** رأس المذكرة المشترك */ desk?: { school: string; teacher: string; cls: string }
+  /** أساتذته المفضلون */ profs?: string[]
 }
 const KEY = 'majal:v1'
 const init: State = { stream: 'SE', examDate: '2027-06-07', done: {}, quiz: {}, ex: {}, labs: {}, cards: {}, vids: {}, marks: {}, exams: [] }
@@ -106,4 +107,4 @@ export function merge(a: Synced, b: Partial<Synced>): Synced {
   const most = (p: Day, q: Day): Day => ({ ...p, ...Object.fromEntries((Object.keys(q) as (keyof Day)[]).map((i) => [i, Math.max(p[i] ?? 0, q[i]!)])) })
   return { free, errs: best(a.errs ?? {}, b.errs, (p, q) => (p.d === q.d ? (p.b >= q.b ? p : q) : p.d > q.d ? p : q)), days: best(a.days ?? {}, b.days, most), stream: b.stream ?? a.stream, examDate: b.examDate ?? a.examDate, done: one(a.done, b.done), ex: one(a.ex, b.ex), labs: one(a.labs, b.labs), vids: one(a.vids, b.vids), quiz: best(a.quiz, b.quiz, Math.max), marks: best(a.marks, b.marks, (p, q) => (p.d === q.d ? (p.m >= q.m ? p : q) : p.d > q.d ? p : q)), cards: best(a.cards, b.cards, (p, q) => (p.due >= q.due ? p : q)), exams: [...new Map([...(b.exams ?? []), ...a.exams].map((e) => [e.s, e])).values()].sort((x, y) => x.s - y.s).slice(-40) }
 }
-export const reset = () => set({ ...init, exam: undefined, sheet: undefined, papers: undefined, mine: undefined, edit: undefined, sims: undefined, preps: undefined, desk: undefined, plan: undefined, name: undefined, role: undefined, owner: undefined, free: undefined, errs: undefined, days: undefined, sub: undefined, demo: undefined, tried: undefined, seen: 1 })
+export const reset = () => set({ ...init, exam: undefined, sheet: undefined, papers: undefined, mine: undefined, edit: undefined, sims: undefined, preps: undefined, desk: undefined, profs: undefined, plan: undefined, name: undefined, role: undefined, owner: undefined, free: undefined, errs: undefined, days: undefined, sub: undefined, demo: undefined, tried: undefined, seen: 1 })

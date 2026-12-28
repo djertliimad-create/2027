@@ -11,6 +11,7 @@ import './teacher.css'
 import './paper.css'
 import './teach.css'
 import './bac.css'
+import './profs.css'
 import App from './App'
 createRoot(document.getElementById('root')!).render(<App />)
 // حفظ كل الملفات للعمل دون إنترنت يبدأ بعد ظهور الصفحة، حتى لا ينافسها على الاتصال

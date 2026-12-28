@@ -51,6 +51,7 @@ export default function Home() {
     <FreeBar />
     {!teacher && <CoachStrip />}
     <a className="strip two" href="#bac"><Icon n="book" s={30} /><span><b>البكالوريات السابقة</b><small>كل المواضيع الرسمية من {PAPERS.at(-1)!.y} إلى {PAPERS[0].y} بموضوعيها: محلولة سؤالا بسؤال، وتُحل بالوقت كما في القاعة.</small></span></a>
+    {!teacher && <a className="strip two" href="#profs"><Icon n="users" s={30} /><span><b>اختر أستاذك</b><small>أساتذة الفيزياء المعروفون في الجزائر: ما ينشره كل واحد، مرتبا حسب الوحدة ونوع الدرس، مع روابط قنواتهم.</small></span></a>}
     {teacher ? <TeacherTools /> : <section className="today">
       <a className="panel" href="#review"><Icon n="cards" s={24} /><h3>بطاقات القوانين</h3><b>{due}</b><p>{due ? 'بطاقة لمراجعة اليوم' : 'أنهيت بطاقات اليوم'}</p></a>
       <a className="panel" href={wrong ? '#errors' : '#mix'}><Icon n="again" s={24} /><h3>{wrong ? 'كراس الأخطاء' : 'تدريب مختلط'}</h3><b>{wrong || 10}</b><p>{wrong ? 'سؤال أخطأت فيه حان وقت إعادته' : 'أسئلة قصيرة من كل ما بدأته'}</p></a>
