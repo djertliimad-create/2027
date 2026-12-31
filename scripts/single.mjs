@@ -12,6 +12,7 @@ const img = Object.fromEntries(readdirSync(`${root}public/labs`).map((f) => [f.r
 const safe = (s) => s.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--')
 const html = readFileSync(`${root}index.html`, 'utf8')
   .replace(/<link rel="icon"[^>]*>/, `<link rel="icon" href="data:image/svg+xml;base64,${b64(`${root}public/icon.svg`)}">`)
+  .replace(/<script src="\.?\/look\.js"><\/script>/, () => `<script>${readFileSync(`${root}public/look.js`, 'utf8')}</script>`)
   .replace('</head>', () => `<style>${css.source}</style>\n</head>`)
   .replace(/<script type="module"[^>]*><\/script>/, () => `<script>window.majalImages=${JSON.stringify(img)}</script>\n<script type="module">${safe(js[0].code)}</script>`)
 mkdirSync(`${root}dist`, { recursive: true }); writeFileSync(`${root}dist/almassar.html`, html)

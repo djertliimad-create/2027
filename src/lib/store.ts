@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Stream } from '../content/units'
 import type { Plan } from './coach'
 import type { Free } from './free'
+import type { Look } from './look'
 import type { Mine } from './mine'
 import type { Paper } from './paper'
 import type { Own } from './own'
@@ -29,6 +30,7 @@ export interface State {
   /** تمارينه الخاصة، والتمرين الذي يكتبه الآن ومكانه في الورقة */ mine?: Mine[]; edit?: { m: Mine; at?: [number, number] }
   /** محاكيات الأستاذ */ sims?: Own[]; /** مذكراته، حسب الدرس */ preps?: Record<string, Prep>; /** رأس المذكرة المشترك */ desk?: { school: string; teacher: string; cls: string }
   /** أساتذته المفضلون */ profs?: string[]
+  /** تصميم التطبيق كما اختاره */ look?: Look
   /** أعداده في الأوراق الحية، بصيغة الرابط */ live?: Record<string, string>
 }
 const KEY = 'majal:v1'

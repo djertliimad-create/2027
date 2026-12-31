@@ -2,6 +2,7 @@ import { useState, type ReactNode, useRef } from 'react'
 import { STREAMS } from '../content/units'
 import { SERVER, account, isSub, recover, remove, rename, savedCode, say, signIn, signOut, signUp, useAccount, classes, type Role } from '../lib/account'
 import { weakPassword } from '../lib/login'
+import { design } from '../lib/look'
 import { go } from '../lib/route'
 import { backup, day, restore, set, useStore } from '../lib/store'
 import { Form, Frame, Icon } from '../ui/bits'
@@ -66,6 +67,7 @@ export function AccountPage() {
       {role === 'student' && u && <MyClasses />}</div>
       <div><section className="pane"><h2>الاشتراك</h2>{u && isSub(u) ? <p>مشترك إلى غاية <b dir="ltr">{until(u.until)}</b>. كل الحلول والأفكار مفتوحة، ولك {a.cfg.sub} رسالة مع الأستاذ الذكي كل يوم.</p> : <p>لك كل يوم حل تمرين واحد أو فكرة واحدة مجانا. الاشتراك يفتح كل الحلول والأفكار.</p>}<a className="btn ghost sm" href="#subscribe">{u && isSub(u) ? 'تمديد الاشتراك' : 'الأسعار وطريقة الدفع'}</a></section>
         {role === 'teacher' && <section className="pane"><h2>أقسامي</h2><p>رمز الانضمام، والواجبات، وتقدم كل تلميذ.</p><a className="btn sm" href="#class">افتح الأقسام</a></section>}
+        <section className="pane"><h2>تصميم التطبيق</h2><p>التصميم الحالي: «{design(s.look?.id).name}». غيّر الألوان والخط والورقة والخلفية.</p><a className="btn ghost sm" href="#look"><Icon n="palette" s={18} /> غيّر التصميم</a></section>
         {u ? <section className="pane"><h2>هذا الجهاز</h2><p>تقدمك محفوظ في حسابك. اخرج إذا كان الجهاز لا يخصك: يُمحى تقدمك منه ويبقى في حسابك.</p><button className="btn ghost sm" disabled={g.busy} onClick={async () => { if (await g.send(signOut)) go('entry') }}>خروج</button>{!del ? <button className="lnk bad" onClick={() => setDel(true)}>احذف حسابي نهائيا</button> : <Form className="form" send={async () => { if (await g.send(() => remove(pw))) go('entry') }}><p>{role === 'teacher' ? 'يُحذف حسابك وأقسامك وواجباتها.' : 'يُحذف حسابك وتقدمك واشتراكك.'} لا يمكن التراجع.</p><Pass v={pw} on={setPw} /><div className="acts"><button className="btn sm danger" disabled={g.busy}>احذف الحساب</button><button type="button" className="btn ghost sm" onClick={() => setDel(false)}>تراجع</button></div></Form>}{g.note}</section>
           : <section className="pane"><h2>هذا الجهاز</h2><p>تقدمك محفوظ في هذا الجهاز فقط، لأن هذه نسخة دون خادم.</p><Backup /><a className="btn ghost sm" href="#entry">غيّر الدخول: تلميذ أو أستاذ</a></section>}</div></div></>
 }

@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/readex-pro/wght.css'
 import '@fontsource-variable/noto-naskh-arabic/wght.css'
+import './fonts.css'
 import 'katex/dist/katex.min.css'
 import './styles.css'
 import './sheet.css'
@@ -13,7 +14,14 @@ import './teach.css'
 import './bac.css'
 import './profs.css'
 import './live.css'
+import './look.css'
 import App from './App'
+import { applyLook } from './lib/look'
+import { get, watch } from './lib/store'
+// التصميم الذي اختاره التلميذ، قبل ظهور الصفحة وكلما غيّره أو تبدل وضع الجهاز
+let worn = get().look; applyLook(worn)
+watch(() => { const l = get().look; if (l !== worn) { worn = l; applyLook(l) } })
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => applyLook(worn))
 createRoot(document.getElementById('root')!).render(<App />)
 // حفظ كل الملفات للعمل دون إنترنت يبدأ بعد ظهور الصفحة، حتى لا ينافسها على الاتصال
 if (import.meta.env.PROD && 'serviceWorker' in navigator && /^https?:/.test(location.protocol)) {

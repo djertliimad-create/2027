@@ -1,6 +1,8 @@
 import { UNITS, STREAMS, type Stream } from '../content/units'
 import { LESSONS, EXERCISES, core, forStream, titleOf } from '../lib/catalog'
 import { cardsToday, dueErrs, isDone, mins, plural } from '../lib/coach'
+import { DESIGNS } from '../lib/look'
+import { hex } from '../lib/oklch'
 import { PAPERS } from '../lib/papers'
 import { day, daysTo, set, useStore } from '../lib/store'
 import { SIMS, sim } from '../sims/defs'
@@ -52,6 +54,7 @@ export default function Home() {
     <FreeBar />
     {!teacher && <CoachStrip />}
     <a className="strip two" href="#bac"><Icon n="book" s={30} /><span><b>البكالوريات السابقة</b><small>كل المواضيع الرسمية من {PAPERS.at(-1)!.y} إلى {PAPERS[0].y} بموضوعيها: محلولة سؤالا بسؤال، وتُحل بالوقت كما في القاعة.</small></span></a>
+    <a className="strip two" href="#look"><Icon n="palette" s={30} /><span><b>اختر تصميمك</b><small>{DESIGNS.length} تصميما نهاريا وليليا، ثم غيّر اللون والخط والورقة والخلفية كما تحب.</small></span><span className="looks" aria-hidden="true">{DESIGNS.slice(1, 7).map((d) => <i key={d.id} style={{ background: hex(d.light.a) }} />)}</span></a>
     {!teacher && <a className="strip two" href="#profs"><Icon n="users" s={30} /><span><b>اختر أستاذك</b><small>أساتذة الفيزياء المعروفون في الجزائر: ما ينشره كل واحد، مرتبا حسب الوحدة ونوع الدرس، مع روابط قنواتهم.</small></span></a>}
     {teacher ? <TeacherTools /> : <section className="today">
       <a className="panel" href="#review"><Icon n="cards" s={24} /><h3>بطاقات القوانين</h3><b>{due}</b><p>{due ? 'بطاقة لمراجعة اليوم' : 'أنهيت بطاقات اليوم'}</p></a>
