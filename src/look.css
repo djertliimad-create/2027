@@ -25,4 +25,9 @@
 /* مدخل «تصميم التطبيق» */
 .looks{display:flex;gap:0;flex:none}.looks i{width:26px;height:26px;border-radius:50%;border:2px solid var(--panel);margin-inline-start:-8px}.looks i:first-child{margin-inline-start:0}
 .bar .pal{padding:0;width:48px;justify-content:center;flex:none}
-@media(max-width:560px){.brand{font-size:18px}.bar:has(.buy) .pal{display:none}.bar .pal+.st{width:48px;justify-content:center;padding:0}.bar .pal+.st span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* الشريط العلوي: على اللوحات والشاشات الصغيرة تكفي أيقونات البحث والملف، فيبقى الاسم والأقسام ظاهرة كاملة */
+.brand,.brand svg{flex:none}@media(max-width:1365px) and (min-width:821px){.bar{--z:var(--zb,1)}}
+@media(max-width:1240px) and (min-width:821px){.bar .find,.bar .st{width:48px;padding:0;justify-content:center}.bar :is(.find,.st) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:1060px) and (min-width:821px){.bar .nav a .ic{display:none}.bar .nav a{padding-inline:9px}.brand{font-size:18px}}
+@media(max-width:380px){.bar:has(.buy) .brand svg{display:none}}
+@media(max-width:560px){.brand{font-size:18px}.strip:has(.looks){flex-wrap:wrap}.strip:has(.looks)>span:not(.looks){flex:1 1 calc(100% - 48px)}.strip .looks{margin-inline-start:46px}.bar:has(.buy) .pal{display:none}.bar .pal+.st{width:48px;justify-content:center;padding:0}.bar .pal+.st span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}

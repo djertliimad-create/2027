@@ -88,7 +88,7 @@ export function vars(o: Look, m: Mode): Vars {
   const d = design(o.id), t = d.id === teal ? { ...BASE[m] } : neutral(d, m), own = o.hue !== undefined
   if (d.id !== teal || own) { const a = d[m].a; Object.assign(t, accent(own ? [a[0], Math.max(a[1], m === 'light' ? 0.095 : 0.085), o.hue!] : a, m, t['--bg'], t['--panel'], t['--fill'], d.strong)) }
   const k = o.k ?? d.k, f = FONTS[o.font ?? d.font], pat = o.pat ?? d.pat
-  Object.assign(t, { '--k': String(k), '--r': `${+(13 * k).toFixed(1)}px`, '--fr': `${k > 1 ? +(3 + (k - 1) * 18).toFixed(1) : 3}px`, '--z': String(o.size ?? 1), '--font': `${f.ui},system-ui,sans-serif`, '--hfont': `${f.head},system-ui,sans-serif`, '--dk': DK })
+  Object.assign(t, { '--k': String(k), '--r': `${+(13 * k).toFixed(1)}px`, '--fr': `${k > 1 ? +(3 + (k - 1) * 18).toFixed(1) : 3}px`, '--z': String(o.size ?? 1), '--zb': String(Math.min(o.size ?? 1, 1.05)), '--font': `${f.ui},system-ui,sans-serif`, '--hfont': `${f.head},system-ui,sans-serif`, '--dk': DK })
   if (d.id !== teal || o.k !== undefined) t['--sh'] = d.line ? `0 0 0 ${d.strong ? 1.5 : 1}px ${t['--line']}` : m === 'light' ? (k > 1.3 ? `0 0 0 1px ${rgba(t['--sel'], 0.05)},0 4px 18px ${rgba(t['--sel'], 0.09)}` : `0 0 0 1px ${rgba(t['--ink'], 0.07)},0 1px 2px ${rgba(t['--ink'], 0.05)},0 6px 18px ${rgba(t['--ink'], 0.05)}`) : '0 0 0 1px rgba(255,255,255,.07)'
   if (d.id !== teal || own) { const [, c, h] = lch(t['--btn']); t['--logo'] = d.bar && m === 'light' ? 'rgba(255,255,255,.17)' : hex([0.46, c, h]) }
   if (d.bar) { t['--bar'] = m === 'light' ? t['--btn'] : t['--panel']; t['--barink'] = m === 'light' ? '#fff' : t['--ink'] }
