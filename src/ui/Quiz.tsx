@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { Keyed } from '../lib/blocks'
 import { answered, set, studied, useStore } from '../lib/store'
+import { speech } from '../lib/speak'
 import { Icon, Rich } from './bits'
 
 export const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[b[i], b[j]] = [b[j], b[i]] } return b }
@@ -8,7 +9,7 @@ export const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length
 export function Ask({ q, label, next }: { q: Keyed; label: string; next: (good: boolean) => void }) {
   const [pick, setPick] = useState<string | null>(null), opts = useMemo(() => shuffle([q.right, ...q.wrong]), [q])
   return <><p className="q"><Rich s={q.q} /></p>
-    <div className="opts">{opts.map((o) => <button key={o} disabled={pick !== null} className={pick === null ? '' : o === q.right ? 'right' : o === pick ? 'wrong' : 'dim'} onClick={() => { setPick(o); answered(q.k, o === q.right); studied('q') }}><span><Rich s={o} /></span>{pick !== null && o === q.right && <Icon n="check" />}{pick === o && o !== q.right && <Icon n="close" />}</button>)}</div>
+    <div className="opts">{opts.map((o) => <button key={o} aria-label={o.includes('$') ? speech(o) : undefined} disabled={pick !== null} className={pick === null ? '' : o === q.right ? 'right' : o === pick ? 'wrong' : 'dim'} onClick={() => { setPick(o); answered(q.k, o === q.right); studied('q') }}><span><Rich s={o} /></span>{pick !== null && o === q.right && <Icon n="check" />}{pick === o && o !== q.right && <Icon n="close" />}</button>)}</div>
     {pick !== null && <div className="why" role="status"><p><b>{pick === q.right ? 'صحيح. ' : 'غير صحيح. '}</b><Rich s={q.why} />{pick !== q.right && <small className="kept"> حُفظ في <a href="#errors">كراس الأخطاء</a>.</small>}</p><button className="btn" onClick={() => next(pick === q.right)}>{label}</button></div>}</>
 }
 export function Quiz({ id, qs }: { id: string; qs: Keyed[] }) {

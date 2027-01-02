@@ -9,7 +9,7 @@ export interface Env {
   ASSETS: { fetch(r: Request): Promise<Response> }
   ANTHROPIC_API_KEY?: string; ANTHROPIC_BASE_URL?: string; AI_MODEL?: string; AI_EFFORT?: string
   /** مفتاح صاحب التطبيق لإصدار رموز الاشتراك: 16 حرفا على الأقل */ ADMIN_KEY?: string
-  FREE_MSGS?: string; SUB_MSGS?: string; /** أسئلة البحث في الويب لكل حساب في اليوم، 0 يغلقه */ WEB_MSGS?: string; /** مواقع يُسمح بالبحث فيها وحدها، بينها فاصلة */ SEARCH_DOMAINS?: string; /** سقف كل رسائل اليوم لكل الناس: يحمي فاتورتك */ DAY_CAP?: string
+  FREE_MSGS?: string; SUB_MSGS?: string; /** أسئلة البحث في الويب لكل حساب في اليوم، 0 يغلقه */ WEB_MSGS?: string; /** مواقع يُسمح بالبحث فيها وحدها، بينها فاصلة */ SEARCH_DOMAINS?: string; /** سقف كل رسائل اليوم لكل الناس: يحمي فاتورتك */ DAY_CAP?: string; /** نصيب المجانيين من هذا السقف، حتى يبقى الباقي للمشتركين. الافتراضي نصفه */ FREE_CAP?: string
   /** ملاحظة تحت الأسعار. الأسعار وأرقام الحسابات نفسها تُكتب في صفحة #admin */ PLAN_TEXT?: string
 }
 export class Fail extends Error { constructor(public status: number, public code: string) { super(code) } }

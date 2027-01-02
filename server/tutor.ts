@@ -32,8 +32,11 @@ export async function tutor(r: Request, e: Env, u: User): Promise<Response> {
   if (web && !wmax) throw new Fail(400, 'web-off')
   if (!(await take(e, u.id, day, max))) throw new Fail(429, u.until > Date.now() ? 'quota' : 'quota-free')
   if (web && !(await take(e, u.id, wday, wmax))) { await back(e, u.id, day); throw new Fail(429, 'web-quota') }
-  const undo = () => Promise.all([back(e, u.id, day), back(e, '*', day), ...(web ? [back(e, u.id, wday)] : [])])
-  if (!(await take(e, '*', day, int(e.DAY_CAP, 200)))) { await Promise.all([back(e, u.id, day), ...(web ? [back(e, u.id, wday)] : [])]); throw new Fail(429, 'cap') }
+  // سقف اليوم للجميع، وللمجانيين جزء منه فقط: لا يتوقف الأستاذ عن المشترك لأن غيره استهلك الرسائل
+  const cap = int(e.DAY_CAP, 200), free = u.until <= Date.now(), mine = () => [back(e, u.id, day), ...(web ? [back(e, u.id, wday)] : [])]
+  const undo = () => Promise.all([...mine(), back(e, '*', day), ...(free ? [back(e, '*free', day)] : [])])
+  if (free && !(await take(e, '*free', day, int(e.FREE_CAP, Math.ceil(cap / 2))))) { await Promise.all(mine()); throw new Fail(429, 'cap') }
+  if (!(await take(e, '*', day, cap))) { await Promise.all([...mine(), ...(free ? [back(e, '*free', day)] : [])]); throw new Fail(429, 'cap') }
 
   // ما يتكرر بين رسائل المحادثة يُخزَّن عند المزوّد: التعليمات، والملف، وما سبق آخر سؤال. الفقرات تتغير مع كل سؤال فتبقى خارجه
   const parts = compose('', msgs, ctx), messages: Anthropic.Beta.BetaMessageParam[] = parts.map((m, i) => ({ role: m.role, content: [

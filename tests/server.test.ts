@@ -168,6 +168,13 @@ describe('الأستاذ الذكي', () => {
     expect((await call('GET', 'me', undefined, a.ck)).b.left).toBe(2); mode = 'ok'; env.DAY_CAP = '1'; await ask(a.ck); expect((await ask(a.ck)).b.error).toBe('cap'); expect((await call('GET', 'me', undefined, a.ck)).b.left).toBe(1)
     expect((await ask('')).b.error).toBe('login'); env.AI_MODEL = ''; expect((await ask(a.ck)).b.error).toBe('ai-off')
   })
+  it('المجانيون لا يوقفون الأستاذ عن المشترك', async () => {
+    env.DAY_CAP = '4'; env.FREE_MSGS = '3'; const a = await join('a@b.dz'), c = await join('c@b.dz'), p = await join('p@b.dz'), left = async (x: typeof a) => (await call('GET', 'me', undefined, x.ck)).b.left
+    await env.DB.prepare('UPDATE users SET until=? WHERE login=?').bind(Date.now() + 864e5, 'p@b.dz').run()
+    for (const x of [a, a]) expect((await ask(x.ck)).s).toBe(200); expect((await ask(c.ck)).b.error).toBe('cap'); expect(await left(c)).toBe(3)
+    for (const x of [p, p]) expect((await ask(x.ck)).s).toBe(200); expect((await ask(p.ck)).b.error).toBe('cap')
+    env.DAY_CAP = '9'; env.FREE_CAP = '3'; mode = '401'; await ask(c.ck); mode = 'ok'; expect((await ask(c.ck)).s).toBe(200); expect((await ask(c.ck)).b.error).toBe('cap'); expect(await left(c)).toBe(2)
+  })
   it('الفقرات مع آخر سؤال، والتعليمات حسب الدور، وما يتكرر يُخزَّن', async () => {
     const a = await join('a@b.dz', 'teacher'); await ask(a.ck, { ctx: '[[lesson-rc/h-3]] ثابت الزمن', msgs: [{ r: 'u', t: 'أول' }, { r: 'a', t: 'جواب [[w1]]' }, { r: 'u', t: 'ثان' }] }); const b = seen[0].b, m = b.messages
     expect(b.system[0].text).toMatch(/^أنت مساعد أستاذ/); expect(m[2].content.at(-1).text).toMatch(/<فقرات>\n\[\[lesson-rc\/h-3\]\] ثابت الزمن\n<\/فقرات>/); expect(m[0].content.at(-1).text).toBe('أول'); expect(m[1].content[0].text).toBe('جواب')
