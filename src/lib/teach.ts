@@ -8,18 +8,30 @@ import t6 from '../content/teach/t6.md?raw'
 import t7 from '../content/teach/t7.md?raw'
 import tb from '../content/teach/tb.md?raw'
 import { parseBlocks, type Block, type Exercise } from './blocks'
+import { SERVER } from './account'
 import type { Idea } from './ideas'
 import { speech, say } from './speak'
+import { item, take } from './vault'
 
 export const RAW = [t1, t2, t3, t4, t5, t6, t7, tb]
 /** ملاحظات الأستاذ على تمرين: الفكرة، ومفتاح كل سؤال، والفخ، والخلاصة */
 export interface Notes { open: string; keys: string[]; traps: string[]; keep: string }
-const all = RAW.flatMap((r) => r.split(/^@/m).slice(1).map((c) => { const [h, ...ls] = c.trim().split('\n'); return { k: h[0], id: h.slice(2).trim(), ls: ls.map((l) => l.trim()).filter(Boolean) } }))
 const pick = (ls: string[], p: string) => ls.flatMap((l) => (l.startsWith(p) ? [l.slice(p.length)] : [])), body = (ls: string[]) => ls.filter((l) => !l.startsWith('= '))
-export const NOTES: Record<string, Notes> = Object.fromEntries(all.filter((c) => c.k === 't').map((c) => [c.id, { open: c.ls.filter((l) => !/^[-!=] /.test(l)).join(' '), keys: pick(c.ls, '- '), traps: pick(c.ls, '! '), keep: pick(c.ls, '= ').join(' ') }]))
+export const NOTES: Record<string, Notes> = {}
 /** شرح الفكرة: مفتاحه «وحدة.رقم» */
-export const TALKS: Record<string, { bs: Block[]; keep: string }> = Object.fromEntries(all.filter((c) => c.k === 'i').map((c) => [c.id, { bs: parseBlocks(body(c.ls)), keep: pick(c.ls, '= ').join(' ') }]))
-export const PROOFS: Record<string, string> = Object.fromEntries(all.filter((c) => c.k === 'd').map((c) => [c.id, c.ls.join(' ')]))
+export const TALKS: Record<string, { bs: Block[]; keep: string }> = {}
+export const PROOFS: Record<string, string> = {}
+function add(raw: string) {
+  for (const c of raw.split(/^@/m).slice(1)) {
+    const [h, ...more] = c.trim().split('\n'), k = h[0], id = h.slice(2).trim(), ls = more.map((l) => l.trim()).filter(Boolean)
+    if (k === 't') NOTES[id] = { open: ls.filter((l) => !/^[-!=] /.test(l)).join(' '), keys: pick(ls, '- '), traps: pick(ls, '! '), keep: pick(ls, '= ').join(' ') }
+    else if (k === 'i') TALKS[id] = { bs: parseBlocks(body(ls)), keep: pick(ls, '= ').join(' ') }
+    else if (k === 'd') PROOFS[id] = ls.join(' ')
+  }
+}
+RAW.forEach(add)
+// نسخة الخادم: المعرّفات فقط في الملفات، والشرح يصل بعد فتح القفل
+if (SERVER) take((name, raw) => { if (name.startsWith('t/')) add(raw); else if (name.startsWith('one/')) add(item(raw).t ?? '') })
 
 /** say: ما يقوله الأستاذ. title: السطر عنوان السؤال */
 export interface Line { k: 'title' | 'open' | 'key' | 'board' | 'trap' | 'keep'; bs: Block[]; say: string }

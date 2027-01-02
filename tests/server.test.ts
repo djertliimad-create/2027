@@ -1,19 +1,13 @@
 /// <reference types="node" />
 import { createServer, type Server } from 'node:http'
-import { DatabaseSync } from 'node:sqlite'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import worker, { today, type Env, type Stmt } from '../server/index'
+import worker, { today, type Env } from '../server/index'
 import { parseLogin, stretch, weakPassword } from '../src/lib/login'
+import { parseExercises } from '../src/lib/blocks'
+import { LOCKED } from '../src/lib/prompt'
+import { packs } from '../scripts/vault'
+import { d1 } from './d1'
 
-/** قاعدة D1 فوق SQLite المدمجة في Node */
-const d1 = (db = new DatabaseSync(':memory:')): Env['DB'] => {
-  const stmt = (s: string, v: unknown[] = []): Stmt & { go(): unknown } => ({
-    bind: (...x) => stmt(s, x), go: () => db.prepare(s).run(...(v as [])),
-    first: async <T,>() => ((db.prepare(s).get(...(v as [])) as T) ?? null), all: async <T,>() => ({ results: db.prepare(s).all(...(v as [])) as T[] }),
-    run: async () => ({ meta: { changes: Number(db.prepare(s).run(...(v as [])).changes) } }),
-  })
-  return { prepare: (s) => stmt(s), batch: async (xs) => { db.exec('BEGIN'); try { const r = xs.map((x) => (x as ReturnType<typeof stmt>).go()); db.exec('COMMIT'); return r } catch (e) { db.exec('ROLLBACK'); throw e } } }
-}
 const K = (c: string) => c.repeat(64), O = 'https://majal.test'
 let env: Env
 const call = async (method: string, path: string, body?: unknown, ck = '', h: Record<string, string> = {}) => {
@@ -174,6 +168,11 @@ describe('الأستاذ الذكي', () => {
     for (const x of [a, a]) expect((await ask(x.ck)).s).toBe(200); expect((await ask(c.ck)).b.error).toBe('cap'); expect(await left(c)).toBe(3)
     for (const x of [p, p]) expect((await ask(x.ck)).s).toBe(200); expect((await ask(p.ck)).b.error).toBe('cap')
     env.DAY_CAP = '9'; env.FREE_CAP = '3'; mode = '401'; await ask(c.ck); mode = 'ok'; expect((await ask(c.ck)).s).toBe(200); expect((await ask(c.ck)).b.error).toBe('cap'); expect(await left(c)).toBe(2)
+  })
+  it('تمرين مقفل: الخادم يضيف حله ويمنع كتابته، ولا يضيف شيئا لتمرين غير موجود', async () => {
+    env.VAULT = packs(); env.FREE_MSGS = '9'; const a = await join('a@b.dz'), file = async (x: object) => { seen = []; await ask(a.ck, x); return seen[0].b.messages[0].content[0].text as string }, e = parseExercises(env.VAULT['x/x1'])[0], tail = JSON.stringify(e.steps[3].a).match(/"s":"([^"\\]{6,})/)![1]
+    const t = await file({ ex: e.id }); expect(t).toContain('الحل النموذجي للتمرين'); expect(t).toContain(tail); expect(t).toContain(LOCKED); await call('POST', 'open', { k: `ex-${e.id}` }, a.ck); const o = await file({ ex: e.id }); expect(o).toContain(tail); expect(o).not.toContain(LOCKED)
+    for (const ex of ['none', '.*', 5, null]) expect(await file({ ex })).not.toContain('الحل النموذجي')
   })
   it('الفقرات مع آخر سؤال، والتعليمات حسب الدور، وما يتكرر يُخزَّن', async () => {
     const a = await join('a@b.dz', 'teacher'); await ask(a.ck, { ctx: '[[lesson-rc/h-3]] ثابت الزمن', msgs: [{ r: 'u', t: 'أول' }, { r: 'a', t: 'جواب [[w1]]' }, { r: 'u', t: 'ثان' }] }); const b = seen[0].b, m = b.messages

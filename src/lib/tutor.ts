@@ -5,6 +5,7 @@ import { recheck } from './evaltex'
 import { compose, quote, systemFor, type Msg, type Source } from './prompt'
 import { canOpen, subscribed } from './free'
 import { get } from './store'
+import { need, needAll } from './vault'
 
 type Sample = (input: string | { role: 'user' | 'assistant'; content: string }[], o: { onText?: (x: { text: string; delta: string }) => void; signal?: AbortSignal; modelTier?: 'default' | 'complex'; cache?: boolean; images?: Blob[]; webSearch?: boolean }) => Promise<{ text: string; truncated: boolean; sources?: Source[] }>
 type WithLimits = Sample & { limits?: () => Promise<{ images?: unknown; webSearch?: unknown }> }
@@ -41,12 +42,12 @@ export const canWeb = () => (SERVER ? account().cfg.web > 0 : net)
 if (sample === undefined) window.claude!.use('sample').then(async (f) => { if (typeof f !== 'function') { sample = null; return } const l = await (f as WithLimits).limits?.().catch(() => null); pics = !!l?.images; net = !!l?.webSearch; sample = f as Sample }).catch(() => { sample = null }).finally(emit)
 export const useEngine = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), engine)
 
-interface Call { file: string; ctx: string; web: boolean; msgs: Msg[]; put: (t: string) => void; signal: AbortSignal; seek: (on: boolean) => void }
+interface Call { /** تمرين حله مقفل هنا: الخادم يضيف حله بنفسه */ ex?: string; file: string; ctx: string; web: boolean; msgs: Msg[]; put: (t: string) => void; signal: AbortSignal; seek: (on: boolean) => void }
 /** روابط الويب فقط، دون تكرار */
 const links = (xs: unknown): Source[] => { const out = new Map<string, Source>(); for (const x of Array.isArray(xs) ? xs : []) { try { const u = new URL(String(x?.url)); if (/^https?:$/.test(u.protocol) && !out.has(u.href)) out.set(u.href, { url: u.href, title: String(x.title ?? '').slice(0, 160).trim() || u.hostname }) } catch { /* ليس رابطا */ } } return [...out.values()].slice(0, 8) }
-async function viaServer({ file, ctx, web, msgs, put, signal, seek }: Call): Promise<Source[]> {
+async function viaServer({ ex, file, ctx, web, msgs, put, signal, seek }: Call): Promise<Source[]> {
   // الصورة المرسلة هي صورة آخر رسالة فقط
-  const body = JSON.stringify({ file, ctx, web: web ? 1 : 0, msgs: msgs.slice(-20).map(({ r, t, img }, i, a) => ({ r, t, ...(img && { img: i < a.length - 1 ? 'x' : img }) })) })
+  const body = JSON.stringify({ ex, file, ctx, web: web ? 1 : 0, msgs: msgs.slice(-20).map(({ r, t, img }, i, a) => ({ r, t, ...(img && { img: i < a.length - 1 ? 'x' : img }) })) })
   let r: Response
   try { r = await fetch('/api/tutor', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body, signal }) } catch (e) { if (signal.aborted) throw e; throw new ApiError('net') }
   if (!r.ok || !r.body) throw new ApiError((await r.json().catch(() => null))?.error ?? 'ai-down')
@@ -81,14 +82,17 @@ export async function ask(ref: string, text: string, img?: string, web = false) 
   const msgs = text || img ? [...c.msgs, { r: 'u' as const, t: text, ...(img && { img }) }] : c.msgs; if (msgs.at(-1)?.r !== 'u') return
   web &&= canWeb(); const role = get().role, q = msgs.at(-1)!.t
   patch(ref, { msgs, busy: true, web: false, err: undefined, at: Date.now() })
-  const mods = await Promise.all([import('./brief'), import('./search')]).catch(() => null); if (!mods) { patch(ref, { busy: false, err: 'net' }); return } if (!chats[ref]?.busy) return
-  const [{ fileFor }, { passages }] = mods, ps = passages(q, get().stream, { sol: role === 'teacher' && subscribed(get(), account()), skip: ref, ...(ref && { budget: 4000, n: 4 }) }), refs = ps.map((p) => p.ref)
+  const mods = await Promise.all([import('./brief'), import('./search')]).catch(() => null); if (!mods) { patch(ref, { busy: false, err: 'net' }); return }
+  const sub = subscribed(get(), account()), shut = ref.startsWith('ex-') && !canOpen(ref)
+  if (SERVER) await Promise.all([ref.startsWith('ex-') && !shut && need(ref, sub), role === 'teacher' && sub && needAll()])
+  if (!chats[ref]?.busy) return
+  const [{ fileFor }, { passages }] = mods, ps = passages(q, get().stream, { sol: role === 'teacher' && sub, skip: ref, ...(ref && { budget: 4000, n: 4 }) }), refs = ps.map((p) => p.ref)
   const ctl = new AbortController(); live.set(ref, ctl); patch(ref, { msgs: [...msgs, { r: 'a', t: '' }], busy: true, web: false, err: undefined, at: Date.now() }); save()
   let got = '', raf = 0, src: Source[] = []
   const show = () => { raf = 0; if (live.get(ref) === ctl) patch(ref, { msgs: [...msgs, { r: 'a', t: got }] }) }
   const put = (t: string) => { got = t; raf ||= requestAnimationFrame(show) }
   let err: string | undefined
-  try { src = await (e === 'server' ? viaServer : viaSample)({ file: fileFor(get(), ref, web, ref.startsWith('ex-') && !canOpen(ref)), ctx: quote(ps), web, msgs, put, signal: ctl.signal, seek: (on) => live.get(ref) === ctl && patch(ref, { web: on }) }) } catch (x) { if (!ctl.signal.aborted) err = x instanceof ApiError ? x.code : 'ai-down' }
+  try { src = await (e === 'server' ? viaServer : viaSample)({ ...(SERVER && shut && { ex: ref.slice(3) }), file: fileFor(get(), ref, web, shut), ctx: quote(ps), web, msgs, put, signal: ctl.signal, seek: (on) => live.get(ref) === ctl && patch(ref, { web: on }) }) } catch (x) { if (!ctl.signal.aborted) err = x instanceof ApiError ? x.code : 'ai-down' }
   cancelAnimationFrame(raf); if (live.get(ref) !== ctl) return
   live.delete(ref); if (!chats[ref]) return
   patch(ref, { msgs: got.trim() ? [...msgs, { r: 'a', t: got, ...(refs.length && { refs }), ...(src.length && { web: src }) }] : msgs, busy: false, web: false, err: err ?? (got.trim() || ctl.signal.aborted ? undefined : 'ai-down') }); save()

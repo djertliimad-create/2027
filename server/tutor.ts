@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { compose, envelope, systemFor, type Msg, type Source } from '../src/lib/prompt'
-import { Fail, body, int, q, quota, today, type Env, type User } from './index'
+import { LOCKED, compose, envelope, systemFor, type Msg, type Source } from '../src/lib/prompt'
+import { itemOf } from '../src/lib/strip'
+import { Fail, body, entitled, int, q, quota, today, type Env, type User } from './index'
 
 const IMG = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/
 const EFFORT = ['low', 'medium', 'high', 'xhigh', 'max'] as const
@@ -19,10 +20,16 @@ class Sources {
   get list() { return this.cited.length ? this.cited : this.found.slice(0, 5) }
 }
 
+/** تمرين حله مقفل في جهاز السائل: نضيف الحل هنا، ليصحح الأستاذ عمله دون أن يصل النص إلى الجهاز */
+async function hidden(e: Env, u: User, id: unknown) {
+  const ex = typeof id === 'string' ? itemOf(e.VAULT ?? {}, `ex-${id}`)?.x : undefined; if (!ex) return ''
+  return `\n\nالحل النموذجي للتمرين المفتوح أمامه، لك وحدك:\n${ex.split(/^@q /m).slice(1).map((q, i) => `السؤال ${i + 1}: ${q.split('\n').slice(1).join('\n').trim()}`).join('\n').slice(0, 14_000)}${(await entitled(e, u, `ex-${id}`)) ? '' : `\n${LOCKED}`}`
+}
+
 /** يعيد أسطر JSON: {t} قطعة من الجواب، {web} بدأ البحث (1) أو انتهى (2)، {src} الصفحات، ثم {done,left} أو {error} */
 export async function tutor(r: Request, e: Env, u: User): Promise<Response> {
   if (!e.ANTHROPIC_API_KEY || !e.AI_MODEL) throw new Fail(503, 'ai-off')
-  const b = await body<{ file?: unknown; ctx?: unknown; web?: unknown; msgs?: unknown }>(r, 2_400_000), file = String(b.file ?? '').slice(0, 24_000), ctx = String(b.ctx ?? '').slice(0, 9000), web = b.web === 1
+  const b = await body<{ ex?: unknown; file?: unknown; ctx?: unknown; web?: unknown; msgs?: unknown }>(r, 2_400_000), file = String(b.file ?? '').slice(0, 24_000) + (await hidden(e, u, b.ex)), ctx = String(b.ctx ?? '').slice(0, 9000), web = b.web === 1
   const msgs = (Array.isArray(b.msgs) ? b.msgs : []).slice(-24).map((m): Msg => ({ r: m?.r === 'a' ? 'a' : 'u', t: String(m?.t ?? '').slice(0, 6000), img: typeof m?.img === 'string' && m.img ? 'x' : undefined }))
   const last = msgs[msgs.length - 1], raw = (b.msgs as { img?: unknown }[] | undefined)?.at(-1)?.img
   if (!last || last.r !== 'u' || (!last.t.trim() && !last.img)) throw new Fail(400, 'bad')

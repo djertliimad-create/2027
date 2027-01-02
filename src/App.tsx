@@ -1,9 +1,9 @@
 import { Component, Suspense, lazy, useDeferredValue, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { SOURCE, STREAMS } from './content/units'
 import { PARTS, type Part } from './lib/catalog'
-import { useAccount } from './lib/account'
+import { seenEnd, useAccount } from './lib/account'
 import { useSub } from './lib/free'
-import { useRoute } from './lib/route'
+import { comeBack, useRoute } from './lib/route'
 import { useStore } from './lib/store'
 import { openTutor, useSide } from './lib/tutor'
 import { AccountPage, Entry, Recovery } from './pages/Account'
@@ -98,7 +98,7 @@ export default function App() {
   return <>{now !== r && <i className="going" role="progressbar" aria-label="جار فتح الصفحة" />}<header className="bar"><a className="brand" href="#home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--logo,#0f6b6b)" /><g fill="none" strokeWidth="4"><ellipse cx="32" cy="32" rx="19" ry="8" stroke="#d9ccf5" transform="rotate(-35 32 32)" /><ellipse cx="32" cy="32" rx="19" ry="8" stroke="#a9e0c9" transform="rotate(35 32 32)" /></g><circle cx="32" cy="32" r="5.5" fill="#f7baa9" /></svg>المسار الصحيح</a>
     <nav className="nav" aria-label="الأقسام">{NAV.map(([h, l, i]) => (h === 'coach' && teacher ? ['class', 'أقسامي', 'users', h] : [h, l, i, h])).map(([h, l, i, k]) => <a key={k} href={`#${h}`} className={on === k ? 'on' : ''} aria-current={on === k ? 'page' : undefined}><Icon n={i} /><span>{l}</span></a>)}</nav>
     <button className="find" onClick={() => setFind(true)} aria-label="بحث"><Icon n="search" s={18} /><span>بحث</span></button><a className="st pal" href="#look" aria-label="تصميم التطبيق" title="تصميم التطبيق"><Icon n="palette" s={20} /></a>{!sub && <a className="buy" href="#subscribe"><Icon n="card" s={18} /><span>اشترك</span></a>}<a className="st" href={s.seen ? '#account' : '#entry'} aria-label={s.seen ? 'حسابي' : 'دخول'}><Icon n="user" s={18} /><span>{!s.seen ? 'دخول' : s.name || STREAMS[s.stream].name}</span></a></header>
-    <main ref={main} tabIndex={-1} className={r.startsWith('lab-') ? 'full' : ''}><Guard at={r}><Suspense fallback={<Wait />}>{a.recovery ? <Recovery /> : <Page r={r} />}<Arrive page={page} at={at} main={main} /></Suspense></Guard></main>
+    <main ref={main} tabIndex={-1} className={r.startsWith('lab-') ? 'full' : ''}>{a.ended && !r.startsWith('entry') && <div className="ended np" role="status"><Icon n="lock" s={20} /><p><b>خرج حسابك من هذا الجهاز.</b> يبقى الحساب مفتوحا في {a.cfg.dev === 2 ? 'جهازين معا' : 'عدد محدود من الأجهزة'}، أو انتهت مدة الدخول. تقدمك محفوظ.</p><a className="btn sm" href="#entry" onClick={() => comeBack(now)}>ادخل من جديد</a><button className="lnk" onClick={seenEnd}>لاحقا</button></div>}<Guard at={r}><Suspense fallback={<Wait />}>{a.recovery ? <Recovery /> : <Page r={r} />}<Arrive page={page} at={at} main={main} /></Suspense></Guard></main>
     {!r.startsWith('lab-') && <footer className="foot"><p>المسار الصحيح: محتوى مكتوب للتطبيق، {SOURCE}. تحقق مع أستاذك من آخر تعديلات التدرج السنوي. {a.user ? 'تقدمك محفوظ في حسابك.' : 'يُحفظ تقدمك في هذا الجهاز فقط.'}</p></footer>}
     {side && <Guard key={side} at={side} close={() => openTutor(null)}><Suspense fallback={null}><Drawer id={side} close={() => openTutor(null)} /></Suspense></Guard>}
     {find && <Guard at="find" close={() => setFind(false)}><Suspense fallback={null}><Finder close={() => setFind(false)} /></Suspense></Guard>}

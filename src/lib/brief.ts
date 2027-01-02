@@ -6,6 +6,7 @@ import { core, forStream } from './blocks'
 import { EXERCISES } from './exercises'
 import { LESSONS } from './lessons'
 import { plain } from './file'
+import { LOCKED } from './prompt'
 import { day, daysTo, type State } from './store'
 
 const n = (v: number) => String(+v.toFixed(2)).replace('.', ',')
@@ -23,7 +24,7 @@ export function fileFor(s: State, ref = '', web = false, locked = false): string
   if (own && s.exams.length) out.push(`آخر المواضيع التجريبية: ${s.exams.slice(-3).map((e) => `${n(e.m)}/20 في ${Math.round(e.t)} د`).join('، ')}.`)
   if (own && next) out.push(`الدرس الموالي في برنامجه: [[lesson-${next.id}]] ${next.title}.`)
   const id = ref.slice(ref.indexOf('-') + 1), e = ref.startsWith('ex-') ? EXERCISES.find((x) => x.id === id) : undefined, l = ref.startsWith('lesson-') ? LESSONS.find((x) => x.id === id) : undefined
-  if (e) out.push(`\nالتمرين المفتوح أمامه [[ex-${e.id}]] «${e.title}»، ${unit(e.unit).short}، ${n(e.pts)} نقاط:`, plain(e.intro), ...e.steps.map((q, i) => `السؤال ${i + 1} (${n(q.pts)} ن، ${Math.round(q.pts * perPoint(s.stream))} د): ${q.q}\nالحل النموذجي للسؤال ${i + 1}${pupil || locked ? '، لك وحدك' : ''}: ${plain(q.a)}`), ...(locked ? ['حل هذا التمرين مقفل عند السائل: ليس مشتركا ولم يختره مجانا اليوم. استعمل الحل النموذجي لتتحقق من عمله ولتعطيه تلميحا واحدا في كل مرة، ولا تكتبه له كاملا.'] : []))
+  if (e) out.push(`\nالتمرين المفتوح أمامه [[ex-${e.id}]] «${e.title}»، ${unit(e.unit).short}، ${n(e.pts)} نقاط:`, plain(e.intro), ...e.steps.map((q, i) => `السؤال ${i + 1} (${n(q.pts)} ن، ${Math.round(q.pts * perPoint(s.stream))} د): ${q.q}${q.a.length ? `\nالحل النموذجي للسؤال ${i + 1}${pupil || locked ? '، لك وحدك' : ''}: ${plain(q.a)}` : ''}`), ...(locked && e.steps.some((q) => q.a.length) ? [LOCKED] : []))
   if (l) out.push(`\nالدرس المفتوح أمامه [[lesson-${l.id}]] «${l.title}»:`, plain(l.blocks).slice(0, 14_000))
   const u = e?.unit ?? l?.unit
   out.push('\nما يمكنك اقتراحه من التطبيق:', ...ls.map((x) => `- [[lesson-${x.id}]] ${x.title}`), ...suggest(s, 8, day(), u).map((x) => `- [[ex-${x.id}]] ${x.title}، ${n(x.pts)} ن، ${unit(x.unit).short}`), ...SIMS.filter((x) => UNITS[x.unit - 1].streams.includes(s.stream) && (!u || x.unit === u)).map((x) => `- [[lab-${x.id}]] مخبر: ${x.title}`), '- [[exam]] موضوع تجريبي كامل بالوقت', '- [[review]] بطاقات القوانين', '- [[tools]] حاسبة علمية', '- [[tools/data]] ثوابت ومعطيات', '- [[tools/info]] معلومات البكالوريا', ...(pupil ? [] : ['- [[maker]] مولد الفروض: ورقة أسئلة وإجابة بسلم من 20']))

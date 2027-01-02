@@ -1,15 +1,20 @@
 /** خادم المسار الصحيح: Cloudflare Worker مع قاعدة D1. يقدم التطبيق نفسه، والحسابات والأقسام والاشتراك تحت /api */
 import { parseLogin, hex } from '../src/lib/login'
+import { parseExercises } from '../src/lib/blocks'
 import { badPay, cleanRef, tidyPay, ways, type Pay, type Way } from '../src/lib/pay'
+import { check, targets } from '../src/lib/result'
+import { PER_DAY, itemOf, type Packs } from '../src/lib/strip'
 import { tutor } from './tutor'
 
 export interface Stmt { bind(...v: unknown[]): Stmt; first<T>(): Promise<T | null>; all<T>(): Promise<{ results: T[] }>; run(): Promise<{ meta: { changes: number } }> }
 export interface Env {
   DB: { prepare(q: string): Stmt; batch(s: Stmt[]): Promise<unknown[]> }
   ASSETS: { fetch(r: Request): Promise<Response> }
+  /** نصوص الحلول والأفكار: داخل الخادم نفسه لا بين الملفات العامة (server/main.ts) */ VAULT?: Packs
   ANTHROPIC_API_KEY?: string; ANTHROPIC_BASE_URL?: string; AI_MODEL?: string; AI_EFFORT?: string
   /** مفتاح صاحب التطبيق لإصدار رموز الاشتراك: 16 حرفا على الأقل */ ADMIN_KEY?: string
   FREE_MSGS?: string; SUB_MSGS?: string; /** أسئلة البحث في الويب لكل حساب في اليوم، 0 يغلقه */ WEB_MSGS?: string; /** مواقع يُسمح بالبحث فيها وحدها، بينها فاصلة */ SEARCH_DOMAINS?: string; /** سقف كل رسائل اليوم لكل الناس: يحمي فاتورتك */ DAY_CAP?: string; /** نصيب المجانيين من هذا السقف، حتى يبقى الباقي للمشتركين. الافتراضي نصفه */ FREE_CAP?: string
+  /** كم جهازا يبقى الحساب مفتوحا فيه معا. الافتراضي 2 */ DEVICES?: string
   /** ملاحظة تحت الأسعار. الأسعار وأرقام الحسابات نفسها تُكتب في صفحة #admin */ PLAN_TEXT?: string
 }
 export class Fail extends Error { constructor(public status: number, public code: string) { super(code) } }
@@ -18,8 +23,10 @@ interface Row extends User { salt: string; hash: string; rec: string }
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, kind TEXT NOT NULL, login TEXT NOT NULL UNIQUE, role TEXT NOT NULL, name TEXT NOT NULL, stream TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, rec TEXT NOT NULL, until INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user TEXT NOT NULL, exp INTEGER NOT NULL)`,
-  `CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user)`,
+  // جهاز خرج يبقى سطره بلا رمز: به نعدّ الأجهزة الجديدة في الشهر
+  `CREATE TABLE IF NOT EXISTS devices(user TEXT NOT NULL, dev TEXT NOT NULL, token TEXT, exp INTEGER NOT NULL, name TEXT NOT NULL, born INTEGER NOT NULL, seen INTEGER NOT NULL, PRIMARY KEY(user, dev))`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS devices_token ON devices(token)`,
+  `CREATE TABLE IF NOT EXISTS opens(user TEXT NOT NULL, day TEXT NOT NULL, k TEXT NOT NULL, PRIMARY KEY(user, day, k))`,
   `CREATE TABLE IF NOT EXISTS progress(user TEXT PRIMARY KEY, json TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS classes(id TEXT PRIMARY KEY, teacher TEXT NOT NULL, name TEXT NOT NULL, code TEXT NOT NULL UNIQUE, created INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS classes_teacher ON classes(teacher)`,
@@ -45,7 +52,7 @@ export const q = (e: Env, s: string, ...v: unknown[]) => e.DB.prepare(s).bind(..
 const DAY = 864e5, SESSION = 60 * DAY
 /** يوم الجزائر: UTC+1 طوال السنة */
 export const today = (t = Date.now()) => new Date(t + 36e5).toISOString().slice(0, 10)
-const json = (d: unknown, status = 200, h: Record<string, string> = {}) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...h } })
+const json = (d: unknown, status = 200, cookies: string[] = []) => new Response(JSON.stringify(d), { status, headers: [['content-type', 'application/json; charset=utf-8'], ['cache-control', 'no-store'], ...cookies.map((c): [string, string] => ['set-cookie', c])] })
 const sha = async (s: string) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))
 const rnd = (n: number) => hex(crypto.getRandomValues(new Uint8Array(n)))
 /** 31 رمزا دون ما يتشابه عند الكتابة: لا 0 ولا O، لا 1 ولا I ولا L */
@@ -69,17 +76,39 @@ async function limit(e: Env, k: string, max: number, mins: number, hit = true) {
   if ((r?.n ?? 0) >= max) throw new Fail(429, 'wait')
   if (hit) await q(e, 'INSERT INTO tries(k,n,exp) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN exp>? THEN n+1 ELSE 1 END, exp=CASE WHEN exp>? THEN exp ELSE excluded.exp END', k, now + mins * 6e4, now, now).run()
 }
-const cookie = (r: Request) => r.headers.get('cookie')?.match(/(?:^|;\s*)majal=([0-9a-f]{64})/)?.[1]
-const setCookie = (u: URL, v: string, age: number) => ({ 'set-cookie': `majal=${v}; Path=/api; HttpOnly; SameSite=Lax; Max-Age=${age}${u.protocol === 'https:' ? '; Secure' : ''}` })
-async function session(e: Env, u: URL, id: string) {
-  const t = rnd(32), now = Date.now()
-  await e.DB.batch([q(e, 'INSERT INTO sessions(token,user,exp) VALUES(?,?,?)', await sha(t), id, now + SESSION), q(e, 'DELETE FROM sessions WHERE exp<?', now), q(e, 'DELETE FROM tries WHERE exp<?', now)])
-  return setCookie(u, t, SESSION / 1000)
+const cookie = (r: Request, name = 'majal', n = 64) => r.headers.get('cookie')?.match(new RegExp(`(?:^|;\\s*)${name}=([0-9a-f]{${n}})(?:;|$)`))?.[1]
+const bake = (u: URL, name: string, v: string, age: number, path = '/') => `${name}=${v}; Path=${path}; HttpOnly; SameSite=Lax; Max-Age=${age}${u.protocol === 'https:' ? '; Secure' : ''}`
+const setCookie = (u: URL, v: string, age: number) => [bake(u, 'majal', v, age)]
+/** اسم يعرف به صاحب الحساب جهازه */
+const pick = (ua: string, xs: [string, string][]) => xs.find(([k]) => ua.includes(k))?.[1] ?? ''
+const device = (ua: string) => `متصفح ${pick(ua, [['Edg', 'Edge'], ['OPR', 'Opera'], ['SamsungBrowser', 'Samsung'], ['Firefox', 'Firefox'], ['FxiOS', 'Firefox'], ['CriOS', 'Chrome'], ['Chrome', 'Chrome'], ['Safari', 'Safari']])} على ${/iPad|Tablet/.test(ua) ? 'لوحة' : /iPhone|Android|Mobile/.test(ua) ? 'هاتف' : 'حاسوب'} ${pick(ua, [['iPhone', 'iPhone'], ['iPad', 'iPad'], ['Android', 'Android'], ['Windows', 'Windows'], ['Mac OS', 'Mac'], ['CrOS', 'Chromebook'], ['Linux', 'Linux']])}`.replace(/ +/g, ' ').trim()
+const most = (e: Env) => Math.max(1, int(e.DEVICES, 2)), /** أجهزة جديدة في 30 يوما زيادة على المسموح معا: تكفي من غيّر هاتفه، ولا تكفي من يوزع حسابه */ SPARE = 4
+/** هل يُقبل هذا الجهاز؟ الجهاز المعروف يعود متى شاء */
+async function room(e: Env, r: Request, id: string) {
+  const dev = cookie(r, 'majal-dev', 32) ?? rnd(16), d = await sha(dev)
+  if (!(await q(e, 'SELECT dev FROM devices WHERE user=? AND dev=?', id, d).first()) && (await count(e, 'SELECT COUNT(*) n FROM devices WHERE user=? AND born>?', id, Date.now() - 30 * DAY)) >= most(e) + SPARE) throw new Fail(403, 'devices')
+  return { dev, d }
 }
-export async function who(r: Request, e: Env): Promise<User | null> {
+/** يفتح الحساب في هذا الجهاز، ويبقى معه آخر جهاز استُعمل. ما زاد على ذلك يخرج وحده */
+async function session(e: Env, r: Request, u: URL, id: string) {
+  const { dev, d } = await room(e, r, id), t = rnd(32), now = Date.now()
+  await e.DB.batch([
+    q(e, 'INSERT INTO devices(user,dev,token,exp,name,born,seen) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user,dev) DO UPDATE SET token=excluded.token,exp=excluded.exp,name=excluded.name,seen=excluded.seen', id, d, await sha(t), now + SESSION, device(r.headers.get('user-agent') ?? ''), now, now),
+    q(e, 'UPDATE devices SET token=NULL,exp=0 WHERE user=? AND dev NOT IN (SELECT dev FROM devices WHERE user=? AND exp>? ORDER BY dev=? DESC,seen DESC,rowid DESC LIMIT ?)', id, id, now, d, most(e)),
+    q(e, 'DELETE FROM devices WHERE exp<? AND born<?', now, now - 30 * DAY), q(e, 'DELETE FROM opens WHERE day<?', today(now - 7 * DAY)), q(e, 'DELETE FROM tries WHERE exp<?', now)])
+  return [...setCookie(u, t, SESSION / 1000), bake(u, 'majal-dev', dev, 400 * 86400, '/api')]
+}
+interface Here extends User { dev: string; seen: number }
+export async function who(r: Request, e: Env): Promise<Here | null> {
   const t = cookie(r); if (!t) return null
-  return q(e, 'SELECT u.id,u.kind,u.login,u.role,u.name,u.stream,u.until FROM sessions s JOIN users u ON u.id=s.user WHERE s.token=? AND s.exp>?', await sha(t), Date.now()).first<User>()
+  return q(e, 'SELECT u.id,u.kind,u.login,u.role,u.name,u.stream,u.until,d.dev,d.seen FROM devices d JOIN users u ON u.id=d.user WHERE d.token=? AND d.exp>?', await sha(t), Date.now()).first<Here>()
 }
+const out = (e: Env, id: string) => q(e, 'UPDATE devices SET token=NULL,exp=0 WHERE user=?', id)
+const devices = async (e: Env, x: Here) => (await q(e, 'SELECT substr(dev,1,12) id,name,seen,dev=? here FROM devices WHERE user=? AND exp>? ORDER BY here DESC,seen DESC', x.dev, x.id, Date.now()).all()).results
+/** ما فتحه مجانا اليوم */
+const opens = async (e: Env, id: string) => (await q(e, 'SELECT k FROM opens WHERE user=? AND day=? ORDER BY rowid', id, today()).all<{ k: string }>()).results.map((x) => x.k)
+/** هل يرى حل هذا الشيء؟ */
+export const entitled = async (e: Env, u: User, k: string) => u.until > Date.now() || (await opens(e, u.id)).includes(k)
 const must = async (r: Request, e: Env, role?: User['role']) => { const u = await who(r, e); if (!u) throw new Fail(401, 'login'); if (role && u.role !== role) throw new Fail(403, 'role'); return u }
 export const quota = (e: Env, u: User) => (u.until > Date.now() ? int(e.SUB_MSGS, 25) : int(e.FREE_MSGS, 3))
 const show = ({ id, kind, login, role, name, stream, until }: User) => ({ id, kind, login, role, name, stream, until })
@@ -90,8 +119,8 @@ const payOf = async (e: Env): Promise<Pay> => { const r = await q(e, "SELECT v F
 const ordersOf = async (e: Env, id: string) => (await q(e, 'SELECT id,plan,days,price,way,ref,state,at FROM orders WHERE user=? ORDER BY at DESC LIMIT 10', id).all()).results
 
 async function me(e: Env, u: User | null) {
-  const [used, pay] = await Promise.all([u ? q(e, 'SELECT n FROM usage WHERE user=? AND day=?', u.id, today()).first<{ n: number }>() : null, payOf(e)])
-  return { user: u && show(u), left: u ? Math.max(0, quota(e, u) - (used?.n ?? 0)) : 0, cfg: { ai: !!(e.ANTHROPIC_API_KEY && e.AI_MODEL), free: int(e.FREE_MSGS, 3), sub: int(e.SUB_MSGS, 25), plan: e.PLAN_TEXT?.slice(0, 600) ?? '', web: e.ANTHROPIC_API_KEY && e.AI_MODEL ? int(e.WEB_MSGS, 3) : 0, pay } }
+  const [used, pay, open] = await Promise.all([u ? q(e, 'SELECT n FROM usage WHERE user=? AND day=?', u.id, today()).first<{ n: number }>() : null, payOf(e), u ? opens(e, u.id) : []])
+  return { user: u && show(u), open, left: u ? Math.max(0, quota(e, u) - (used?.n ?? 0)) : 0, cfg: { ai: !!(e.ANTHROPIC_API_KEY && e.AI_MODEL), free: int(e.FREE_MSGS, 3), sub: int(e.SUB_MSGS, 25), plan: e.PLAN_TEXT?.slice(0, 600) ?? '', dev: most(e), web: e.ANTHROPIC_API_KEY && e.AI_MODEL ? int(e.WEB_MSGS, 3) : 0, pay } }
 }
 async function classes(e: Env, u: User) {
   if (u.role === 'teacher') {
@@ -110,15 +139,59 @@ const count = async (e: Env, s: string, ...v: unknown[]) => (await q(e, s, ...v)
 const own = async (e: Env, u: User, id: string) => { if (!(await q(e, 'SELECT id FROM classes WHERE id=? AND teacher=?', id, u.id).first())) throw new Fail(404, 'none') }
 const wipe = (e: Env, id: string) => [
   q(e, 'DELETE FROM members WHERE user=? OR class IN (SELECT id FROM classes WHERE teacher=?)', id, id), q(e, 'DELETE FROM tasks WHERE class IN (SELECT id FROM classes WHERE teacher=?)', id), q(e, 'DELETE FROM classes WHERE teacher=?', id),
-  ...['sessions', 'progress', 'usage', 'orders'].map((t) => q(e, `DELETE FROM ${t} WHERE user=?`, id)), q(e, 'UPDATE codes SET used_by=? WHERE used_by=?', 'deleted', id), q(e, 'DELETE FROM users WHERE id=?', id)]
+  ...['devices', 'opens', 'progress', 'usage', 'orders'].map((t) => q(e, `DELETE FROM ${t} WHERE user=?`, id)), q(e, 'UPDATE codes SET used_by=? WHERE used_by=?', 'deleted', id), q(e, 'DELETE FROM users WHERE id=?', id)]
+
+/** صاحب التطبيق يبحث عن حساب ويساعد صاحبه: رمز استرجاع جديد، أيام زيادة أو إيقاف، وإخراج كل الأجهزة */
+async function people(e: Env, what: string, b: Record<string, unknown>) {
+  const find = (where: string, ...v: unknown[]) => q(e, `SELECT u.id,u.name,u.login,u.role,u.stream,u.until,u.created,(SELECT COUNT(*) FROM devices d WHERE d.user=u.id AND d.exp>?) devs,(SELECT MAX(seen) FROM devices d WHERE d.user=u.id) seen,(SELECT ref FROM orders o WHERE o.user=u.id ORDER BY at DESC LIMIT 1) ref FROM users u WHERE ${where} ORDER BY u.created DESC LIMIT 20`, Date.now(), ...v).all()
+  if (what === 'find') {
+    // الهاتف يُكتب بأشكال كثيرة: نقارن أرقامه بعد الصفر الأول
+    const s = text(b.q, 80), like = (x: string) => `%${x.replace(/[\\%_]/g, '\\$&')}%`, tel = /^[\d\s+.()-]{4,}$/.test(s) ? s.replace(/\D/g, '').replace(/^(?:00213|213|0)0?/, '') : ''
+    return { users: s.length < 2 ? [] : (await find("u.login LIKE ? ESCAPE '\\' OR u.name LIKE ? ESCAPE '\\'", like(tel || s.toLowerCase()), like(s))).results }
+  }
+  const id = String(b.id), x = await q(e, 'SELECT id,salt FROM users WHERE id=?', id).first<Row>(), act = String(b.act); let recovery: string | undefined; if (!x) throw new Fail(404, 'none')
+  if (act === 'code') { const rec = word(12); await q(e, 'UPDATE users SET rec=? WHERE id=?', await hashOf(x.salt, rec), id).run(); recovery = dashed(rec) }
+  else if (act === 'days') { const n = Math.min(400, Math.max(1, Math.floor(Number(b.days)) || 0)); if (!Number(b.days)) throw new Fail(400, 'bad'); await q(e, 'UPDATE users SET until=MAX(until,?)+? WHERE id=?', Date.now(), n * DAY, id).run() }
+  else if (act === 'stop') await q(e, 'UPDATE users SET until=0 WHERE id=?', id).run()
+  // تُمحى أسطر الأجهزة أيضا: من بلغ حد الأجهزة الجديدة يبدأ من الصفر
+  else if (act === 'out') await q(e, 'DELETE FROM devices WHERE user=?', id).run()
+  else throw new Fail(400, 'bad')
+  return { users: (await find('u.id=?', id)).results, recovery }
+}
 
 async function api(r: Request, e: Env, u: URL): Promise<Response> {
   const path = u.pathname.slice(5).split('/'), m = r.method, at = `${m} ${path[0]}`, ip = r.headers.get('cf-connecting-ip') ?? 'local'
   // طلبات التغيير تأتي من صفحات التطبيق نفسه فقط
   if (m !== 'GET') { const o = r.headers.get('origin'); if ((o && o !== u.origin) || r.headers.get('sec-fetch-site') === 'cross-site') throw new Fail(403, 'origin') }
   await ensure(e)
+  if (at === 'GET vault') {
+    const x = await must(r, e), name = path.slice(1).join('/'), one = path[1] === 'one' ? name.slice(4) : '', v = e.VAULT ?? {}
+    if (!(one ? await entitled(e, x, one) : x.until > Date.now())) throw new Fail(403, 'locked')
+    if (one) { const it = itemOf(v, one); if (!it) throw new Fail(404, 'none'); return json(it) }
+    if (!Object.hasOwn(v, name)) throw new Fail(404, 'none')
+    return new Response(v[name], { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' } })
+  }
   switch (path.length === 1 ? at : `${m} ${path[0]}/${path.length > 2 ? path[2] || '-' : 'x'}`) {
-    case 'GET me': return json(await me(e, await who(r, e)))
+    case 'GET me': {
+      const x = await who(r, e), now = Date.now(); if (!x || x.seen > now - DAY) return json(await me(e, x))
+      // مرة في اليوم: نسجل آخر استعمال، وتمتد الجلسة لمن يواظب
+      await q(e, 'UPDATE devices SET seen=?,exp=? WHERE user=? AND dev=?', now, now + SESSION, x.id, x.dev).run(); return json(await me(e, x), 200, setCookie(u, cookie(r)!, SESSION / 1000))
+    }
+    case 'GET devices': return json(await devices(e, await must(r, e)))
+    case 'DELETE devices/x': { const x = await must(r, e); await q(e, 'UPDATE devices SET token=NULL,exp=0 WHERE user=? AND substr(dev,1,12)=?', x.id, path[1]).run(); return json(await devices(e, x)) }
+    // مجاني اليوم: شيء واحد، بعملية ذرية
+    case 'POST open': {
+      const x = await must(r, e), k = String((await body(r)).k), d = today()
+      if (!/^app-[1-7]-live-[a-z0-9-]{1,40}$/.test(k) && !itemOf(e.VAULT ?? {}, k)) throw new Fail(404, 'none')
+      if (x.until <= Date.now()) await q(e, 'INSERT OR IGNORE INTO opens(user,day,k) SELECT ?,?,? WHERE (SELECT COUNT(*) FROM opens WHERE user=? AND day=?)<?', x.id, d, k, x.id, d, PER_DAY).run()
+      const ks = await opens(e, x.id); if (x.until <= Date.now() && !ks.includes(k)) throw new Fail(403, 'spent'); return json({ open: ks })
+    }
+    // تصحيح جواب عددي لتمرين مقفل: الحكم فقط، دون القيمة
+    case 'POST check': {
+      const x = await who(r, e), b = await body(r); await limit(e, `ck:${x?.id ?? ip}`, x ? 200 : 600, 60)
+      const ex = parseExercises(itemOf(e.VAULT ?? {}, `ex-${String(b.id)}`)?.x ?? '')[0], i = Number(b.i), v = Array.isArray(b.v) ? b.v : []; if (!ex?.steps[i]) throw new Fail(404, 'none')
+      return json({ r: targets(ex, i).map((t, j) => (Number.isFinite(v[j]) ? check(t, v[j]) : null)) })
+    }
     case 'POST signup': {
       const b = await body(r), l = login(b), role = b.role === 'teacher' ? 'teacher' : 'student', name = text(b.name, 40), stream = STREAM.includes(String(b.stream)) ? String(b.stream) : 'SE'
       if (name.length < 2) throw new Fail(400, 'name')
@@ -126,24 +199,24 @@ async function api(r: Request, e: Env, u: URL): Promise<Response> {
       if (await q(e, 'SELECT id FROM users WHERE login=?', l.login).first()) throw new Fail(409, 'exists')
       const id = rnd(12), salt = rnd(16), rec = word(12)
       await q(e, 'INSERT INTO users(id,kind,login,role,name,stream,salt,hash,rec,created) VALUES(?,?,?,?,?,?,?,?,?,?)', id, l.kind, l.login, role, name, stream, salt, await hashOf(salt, l.key), await hashOf(salt, rec), Date.now()).run()
-      return json({ ...(await me(e, { id, kind: l.kind, login: l.login, role, name, stream, until: 0 })), recovery: dashed(rec) }, 200, await session(e, u, id))
+      return json({ ...(await me(e, { id, kind: l.kind, login: l.login, role, name, stream, until: 0 })), recovery: dashed(rec) }, 200, await session(e, r, u, id))
     }
     case 'POST login': {
       const l = login(await body(r)), ks = [`in:${l.login}:${ip}`, `in:${l.login}`, `ip:${ip}`]
       await Promise.all([limit(e, ks[0], 8, 15, false), limit(e, ks[1], 40, 60, false), limit(e, ks[2], 60, 15, false)])
       const x = await q(e, 'SELECT * FROM users WHERE login=?', l.login).first<Row>()
       if (!same(await hashOf(x?.salt ?? 'none', l.key), x?.hash ?? '')) { await Promise.all([limit(e, ks[0], 99, 15), limit(e, ks[1], 99, 60), limit(e, ks[2], 99, 15)]); throw new Fail(401, 'wrong') }
-      return json(await me(e, x), 200, await session(e, u, x!.id))
+      return json(await me(e, x), 200, await session(e, r, u, x!.id))
     }
     case 'POST reset': {
       const b = await body(r), l = login(b); await Promise.all([limit(e, `re:${l.login}`, 6, 60), limit(e, `ri:${ip}`, 20, 60)])
       const x = await q(e, 'SELECT * FROM users WHERE login=?', l.login).first<Row>()
       if (!same(await hashOf(x?.salt ?? 'none', clean(b.recovery)), x?.rec ?? '')) throw new Fail(401, 'recovery')
-      const salt = rnd(16), rec = word(12)
-      await e.DB.batch([q(e, 'UPDATE users SET salt=?,hash=?,rec=? WHERE id=?', salt, await hashOf(salt, l.key), await hashOf(salt, rec), x!.id), q(e, 'DELETE FROM sessions WHERE user=?', x!.id), q(e, 'DELETE FROM tries WHERE k=?', `in:${l.login}`)])
-      return json({ ...(await me(e, x)), recovery: dashed(rec) }, 200, await session(e, u, x!.id))
+      await room(e, r, x!.id); const salt = rnd(16), rec = word(12)
+      await e.DB.batch([q(e, 'UPDATE users SET salt=?,hash=?,rec=? WHERE id=?', salt, await hashOf(salt, l.key), await hashOf(salt, rec), x!.id), out(e, x!.id), q(e, 'DELETE FROM tries WHERE k=?', `in:${l.login}`)])
+      return json({ ...(await me(e, x)), recovery: dashed(rec) }, 200, await session(e, r, u, x!.id))
     }
-    case 'POST logout': { const t = cookie(r); if (t) await q(e, 'DELETE FROM sessions WHERE token=?', await sha(t)).run(); return json({ ok: 1 }, 200, setCookie(u, '', 0)) }
+    case 'POST logout': { const t = cookie(r); if (t) await q(e, 'UPDATE devices SET token=NULL,exp=0 WHERE token=?', await sha(t)).run(); return json({ ok: 1 }, 200, setCookie(u, '', 0)) }
     case 'PATCH me': {
       const x = await must(r, e), b = await body(r), name = b.name === undefined ? x.name : text(b.name, 40), stream = STREAM.includes(String(b.stream)) ? String(b.stream) : x.stream
       if (name.length < 2) throw new Fail(400, 'name')
@@ -207,6 +280,7 @@ async function api(r: Request, e: Env, u: URL): Promise<Response> {
     case 'GET admin': case 'POST admin': case 'PUT admin': case 'POST admin/x': {
       await limit(e, `ad:${ip}`, 10, 15, false)
       if (!e.ADMIN_KEY || e.ADMIN_KEY.length < 16 || !same(await sha(r.headers.get('authorization')?.replace(/^Bearer /, '') ?? ''), await sha(e.ADMIN_KEY))) { await limit(e, `ad:${ip}`, 99, 15); throw new Fail(401, 'admin') }
+      if (path[1] === 'find' || path[1] === 'user') return json(await people(e, path[1], await body(r)))
       let codes: string[] = []
       if (m === 'PUT') { const p = tidyPay(await body(r)), x = badPay(p); if (x) throw new Fail(400, x); await q(e, "INSERT INTO settings(k,v) VALUES('pay',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", JSON.stringify(p)).run() }
       else if (path.length > 1) {

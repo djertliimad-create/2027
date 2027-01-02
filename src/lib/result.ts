@@ -1,6 +1,6 @@
 /** جواب عددي يكتبه التلميذ قبل كشف الحل: نستخرج من الحل القيمة المطلوبة ووحدتها، ونقول له أصحيح هو وأين الخطأ المحتمل، دون أن نكشف القيمة */
-import { bare, clean, UNIT } from './evaltex'
-import { strings, type Block, type Exercise } from './blocks'
+import { bare, clean, UNIT } from './evaltex.ts'
+import { strings, type Block, type Exercise } from './blocks.ts'
 
 /** ما يُسأل عنه في السؤال: رمزه، وقيمته، ووحدته كما تُعرض */
 export interface Target { sym: string; v: number; unit: string; /** عدد لا يقبل التقريب: Z و A وعدد الأنوية */ whole?: true; /** قيمة تُقرأ من بيان: نقبل فرقا أكبر */ graph?: true }
@@ -48,6 +48,9 @@ export function targets(e: Pick<Exercise, 'intro' | 'steps'>, i: number): Target
   // قيمة التقدم وحدها حين يُسأل عن شيء آخر: خطوة وسيطة لا الجواب
   return calc && by.size === 1 && fine.length === 1 && (!/^x/.test(fine[0].sym) || /تقدم/.test(q)) && fits(q, fine[0].unit) ? [put(fine[0])] : []
 }
+
+/** ما يُسأل عنه، ولو لم يصل الحل: القيمة حينها غير معروفة هنا، والخادم هو الذي يصحح */
+export const asks = (e: Pick<Exercise, 'intro' | 'steps'>, i: number): Target[] => { const ts = targets(e, i); return ts.length ? ts : (e.steps[i].ask ?? []).map((t) => ({ ...t, v: NaN })) }
 
 const SUP: Record<string, string> = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '' }
 /** ما يكتبه التلميذ: 3,2 أو 3.2 أو ٣٫٢ أو 3,2×10⁻³ أو 3.2x10^-3 أو 3,2.10-3 أو 3.2e-3 أو 2/3. الوحدة بعد العدد تُهمل */

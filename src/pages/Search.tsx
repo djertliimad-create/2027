@@ -3,7 +3,7 @@ import { UNITS, unit } from '../content/units'
 import { KINDS, search, searchVideos, type Hit, type Kind } from '../lib/search'
 import { go } from '../lib/route'
 import { useStore } from '../lib/store'
-import { useSub } from '../lib/free'
+import { useFull, useSub } from '../lib/free'
 import { ask, useEngine } from '../lib/tutor'
 import type { Video } from '../lib/videos'
 import { Extra, Form, Icon, M, Rich } from '../ui/bits'
@@ -26,7 +26,7 @@ function Videos({ q }: { q: string }) {
 }
 export function SearchPage({ q: q0 }: { q: string }) {
   const s = useStore(), e = useEngine(), [q, setQ] = useState(q0), [kind, setKind] = useState<Kind>(), [un, setUn] = useState(0), [n, setN] = useState(STEP), box = useRef<HTMLInputElement>(null)
-  const dq = useDeferredValue(q.trim()), typing = dq !== q0.trim(), r = useMemo(() => (dq ? search(dq, { stream: s.stream, unit: un || undefined, typing, n: 120 }) : undefined), [dq, un, s.stream, typing])
+  const dq = useDeferredValue(q.trim()), typing = dq !== q0.trim(), full = useFull(), r = useMemo(() => (dq ? search(dq, { stream: s.stream, unit: un || undefined, typing, n: 120 }) : undefined), [dq, un, s.stream, typing, full])
   useEffect(() => { setQ(q0); setKind(undefined); setUn(0); setN(STEP) }, [q0])
   useEffect(() => { if (!q0 && matchMedia('(hover:hover)').matches) box.current?.focus() }, [q0])
   const all = Object.values(r?.count ?? {}).reduce((a, b) => a + b, 0), k = kind && r?.count[kind] ? kind : undefined, hits = r?.hits.filter((h) => !k || h.d.kind === k) ?? [], can = e === 'server' || e === 'sample'

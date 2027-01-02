@@ -51,8 +51,8 @@ Needs Node 22 or newer.
 npm install
 npm run dev      # http://localhost:5173
 npm test         # physics, content and simulation checks; recomputes every numeric equality in the text
-npm run build    # static site in dist/, no accounts
-npm run build:server   # the same app with accounts and the AI teacher, for Cloudflare
+npm run build    # static site in dist/, no accounts; its files contain every solution
+npm run build:server   # the same app with accounts and the AI teacher, for Cloudflare; solutions stay in vault/, bundled with the server
 npm run pdf      # after VITE_PDF=1 npm run build: PDF files in dist/pdf (needs Playwright)
 npm run build:single   # the whole app in one file, dist/almassar.html, opens offline with a double click
 ```
@@ -61,12 +61,15 @@ npm run build:single   # the whole app in one file, dist/almassar.html, opens of
 
 `dist/` is a plain static site and works from any folder.
 For GitHub Pages: open Settings > Pages, choose **GitHub Actions** as the source, then push to `main`. The workflow in `.github/workflows/ci.yml` publishes it.
+That static site holds every solution in its files, for anyone to read: use it for a free app or a demo, not if you sell subscriptions.
 
 Accounts, classes, subscriptions and the AI teacher need a small server: a Cloudflare Worker with a D1 database, described in `wrangler.jsonc`. `npm run deploy` publishes both from one address. Steps, settings, costs and privacy notes: [docs/server.md](docs/server.md) (Arabic).
 
 ## How the code is split
 
 The first load holds the interface and a small catalogue: ids, titles, units, streams and marks of every lesson, exercise and idea, written at build time by `scripts/catalog.ts` (`virtual:catalog`). The text of a unit, the 3D engine, the search index and the video list are fetched when a page needs them (`src/lib/load.ts`), then kept by the service worker for offline use.
+
+In the server build, `scripts/vault.ts` removes the solutions, key ideas and spoken explanations from the public files (`src/lib/strip.ts` decides what stays) and writes the full texts to `vault/`, which `server/main.ts` bundles into the Worker. `src/lib/vault.ts` asks `/api/vault` for them when a lock is open, and puts them back in place. Do not publish the static build if you sell subscriptions.
 
 ## Edit the content
 
@@ -82,7 +85,7 @@ The first load holds the interface and a small catalogue: ids, titles, units, st
 - `src/lib/search.ts`: the search engine, its synonyms (`SAME`) and the paragraphs given to the AI teacher. `tests/search.test.ts` lists queries with the result they must reach: add a line there when a search disappoints.
 - `src/lib/evaltex.ts`: recomputes numeric equalities written in LaTeX, in the content (tests) and in the AI teacher's answers. `src/lib/maker.ts`: composes a test and shares its points. `src/lib/paper.ts`: the saved paper and its quality checks. `src/lib/mine.ts`: the teacher's own exercises. `src/lib/expr.ts`: compiles a teacher's equation without `eval`. `src/lib/own.ts` and `src/three/own.ts`: teacher simulations, their link format (validated on opening) and their scenes. `src/content/prep.md` and `src/lib/prep.ts`: lesson plans. `src/lib/tools.ts`: calculator, units and constants.
 - `src/pages/Tools.tsx`, tab « معلومات البكالوريا »: durations, coefficients and news, with their sources and the date they were checked. Update it when the official 2027 calendar is out.
-- `server/index.ts`: accounts, classes, codes. `server/tutor.ts`: the AI teacher's gateway and daily limits.
+- `server/main.ts`: entry point, adds the solution texts. `server/index.ts`: accounts, devices, classes, codes, locks, owner tools. `server/tutor.ts`: the AI teacher's gateway and daily limits.
 - `node scripts/thumbs.mjs` redraws the gallery images (needs Playwright and the dev server on port 5199).
 
 ## Simplifications to know about

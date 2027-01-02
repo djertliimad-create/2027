@@ -1,5 +1,6 @@
 /** شكل المحتوى: الكتل والدروس والتمارين، والمحلّل الذي يقرأ ملفاتها. لا يحمل أي محتوى */
-import { unit as unitOf, type Stream } from '../content/units'
+import { unit as unitOf, type Stream } from '../content/units.ts'
+import type { Target } from './result'
 
 export type Block =
   | { t: 'h' | 'p' | 'tip' | 'warn'; s: string }
@@ -23,7 +24,7 @@ export const keyed = (l: { id: string; quiz: Question[] }): Keyed[] => l.quiz.ma
 /** بطاقة الدرس دون نصه: تكفي للقوائم والتقدم */
 export interface LessonMeta { id: string; unit: number; title: string; fr: string; minutes: number; sim: string; streams: Stream[]; extra: boolean }
 export interface Lesson extends LessonMeta { blocks: Block[]; quiz: Question[] }
-export interface Step { pts: number; q: string; a: Block[] }
+export interface Step { pts: number; q: string; a: Block[]; /** نسخة الخادم قبل وصول الحل: رمز الجواب العددي ووحدته دون قيمته */ ask?: Omit<Target, 'v'>[] }
 interface ExHead { id: string; title: string; unit: number; streams: Stream[]; level: number; sim: string; group: string; source: string; extra: boolean; pts: number }
 /** بطاقة التمرين دون نصه ولا حله. n: عدد أسئلته، f: الملف الذي كُتب فيه */
 export interface ExMeta extends ExHead { n: number; f: string }
@@ -99,7 +100,7 @@ export const parseExercises = (raw: string): Exercise[] => split(raw, '@ex').map
   const [id, title, u, st, level, sim, group = '', source = ''] = head.split('|').map((s) => s.trim())
   const steps = qs.map((c) => {
     const [h, ...a] = c.split('\n'), k = h.indexOf('|')
-    return { pts: num(h.slice(0, k)), q: h.slice(k + 1).trim(), a: parseBlocks(a) }
+    return { pts: num(h.slice(0, k)), q: h.slice(k + 1).trim(), ...(a[0]?.startsWith('@r ') ? { a: [], ask: JSON.parse(a[0].slice(3)) as Step['ask'] } : { a: parseBlocks(a) }) }
   })
   return { id, title, unit: +u, streams: streams(st), level: +level, sim, group, source, extra: !!unitOf(+u).extra, intro: parseBlocks(intro), steps, pts: steps.reduce((s, x) => s + x.pts, 0) }
 })
@@ -122,7 +123,8 @@ export const figIds = (bs: Block[]): string[] => bs.flatMap((b) => (b.t === 'fig
 export const PARTS = [['lesson', 'الدرس', 'book'], ['summary', 'ملخص الدرس', 'text'], ['data', 'البيانات', 'chart'], ['ideas', 'أهم الأفكار', 'bulb'], ['apps', 'التطبيقات', 'pen'], ['labs', 'المحاكاة', 'cube'], ['videos', 'فيديوهات و PDF', 'play']] as const
 export type Part = (typeof PARTS)[number][0]
 export type Parts = Record<'summary' | 'data' | 'ideas' | 'apps', Block[]>
-export const parseParts = (raw: string) => Object.fromEntries(raw.split(/^@/m).slice(1).map((c) => { const [h, ...ls] = c.split('\n'); return [h.trim(), parseBlocks(ls)] })) as Parts
+/** نسخة الخادم تنشر الأقسام جاهزة دون شروح الأفكار ولا حلول التطبيقات */
+export const parseParts = (raw: string) => raw.startsWith('{') ? JSON.parse(raw) as Parts : Object.fromEntries(raw.split(/^@/m).slice(1).map((c) => { const [h, ...ls] = c.split('\n'); return [h.trim(), parseBlocks(ls)] })) as Parts
 /** ما ورد في الملخص المرجعي: عليه يُحسب التقدم والمراجعة والموضوع التجريبي */
 export const core = <T extends { extra: boolean }>(xs: T[]) => xs.filter((x) => !x.extra)
 /** الأسئلة النظرية للمراجعة: تُحل قطعة قطعة، ولا تدخل في موضوع بالوقت ولا في ورقة يختارها التطبيق */

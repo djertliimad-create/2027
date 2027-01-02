@@ -2,13 +2,15 @@
 import { use, useEffect, useMemo, useRef, useState } from 'react'
 import { UNITS, unit } from '../content/units'
 import { EXERCISES, exercise, forStream } from '../lib/catalog'
-import { canOpen, explained, useOpen } from '../lib/free'
+import { SERVER } from '../lib/account'
+import { canOpen, explained, useOpen, useSub } from '../lib/free'
 import { taughtOf, type Idea } from '../lib/ideas'
 import { loadEx, loadParts, loadUnit } from '../lib/load'
 import { talk, pickVoice, readMs, voices, watchVoices } from '../lib/speak'
 import { set, useStore } from '../lib/store'
 import { NOTES, PROOFS, TALKS, exScenes, ideaScenes, proofScenes, type Line, type Scene } from '../lib/teach'
 import { openTutor, useSide } from '../lib/tutor'
+import { needTalks } from '../lib/vault'
 import { Blocks, Icon, Rich } from '../ui/bits'
 import { FreeBar, LockCard } from '../ui/Gate'
 import { Came } from '../ui/Ideas'
@@ -58,10 +60,12 @@ function Board({ scenes, end }: { scenes: Scene[]; end: React.ReactNode }) {
     </div></section>
 }
 
+/** مفتوح ومعه شرح الأستاذ: في نسخة الخادم يصل الشرح وحده */
+const useTalk = (k: string) => { const open = useOpen(k), sub = useSub(); if (SERVER && open && sub) use(needTalks()); return open }
 const Gone = () => <p className="aside">لا يوجد شرح بهذا العنوان. <a href="#teach">كل الشروح</a></p>
 const Ask = ({ id }: { id: string }) => <button className="btn ghost sm" onClick={() => openTutor(id)}><Icon n="coach" s={18} /> اسأل الأستاذ</button>
 function ExTalk({ id }: { id: string }) {
-  const s = useStore(), meta = exercise(id), e = meta && use(loadEx([id]))[0], n = NOTES[id], open = useOpen(`ex-${id}`), scenes = useMemo(() => (e && n ? exScenes(e, n) : []), [e, n]), [wide] = useState(() => innerWidth >= 1080)
+  const s = useStore(), meta = exercise(id), e = meta && use(loadEx([id]))[0], open = useTalk(`ex-${id}`), n = NOTES[id], scenes = useMemo(() => (open && e && n ? exScenes(e, n) : []), [e, n, open]), [wide] = useState(() => innerWidth >= 1080)
   if (!e || !n) return <Gone />
   const hard = forStream(EXERCISES, s.stream).filter((x) => explained(x) && x.unit === e.unit), more = hard[hard.indexOf(meta!) + 1]
   return <article className="teach"><header className="thead" style={{ background: unit(e.unit).color }}><a href={`#ex-${id}`}>التمرين · {unit(e.unit).short}</a><h1>{e.title}</h1></header>
@@ -71,8 +75,8 @@ function ExTalk({ id }: { id: string }) {
       {open && <Board key={id} scenes={scenes} end={<><a className="btn sm" href={`#ex-${id}`}><Icon n="pen" s={18} /> حله وحدك الآن</a>{more && <a className="btn ghost sm" href={`#teach/ex/${more.id}`}>الشرح الموالي: {more.title}</a>}<Ask id={`ex-${id}`} /></>} />}</div></article>
 }
 function IdeaTalk({ n, j, proof }: { n: number; j: number; proof?: boolean }) {
-  const list = unitOk(n) && use(loadUnit(n)) ? taughtOf(n)[proof ? 'proofs' : 'ideas'] : [], x = list[j - 1] as Idea | undefined, open = useOpen(x?.k ?? ''), kind = proof ? 'proof' : 'idea', name = proof ? 'البرهان' : 'الفكرة'
-  const scenes = useMemo(() => (!x ? [] : proof ? proofScenes(x, PROOFS[`${n}.${j}`]) : ideaScenes(x, TALKS[`${n}.${j}`])), [x])
+  const list = unitOk(n) && use(loadUnit(n)) ? taughtOf(n)[proof ? 'proofs' : 'ideas'] : [], x = list[j - 1] as Idea | undefined, open = useTalk(x?.k ?? ''), kind = proof ? 'proof' : 'idea', name = proof ? 'البرهان' : 'الفكرة'
+  const scenes = useMemo(() => (!x || !open ? [] : proof ? proofScenes(x, PROOFS[`${n}.${j}`]) : ideaScenes(x, TALKS[`${n}.${j}`])), [x, open])
   if (!x) return <Gone />
   return <article className="teach one"><header className="thead" style={{ background: unit(n).color }}><a href={`#unit-${n}/ideas`}>أهم الأفكار · {unit(n).short}</a><h1><small>{name} {j} من {list.length}</small><Rich s={x.t.replace(/\*\*/g, '')} /></h1></header>
     {x.refs && <Came ids={x.refs} />}

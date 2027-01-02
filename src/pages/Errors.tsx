@@ -7,7 +7,7 @@ import { dueErrs, levels, pickMix, plural } from '../lib/coach'
 import { useOpen } from '../lib/free'
 import { ideasIn, teachHref } from '../lib/ideas'
 import { loadEx, loadParts, loadQuiz } from '../lib/load'
-import { targets } from '../lib/result'
+import { asks } from '../lib/result'
 import { FIXED, answered, day, studied, useStore, type Err } from '../lib/store'
 import { Blocks, Icon, Rich } from '../ui/bits'
 import { LockBtn } from '../ui/Gate'
@@ -55,11 +55,11 @@ function OneAsk({ r, label, next }: { r: Ref; label: string; next: (ok: boolean)
   return q ? <div className="quiz"><Ask q={q} label={label} next={next} /></div> : <div className="aside"><p>لم يعد هذا السؤال موجودا.</p><button className="btn sm" onClick={() => next(true)}>{label}</button></div>
 }
 function OneStep({ r, label, next }: { r: Ref; label: string; next: (ok: boolean) => void }) {
-  const e = use(loadEx([r.id]))[0], q = e?.steps[r.i], id = `ex-${r.id}`, free = useOpen(id), [k, setK] = useState(0), [got, setGot] = useState<number>(), ts = useMemo(() => (q ? targets(e, r.i) : []), [e, q, r.i])
+  const e = use(loadEx([r.id]))[0], q = e?.steps[r.i], id = `ex-${r.id}`, free = useOpen(id), [k, setK] = useState(0), [got, setGot] = useState<number>(), ts = useMemo(() => (q ? asks(e, r.i) : []), [e, q, r.i, free])
   if (!q) return <div className="aside"><p>لم يعد هذا السؤال موجودا.</p><button className="btn sm" onClick={() => next(true)}>{label}</button></div>
   const rate = (f: number) => { if (got === undefined) studied('s'); setGot(f); answered(r.k, f === 1, got !== undefined && got < 1) }
   return <article className="prose solo redo"><Blocks bs={e.intro} />{r.i > 0 && <details className="before"><summary>الأسئلة التي قبله</summary><ol>{e.steps.slice(0, r.i).map((x, j) => <li key={j}><Rich s={x.q} /></li>)}</ol></details>}
-    <ol className="steps" start={r.i + 1} style={{ counterReset: `q ${r.i}` }}><li><p className="q"><Rich s={q.q} /></p>{ts.length > 0 && <Try ts={ts} open={free} done={() => { if (!free) rate(1) }} />}
+    <ol className="steps" start={r.i + 1} style={{ counterReset: `q ${r.i}` }}><li><p className="q"><Rich s={q.q} /></p>{ts.length > 0 && <Try ts={ts} at={[r.id, r.i]} open={free} done={() => { if (!free) rate(1) }} />}
       {free ? <Sol a={q.a} k={k} set={setK} /> : <LockBtn k={id} t={e.title} label="اكشف الحل" then={() => setK(q.a.length)} />}
       {free && k >= q.a.length && <div className="grade" role="group" aria-label="قيّم إجابتك"><span>إجابتي:</span>{([['كاملة', 1], ['جزئية', 0.5], ['خاطئة', 0]] as const).map(([l, f]) => <button key={l} aria-pressed={got === f} className={got === f ? 'on' : ''} onClick={() => rate(f)}>{l}</button>)}</div>}
       {got !== undefined && got < 1 && <Because k={r.k} />}</li></ol>

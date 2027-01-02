@@ -7,6 +7,7 @@ import { LESSONS, PART } from './lessons'
 import { FORMULAS, TERMS } from './refs'
 import { PAGES, plain } from './file'
 import { LIST } from '../live'
+import { allHere } from './vault'
 
 export type Kind = 'lesson' | 'summary' | 'formula' | 'ex' | 'term' | 'lab' | 'video' | 'page'
 export const KINDS: Record<Kind, string> = { lesson: 'درس', summary: 'ملخص', formula: 'قانون', ex: 'تمرين', term: 'مصطلح', lab: 'مخبر', video: 'فيديو', page: 'صفحة' }
@@ -264,9 +265,9 @@ export const mark = (l: string, set: Set<string>) => l.split(/(\$[^$]+\$)/).map(
 // ---- محتوى التطبيق ----
 /** يقسم الكتل إلى فقرات عند كل عنوان، مع رقم الكتلة الذي تفتح عنده الصفحة */
 const cutAt = (bs: Block[]) => { const at = bs.flatMap((b, i) => (b.t === 'h' ? [i] : [])), out: { h: number; title: string; bs: Block[] }[] = []; if ((at[0] ?? bs.length) > 0) out.push({ h: -1, title: '', bs: bs.slice(0, at[0]) }); at.forEach((i, k) => out.push({ h: i, title: (bs[i] as { s: string }).s.replace(/^(\d+|[IVX]+)\.\s+/, ''), bs: bs.slice(i + 1, at[k + 1]) })); return out }
-let main: Index | undefined
-/** يُبنى الفهرس عند أول بحث فقط */
-export const content = (): Index => (main ??= build([
+let main: Index | undefined, whole = false
+/** يُبنى الفهرس عند أول بحث فقط، ومرة ثانية في نسخة الخادم حين تصل الحلول كلها */
+export const content = (): Index => (main && whole === allHere() ? main : ((whole = allHere()), (main = build([
   ...LESSONS.map((l): Doc => ({ ref: `lesson-${l.id}`, kind: 'lesson', unit: l.unit, title: l.title, sub: l.fr, text: l.blocks.flatMap((b) => (b.t === 'h' ? [b.s] : [])).join('، '), streams: l.streams, extra: l.extra && !unit(l.unit).extra })),
   ...LESSONS.flatMap((l) => cutAt(l.blocks).filter((c) => c.h >= 0).map((c): Doc => ({ ref: `lesson-${l.id}/h-${c.h}`, kind: 'lesson', unit: l.unit, title: c.title, sub: `${l.title} ${l.fr}`, text: plain(c.bs), streams: l.streams, extra: l.extra && !unit(l.unit).extra }))),
   ...UNITS.flatMap((u) => ([['summary', 'ملخص الدرس'], ['data', 'البيانات'], ['ideas', 'أهم الأفكار'], ['apps', 'تطبيقات مباشرة']] as const).flatMap(([k, name]) => cutAt(PART[u.n][k]).map((c): Doc => ({ ref: `unit-${u.n}/${k}${c.h < 0 ? '' : `/h-${c.h}`}`, kind: k === 'apps' ? 'ex' : 'summary', unit: u.n, title: c.title || `${name}: ${u.short}`, sub: `${name} ${u.short}`, text: plain(c.bs), streams: u.streams, lock: k === 'ideas' || k === 'apps' })))),
@@ -278,7 +279,7 @@ export const content = (): Index => (main ??= build([
   ...UNITS.map((u): Doc => ({ ref: `unit-${u.n}`, kind: 'page', unit: u.n, title: `الوحدة ${u.n}: ${u.title}`, sub: u.fr, text: u.blurb, streams: u.streams })),
   ...LIST.map((m): Doc => ({ ref: `live/${m.id}`, kind: 'page', unit: m.n, title: `ورقة حية: ${m.t}`, sub: 'غيّر المعطيات', text: m.tool ?? '', streams: unit(m.n).streams })),
   ...PAGES.map(([ref, title, x]): Doc => ({ ref, kind: 'page', unit: 0, title, sub: x, text: '' })),
-]))
+]))))
 export const search = (q: string, o?: Opt) => find(content(), q, o)
 let vids: Index | undefined
 /** الفيديوهات فهرس مستقل: قائمتها كبيرة ولا تُحمّل إلا في صفحة البحث */

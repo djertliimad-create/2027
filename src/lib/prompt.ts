@@ -58,3 +58,5 @@ export function compose(file: string, msgs: Msg[], ctx = '', keep = 16): { role:
   while (xs.length && xs[0].r !== 'u') xs = xs.slice(1)
   return xs.map((m, i) => ({ role: m.r === 'u' ? 'user' : 'assistant', content: (i ? '' : envelope(file)) + (m.t.replace(/\[\[w\d+\]\]/g, '').trim() || 'هذه صورة إجابتي.') + (m.img && i < xs.length - 1 ? '\n(أرفقت مع هذه الرسالة صورة لم تعد ظاهرة)' : '') + (ctx && i === xs.length - 1 ? `\n\n<فقرات>\n${ctx.replace(/<\/?فقرات>/g, '')}\n</فقرات>` : '') }))
 }
+/** مع تمرين حله مقفل عند السائل */
+export const LOCKED = 'حل هذا التمرين مقفل عند السائل: ليس مشتركا ولم يختره مجانا اليوم. استعمل الحل النموذجي لتتحقق من عمله ولتعطيه تلميحا واحدا في كل مرة، ولا تكتبه له كاملا.'

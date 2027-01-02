@@ -3,9 +3,8 @@ import { UNITS, unit } from '../content/units'
 import { EXERCISES, FORMULAS, LESSONS, PART, core, type Block } from '../lib/content'
 import { Art, Blocks, Icon, M, Rich } from '../ui/bits'
 import { DOCS } from '../ui/docs'
-import { opened, useSub } from '../lib/free'
+import { useCan, useSub } from '../lib/free'
 import { appKey } from '../lib/ideas'
-import { useStore } from '../lib/store'
 import { IdeaBlocks } from '../ui/Ideas'
 import { Paper, Sections } from '../ui/Sheet'
 
@@ -15,7 +14,7 @@ const pts = (v: number) => String(+v.toFixed(2)).replace('.', ',')
 /** الصفحة المطبوعة: ما هو مفتوح للقارئ يُطبع كاملا، ولا شيء يحتاج إلى نقر */
 const Body = ({ bs, open = () => true }: { bs: Block[]; open?: (b: Block) => boolean }) => <>{bs.map((b, i) => (b.t === 'app' ? <section key={i} className="app"><h3><Rich s={b.s} /></h3><Blocks bs={b.blocks} />{open(b) && <><h4>الحل</h4><div className="sol"><Blocks bs={b.sol} /></div></>}</section> : <Blocks key={i} bs={[b]} />))}</>
 export function PrintPage({ n, doc }: { n: number; doc: string }) {
-  const u = unit(n), d = DOCS.find(([k]) => k === doc) ?? DOCS[1], ls = LESSONS.filter((l) => l.unit === n), main = u.extra ? ls : [...core(ls), ...ls.filter((l) => l.extra)], es = EXERCISES.filter((e) => e.unit === n), s = useStore(), sub = useSub(), can = (k: string) => sub || opened(s, k)
+  const u = unit(n), d = DOCS.find(([k]) => k === doc) ?? DOCS[1], ls = LESSONS.filter((l) => l.unit === n), main = u.extra ? ls : [...core(ls), ...ls.filter((l) => l.extra)], es = EXERCISES.filter((e) => e.unit === n), sub = useSub(), can = useCan()
   useEffect(() => { document.documentElement.classList.add('printing'); const t = document.title; document.title = `${d[1]}: ${u.title}`; return () => { document.documentElement.classList.remove('printing'); document.title = t } }, [d, u])
   const page = (title: string, tag: string, children: ReactNode, fr?: string) => <Paper key={title} n={n} tag={tag} title={title} fr={fr}>{children}</Paper>, text = (bs: Block[]) => <Sections ids={false} bs={bs} body={(x) => <Body bs={x} open={(b) => can(appKey(n, b))} />} />
   const parts: Record<string, () => ReactNode> = {

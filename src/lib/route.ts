@@ -13,4 +13,9 @@ if (typeof window !== 'undefined') {
     e.preventDefault(); go(a.getAttribute('href')!.slice(1))
   })
 }
+export const here = () => route
+/** من طلب منه التطبيق حسابا يعود بعد الدخول إلى حيث كان */
+let back = ''
+export const comeBack = (to: string) => { back = to }
+export const backTo = () => { const to = back; back = ''; return to }
 export const useRoute = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => route)
