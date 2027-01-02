@@ -21,8 +21,8 @@ export function useSim(def: SimDef, start?: P, inline = false) {
   useEffect(() => {
     let dead = false
     import('../three/engine').then(async ({ Engine, loadScene }) => {
-      const b = await loadScene(def); if (dead) return
-      const e = new Engine(host.current!, def, inline); eng.current = e; e.build(b); draw(); setStatus('ok')
+      const b = await loadScene(def), at = host.current; if (dead || !at) return // غادر الصفحة قبل أن يكتمل التحميل
+      const e = new Engine(at, def, inline); eng.current = e; e.build(b); draw(); setStatus('ok')
     }).catch((e) => { console.error(e); if (!dead) setStatus('fail') })
     const io = new IntersectionObserver(([x]) => (seen.current = x.isIntersecting)); io.observe(host.current!)
     return () => { dead = true; io.disconnect(); eng.current?.dispose(); eng.current = null }
