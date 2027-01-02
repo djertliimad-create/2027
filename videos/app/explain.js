@@ -6,9 +6,9 @@ window.EXPLAIN = (() => {
 
   // the drawn teacher: points at the board on the right
   const FACE = `<svg class="tch" viewBox="0 0 240 250" role="img" aria-label="الأستاذ">
-<path d="M30 250c0-62 24-92 62-98h28c40 6 62 38 62 98z" fill="#fdfefe" stroke="#b9c8c5" stroke-width="2.5"/>
-<path d="M84 152l22 34 23-34 6 98H78z" fill="#dcebe8"/><path d="M99 176h15l6 58-13.5 14-13.5-14z" fill="#2a746d"/><path d="M97 166h19l-4 13h-11z" fill="#1f5f5a"/>
-<path d="M84 151L70 176l20 9-8 9 21 56M129 151l14 25-20 9 8 9-21 56" fill="#fdfefe" stroke="#b9c8c5" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M30 250c0-62 24-92 62-98h28c40 6 62 38 62 98z" fill="#fdfefe" stroke="#b9c5cc" stroke-width="2.5"/>
+<path d="M84 152l22 34 23-34 6 98H78z" fill="#dfe8ec"/><path d="M99 176h15l6 58-13.5 14-13.5-14z" fill="#3b6a87"/><path d="M97 166h19l-4 13h-11z" fill="#2f566e"/>
+<path d="M84 151L70 176l20 9-8 9 21 56M129 151l14 25-20 9 8 9-21 56" fill="#fdfefe" stroke="#b9c5cc" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M92 128h29v28c-5 12-24 12-29 0z" fill="#d79f78"/>
 <path d="M62 84c0-34 18-50 45-50s45 16 45 50c0 34-19 60-45 60S62 118 62 84z" fill="#e8b792"/>
 <ellipse cx="61" cy="91" rx="8" ry="12" fill="#dfa983"/><ellipse cx="153" cy="91" rx="8" ry="12" fill="#dfa983"/>
@@ -17,9 +17,9 @@ window.EXPLAIN = (() => {
 <ellipse class="mouth" cx="107" cy="126" rx="11" ry="4" fill="#7d2f33"/>
 <path d="M76 74c5-5 14-6 20-2M118 72c6-4 15-3 20 2" fill="none" stroke="#3d332f" stroke-width="4.5" stroke-linecap="round"/>
 <g class="eyes" fill="#2b2523"><ellipse cx="87" cy="90" rx="4.5" ry="5.5"/><ellipse cx="128" cy="90" rx="4.5" ry="5.5"/></g>
-<g fill="#ffffff2e" stroke="#2f4a4a" stroke-width="3"><rect x="70" y="78" width="33" height="25" rx="10"/><rect x="112" y="78" width="33" height="25" rx="10"/><path d="M103 88q4.5-4 9 0" fill="none"/></g>
+<g fill="#ffffff2e" stroke="#3a4750" stroke-width="3"><rect x="70" y="78" width="33" height="25" rx="10"/><rect x="112" y="78" width="33" height="25" rx="10"/><path d="M103 88q4.5-4 9 0" fill="none"/></g>
 <path d="M107 96c-1 6-4 9-4 12 2 2 6 2 8 0" fill="none" stroke="#c48a63" stroke-width="2.5" stroke-linecap="round"/>
-<g class="arm"><path d="M202 128L236 32" stroke="#a05a2c" stroke-width="5" stroke-linecap="round"/><path d="M158 176c10 22 18 24 26 16l22-42-17-9-19 26z" fill="#fdfefe" stroke="#b9c8c5" stroke-width="2.5" stroke-linejoin="round"/><path d="M186 141c0-11 7-17 15-15 9 2 10 11 5 18l-5 8z" fill="#e8b792"/></g></svg>`;
+<g class="arm"><path d="M202 128L236 32" stroke="#a05a2c" stroke-width="5" stroke-linecap="round"/><path d="M158 176c10 22 18 24 26 16l22-42-17-9-19 26z" fill="#fdfefe" stroke="#b9c5cc" stroke-width="2.5" stroke-linejoin="round"/><path d="M186 141c0-11 7-17 15-15 9 2 10 11 5 18l-5 8z" fill="#e8b792"/></g></svg>`;
 
   // reading aloud what is not in the video: a Claude voice, or an Arabic voice of the device
   let tts = null, sample = null, mute = false, talk = 0, loud = false;

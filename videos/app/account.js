@@ -7,6 +7,8 @@ window.ACCOUNT = (() => {
   // storage can be blocked: everything then lives until the page is closed
   const get = (k, s = 'localStorage') => { try { return window[s].getItem(k); } catch { return null; } };
   const put = (k, v, s = 'localStorage') => { try { v === null ? window[s].removeItem(k) : window[s].setItem(k, v); } catch { } };
+  // the night colours: a choice of this device, kept from one visit to the next
+  const night = on => { if (on !== undefined) { put('gm-night', on ? '1' : null); document.documentElement.classList.toggle('night', on); } return document.documentElement.classList.contains('night'); }; if (get('gm-night')) night(true);
   const read = k => { try { const o = JSON.parse(get(k)); return o && typeof o === 'object' ? o : null; } catch { return null; } };
   const both = (k, v) => { put(k, v, 'sessionStorage'); put(k, v); };
 
@@ -85,5 +87,5 @@ ${up ? `<div class="two">${field('lfirst', 'الاسم', 'required maxlength="40
     if (o?.role === 'teacher' && await known()) { claim(); const h = o.head || {}; return enter(add({ role: 'teacher', name: h.teacher || 'الأستاذ', group: h.group || '', school: h.school || '', year: h.year || '' }), await right(get('gm-key')), o); }
     both('gm-me', null); on.out(); if (d?.F?.role) form(d.F.role, d.F.mode, d.F); };
   const snap = () => ({ me: me && { id: me.id, role: me.role, name: me.name, group: me.group, first: me.first, last: me.last, mail: me.mail }, F });
-  return { init, works, start, out, keep, remove, snap, save, me: () => me, isMail: m => isMail(mail(m)), mail, setCode, SHORT, short: c => clean(c).length < SHORT, taken: m => list.some(a => a !== me && a.role === me.role && a.mail === mail(m)) };
+  return { night, init, works, start, out, keep, remove, snap, save, me: () => me, isMail: m => isMail(mail(m)), mail, setCode, SHORT, short: c => clean(c).length < SHORT, taken: m => list.some(a => a !== me && a.role === me.role && a.mail === mail(m)) };
 })();

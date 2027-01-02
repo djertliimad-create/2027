@@ -1,7 +1,7 @@
 // Technical figures as self-contained SVG strings (no ids, no patterns: every hatch line is computed, so a figure also works alone as an image).
 // Every figure takes `show`: false = student copy (parts to complete are missing), true = teacher copy (completed in red).
 window.DRAW = (() => {
-  const K = '#111', R = '#c2182b', B = '#1b4fa8', n = x => Math.round(x * 10) / 10, AR = /[\u0600-\u06ff]/;
+  const K = '#111', R = '#b0483f', B = '#2b659b', n = x => Math.round(x * 10) / 10, AR = /[\u0600-\u06ff]/;
   const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const svg = (w, h, ...b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" direction="ltr" font-family="Arial, Tahoma, sans-serif" font-size="14"><rect width="${w}" height="${h}" fill="#fff"/>${b.flat(9).filter(Boolean).join('')}</svg>`;
   const D = { dash: '7 5', axis: '16 4 3 4', dot: '2 3' };
